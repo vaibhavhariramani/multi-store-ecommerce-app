@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,7 @@ import 'package:ecom/services/data_provider.dart';
 
 class CartCard extends StatelessWidget {
   final DocumentSnapshot snapshot;
-  const CartCard({Key key, this.snapshot}) : super(key: key);
+  const CartCard({Key? key, required this.snapshot}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +29,10 @@ class CartCard extends StatelessWidget {
                         top: 0,
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
-                          child: snapshot.data['image'] != null &&
-                                  snapshot.data['image'].isNotEmpty
+                          child: snapshot['image'] != null &&
+                                  snapshot['image'].isNotEmpty
                               ? CachedNetworkImage(
-                                  imageUrl: snapshot.data['image'],
+                                  imageUrl: snapshot['image'],
                                   height:
                                       MediaQuery.of(context).size.height * 0.18,
                                   width:
@@ -67,7 +66,7 @@ class CartCard extends StatelessWidget {
                   children: [
                     ListTile(
                       title: Text(
-                        '${snapshot.data['name']}',
+                        '${snapshot['name']}',
                         style: GoogleFonts.poppins(
                             fontSize: 18.0,
                             color: Colors.black,
@@ -75,8 +74,8 @@ class CartCard extends StatelessWidget {
                             letterSpacing: 0.5),
                       ),
                       subtitle: Text(
-                        snapshot.data['description'] ??
-                            'Price for ${snapshot.data['quantity']}',
+                        snapshot['description'] ??
+                            'Price for ${snapshot['quantity']}',
                         style: GoogleFonts.poppins(fontSize: 14.0),
                       ),
                     ),
@@ -89,7 +88,7 @@ class CartCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4)),
                         padding: EdgeInsets.all(6),
                         child: Text(
-                          '${snapshot.data['quantity']}',
+                          '${snapshot['quantity']}',
                           style: GoogleFonts.poppins(),
                         ),
                       ),
@@ -103,7 +102,7 @@ class CartCard extends StatelessWidget {
                             flex: 3,
                             child: Padding(
                               padding: const EdgeInsets.only(left: 8),
-                              child: Text('₹${snapshot.data['price']}',
+                              child: Text('₹${snapshot['price']}',
                                   style: GoogleFonts.poppins(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
@@ -114,7 +113,7 @@ class CartCard extends StatelessWidget {
                             flex: 2,
                             child: Padding(
                               padding: const EdgeInsets.only(left: 0),
-                              child: Text('₹${snapshot.data['mrp']}',
+                              child: Text('₹${snapshot['mrp']}',
                                   style: GoogleFonts.poppins(
                                       fontSize: 14,
                                       color: Colors.grey,
@@ -124,11 +123,10 @@ class CartCard extends StatelessWidget {
                           Expanded(
                             flex: 5,
                             child: StreamBuilder<DocumentSnapshot>(
-                                stream:
-                                    dataProvider.cartCheck(snapshot.documentID),
+                                stream: dataProvider.cartCheck(snapshot.id),
                                 builder: (context, snapshotData) {
                                   if (snapshotData.hasData) {
-                                    return snapshotData.data.data != null
+                                    return snapshotData.data != null
                                         ? Row(
                                             children: [
                                               Expanded(
@@ -141,36 +139,37 @@ class CartCard extends StatelessWidget {
                                                       size: 35),
                                                   onPressed: () async {
                                                     CollectionReference
-                                                        reference = Firestore
+                                                        reference =
+                                                        FirebaseFirestore
                                                             .instance
                                                             .collection('Users')
-                                                            .document(
-                                                                UserProvider
-                                                                    .user.uid)
+                                                            .doc(UserProvider
+                                                                .user.uid)
                                                             .collection('Cart');
                                                     try {
                                                       if (snapshotData
-                                                              .data['count'] >
+                                                              .data!['count'] >
                                                           1) {
                                                         reference
-                                                            .document(snapshot
-                                                                .documentID)
-                                                            .setData({
-                                                          'count':
-                                                              snapshotData.data[
-                                                                      'count'] -
-                                                                  1,
-                                                          'total': ((snapshotData
-                                                                          .data[
-                                                                      'count'] -
-                                                                  1) *
-                                                              snapshotData.data[
-                                                                  'price']),
-                                                        }, merge: true);
+                                                            .doc(snapshot.id)
+                                                            .set(
+                                                          {
+                                                            'count': snapshotData
+                                                                        .data![
+                                                                    'count'] -
+                                                                1,
+                                                            'total': ((snapshotData
+                                                                            .data![
+                                                                        'count'] -
+                                                                    1) *
+                                                                snapshotData
+                                                                        .data![
+                                                                    'price']),
+                                                          },
+                                                        );
                                                       } else {
                                                         await reference
-                                                            .document(snapshot
-                                                                .documentID)
+                                                            .doc(snapshot.id)
                                                             .delete();
                                                       }
                                                     } catch (e) {}
@@ -180,9 +179,8 @@ class CartCard extends StatelessWidget {
                                               Expanded(
                                                   flex: 2,
                                                   child: Text(
-                                                    snapshotData.data['count']
-                                                            .toString() ??
-                                                        '',
+                                                    snapshotData.data!['count']
+                                                        .toString(),
                                                     style: GoogleFonts.poppins(
                                                         fontWeight:
                                                             FontWeight.bold,
@@ -200,32 +198,34 @@ class CartCard extends StatelessWidget {
                                                       size: 35),
                                                   onPressed: () async {
                                                     CollectionReference
-                                                        reference = Firestore
+                                                        reference =
+                                                        FirebaseFirestore
                                                             .instance
                                                             .collection('Users')
-                                                            .document(
-                                                                UserProvider
-                                                                    .user.uid)
+                                                            .doc(UserProvider
+                                                                .user.uid)
                                                             .collection('Cart');
                                                     try {
                                                       if (snapshotData
-                                                              .data['count'] <
+                                                              .data!['count'] <
                                                           5) {
                                                         reference
-                                                            .document(snapshot
-                                                                .documentID)
-                                                            .setData({
-                                                          'count':
-                                                              snapshotData.data[
-                                                                      'count'] +
-                                                                  1,
-                                                          'total': ((snapshotData
-                                                                          .data[
-                                                                      'count'] +
-                                                                  1) *
-                                                              snapshotData.data[
-                                                                  'price']),
-                                                        }, merge: true);
+                                                            .doc(snapshot.id)
+                                                            .set(
+                                                          {
+                                                            'count': snapshotData
+                                                                        .data![
+                                                                    'count'] +
+                                                                1,
+                                                            'total': ((snapshotData
+                                                                            .data![
+                                                                        'count'] +
+                                                                    1) *
+                                                                snapshotData
+                                                                        .data![
+                                                                    'price']),
+                                                          },
+                                                        );
                                                       }
                                                     } catch (e) {}
                                                   },
@@ -233,53 +233,58 @@ class CartCard extends StatelessWidget {
                                               ),
                                             ],
                                           )
-                                        : RaisedButton(
+                                        : ElevatedButton(
                                             child: Text('Add',
                                                 style: GoogleFonts.poppins(
                                                     color: Colors.white,
                                                     fontSize: 16)),
-                                            color: Colors.redAccent,
-                                            elevation: 0,
-                                            shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(8)),
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.redAccent,
+                                              elevation: 0,
+                                              shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(8)),
+                                            ),
                                             onPressed: () async {
                                               CollectionReference reference =
-                                                  Firestore.instance
+                                                  FirebaseFirestore.instance
                                                       .collection('Users')
-                                                      .document(
+                                                      .doc(
                                                           UserProvider.user.uid)
                                                       .collection('Cart');
                                               try {
                                                 await reference
-                                                    .document(
-                                                        snapshot.documentID)
-                                                    .setData({
-                                                  "image":
-                                                      snapshot.data['image'],
-                                                  'name': snapshot.data['name'],
-                                                  'mrp': snapshot.data['mrp'],
-                                                  'price':
-                                                      snapshot.data['selling'],
-                                                  'quantity':
-                                                      snapshot.data['quantity'],
-                                                  'count': 1,
-                                                  'total':
-                                                      snapshot.data['selling'],
-                                                  'product': snapshot.documentID
-                                                }, merge: true);
+                                                    .doc(snapshot.id)
+                                                    .set(
+                                                  {
+                                                    "image": snapshot['image'],
+                                                    'name': snapshot['name'],
+                                                    'mrp': snapshot['mrp'],
+                                                    'price':
+                                                        snapshot['selling'],
+                                                    'quantity':
+                                                        snapshot['quantity'],
+                                                    'count': 1,
+                                                    'total':
+                                                        snapshot['selling'],
+                                                    'product': snapshot.id
+                                                  },
+                                                );
                                               } catch (e) {}
                                             },
                                           );
                                   }
-                                  return RaisedButton(
+                                  return ElevatedButton(
                                     child: Text('Add',
                                         style: GoogleFonts.poppins(
                                             color: Colors.white, fontSize: 16)),
-                                    color: Colors.redAccent,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8)),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.redAccent,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8)),
+                                    ),
                                     onPressed: () {
                                       print(snapshot.data);
                                     },

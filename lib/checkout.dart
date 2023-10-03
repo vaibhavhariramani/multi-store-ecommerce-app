@@ -35,7 +35,7 @@ class _CheckOutState extends State<CheckOut> {
     // TODO: implement initState
     image = widget.snapshot.documents.length == 1
         ? widget.snapshot.documents.map((e) => e.data['image']).first
-        : 'https://firebasestorage.googleapis.com/v0/b/ecom-demo.appspot.com/o/static%2Fweb%20png%20only-0.png?alt=media&token=REMOVED';
+        : 'https://firebasestorage.googleapis.com/v0/b/ecom.appspot.com/o/static%2Fweb%20png%20only-0.png?alt=media&token=REMOVED';
     super.initState();
   }
 

@@ -182,7 +182,7 @@ class _MyOrdersState extends State<MyOrders> {
                         children: [
                           CachedNetworkImage(
                               imageUrl:
-                                  'https://firebasestorage.googleapis.com/v0/b/ecom-demo.appspot.com/o/static%2Fbasket.png?alt=media&token=REMOVED',
+                                  'https://firebasestorage.googleapis.com/v0/b/ecom.appspot.com/o/static%2Fbasket.png?alt=media&token=REMOVED',
                               width: 120,
                               height: 120),
                           Padding(
