@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -26,8 +25,8 @@ class Address extends StatefulWidget {
 
 class _AddressState extends State<Address> {
   int value = 0;
-  String name;
-  String address;
+  String? name;
+  String? address;
   TextEditingController editName = new TextEditingController();
   TextEditingController house = new TextEditingController();
   TextEditingController locality = new TextEditingController();
@@ -40,7 +39,9 @@ class _AddressState extends State<Address> {
   void initState() {
     // TODO: implement initState
     pincode.text = widget.pincode;
-    UserProvider.address != null ? l = List.from(UserProvider.address) : null;
+    UserProvider.address != null
+        ? l = List.from(UserProvider.address as Iterable)
+        : null;
     super.initState();
   }
 
@@ -77,10 +78,10 @@ class _AddressState extends State<Address> {
           StreamBuilder<QuerySnapshot>(
               stream: dataProvider.region(widget.pincode),
               builder: (context, snapshot) {
-                if (snapshot.hasData && snapshot.data.documents.length > 0) {
+                if (snapshot.hasData && snapshot.data!.docs.length > 0) {
                   delivery = double.parse(
-                      snapshot.data.documents[0]['delivery'].toString());
-                  city.text = snapshot.data.documents[0]['city'];
+                      snapshot.data!.docs[0]['delivery'].toString());
+                  city.text = snapshot.data!.docs[0]['city'];
                 }
                 return Padding(
                   padding: const EdgeInsets.only(left: 8, right: 8),
@@ -313,14 +314,17 @@ class _AddressState extends State<Address> {
                                     '${house.text},${locality.text},${city.text},${pincode.text}'
                               };
                               l.add(v);
-                              FirebaseUser user =
-                                  await FirebaseAuth.instance.currentUser();
-                              CollectionReference reference =
-                                  Firestore.instance.collection('Users');
+                              User user =
+                                  await FirebaseAuth.instance.currentUser!;
+                              CollectionReference reference = FirebaseFirestore
+                                  .instance
+                                  .collection('Users');
                               try {
-                                reference.document(user.uid).setData({
-                                  'address': l,
-                                }, merge: true);
+                                reference.doc(user.uid).set(
+                                  {
+                                    'address': l,
+                                  },
+                                );
                                 UserProvider.getRegion();
                                 _state();
                                 Navigator.pop(context);

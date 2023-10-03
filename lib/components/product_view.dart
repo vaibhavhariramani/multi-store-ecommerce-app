@@ -164,7 +164,7 @@ class ProductView extends StatelessWidget {
                                                             .instance
                                                             .collection('Users')
                                                             .doc(UserProvider
-                                                                .user.uid)
+                                                                .user!.uid)
                                                             .collection('Cart');
                                                     try {
                                                       if (snapshotData
@@ -224,7 +224,7 @@ class ProductView extends StatelessWidget {
                                                             .instance
                                                             .collection('Users')
                                                             .doc(UserProvider
-                                                                .user.uid)
+                                                                .user!.uid)
                                                             .collection('Cart');
                                                     try {
                                                       if (snapshotData
@@ -273,8 +273,8 @@ class ProductView extends StatelessWidget {
                                               CollectionReference reference =
                                                   FirebaseFirestore.instance
                                                       .collection('Users')
-                                                      .doc(
-                                                          UserProvider.user.uid)
+                                                      .doc(UserProvider
+                                                          .user!.uid)
                                                       .collection('Cart');
                                               try {
                                                 await reference
