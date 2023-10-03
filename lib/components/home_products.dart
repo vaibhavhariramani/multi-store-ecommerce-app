@@ -208,7 +208,7 @@ class HomeProductList extends StatelessWidget {
                                       CollectionReference reference =
                                           FirebaseFirestore.instance
                                               .collection('Users')
-                                              .doc(UserProvider.user.uid)
+                                              .doc(UserProvider.user!.uid)
                                               .collection('Cart');
                                       try {
                                         if (snapshotData.data!['count'] > 1) {
@@ -253,7 +253,7 @@ class HomeProductList extends StatelessWidget {
                                       CollectionReference reference =
                                           FirebaseFirestore.instance
                                               .collection('Users')
-                                              .doc(UserProvider.user.uid)
+                                              .doc(UserProvider.user!.uid)
                                               .collection('Cart');
                                       try {
                                         if (snapshotData.data!['count'] < 5) {
@@ -291,7 +291,7 @@ class HomeProductList extends StatelessWidget {
                                 CollectionReference reference =
                                     FirebaseFirestore.instance
                                         .collection('Users')
-                                        .doc(UserProvider.user.uid)
+                                        .doc(UserProvider.user!.uid)
                                         .collection('Cart');
                                 try {
                                   await reference.doc(snapshot.id).set(
