@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -6,8 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 class CategoryView extends StatelessWidget {
   final DocumentSnapshot snapshot;
-  final Function onClick;
-  const CategoryView({Key key, this.snapshot, this.onClick}) : super(key: key);
+  final Function()? onClick;
+  const CategoryView({Key? key, required this.snapshot, required this.onClick})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +25,12 @@ class CategoryView extends StatelessWidget {
               SizedBox(
                 height: 60,
                 child: CachedNetworkImage(
-                  imageUrl: snapshot.data['icon'],
+                  imageUrl: snapshot['icon'],
                   fit: BoxFit.contain,
                 ),
               ),
               SizedBox(height: 4),
-              Text('${snapshot.data['tag']}',
+              Text('${snapshot['tag']}',
                   style: GoogleFonts.poppins(fontWeight: FontWeight.normal),
                   textAlign: TextAlign.center,
                   maxLines: 2,

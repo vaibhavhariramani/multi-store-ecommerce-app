@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -10,15 +9,15 @@ import 'package:ecom/services/data_provider.dart';
 
 class HomeProducts extends StatelessWidget {
   final DocumentSnapshot snapshot;
-  const HomeProducts({Key key, this.snapshot}) : super(key: key);
+  const HomeProducts({Key? key, required this.snapshot}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
-        stream: dataProvider.products(snapshot.data['tag']),
+        stream: dataProvider.products(snapshot['tag']),
         builder: (context, snap) {
           if (snap.hasData) {
-            return snap.data.documents.length > 0
+            return snap.data!.docs.length > 0
                 ? Container(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
@@ -28,7 +27,7 @@ class HomeProducts extends StatelessWidget {
                           aspectRatio: 2,
                           child: GestureDetector(
                             child: CachedNetworkImage(
-                              imageUrl: snapshot.data['image'],
+                              imageUrl: snapshot['image'],
                               fit: BoxFit.fill,
                             ),
                             onTap: () {
@@ -47,7 +46,7 @@ class HomeProducts extends StatelessWidget {
                             itemExtent: 210,
                             shrinkWrap: true,
                             scrollDirection: Axis.horizontal,
-                            itemCount: snap.data.documents.length + 1,
+                            itemCount: snap.data!.docs.length + 1,
                             physics: BouncingScrollPhysics(),
                             itemBuilder: (BuildContext context, int index) {
                               return index == 0
@@ -68,12 +67,12 @@ class HomeProducts extends StatelessWidget {
                                                 color: Colors.white10
                                                     .withOpacity(0.95)),
                                             child: CachedNetworkImage(
-                                              imageUrl: snapshot.data['icon'],
+                                              imageUrl: snapshot['icon'],
                                               fit: BoxFit.contain,
                                             ),
                                           ),
                                           Text(
-                                            '${snapshot.data['tag']}',
+                                            '${snapshot['tag']}',
                                             style: GoogleFonts.poppins(
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.w500),
@@ -82,7 +81,7 @@ class HomeProducts extends StatelessWidget {
                                       ),
                                     )
                                   : HomeProductList(
-                                      snapshot: snap.data.documents[index - 1],
+                                      snapshot: snap.data!.docs[index - 1],
                                     );
                             },
                           ),
@@ -99,7 +98,7 @@ class HomeProducts extends StatelessWidget {
 
 class HomeProductList extends StatelessWidget {
   final DocumentSnapshot snapshot;
-  const HomeProductList({Key key, this.snapshot}) : super(key: key);
+  const HomeProductList({Key? key, required this.snapshot}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -115,19 +114,19 @@ class HomeProductList extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   color: Colors.white10.withOpacity(0.95)),
               child: CachedNetworkImage(
-                imageUrl: snapshot.data['image'],
+                imageUrl: snapshot['image'],
                 fit: BoxFit.contain,
               ),
             ),
             ListTile(
               title: Text(
-                '${snapshot.data['name']}',
+                '${snapshot['name']}',
                 style: GoogleFonts.poppins(
                     fontSize: 18, fontWeight: FontWeight.w500),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle: Text('Price for ${snapshot.data['quantity']}',
+              subtitle: Text('Price for ${snapshot['quantity']}',
                   style: GoogleFonts.poppins(
                       fontSize: 16, fontWeight: FontWeight.normal),
                   maxLines: 1,
@@ -142,7 +141,7 @@ class HomeProductList extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4)),
                 padding: EdgeInsets.all(6),
                 child: Text(
-                  '${snapshot.data['quantity']}',
+                  '${snapshot['quantity']}',
                   style: GoogleFonts.poppins(),
                 ),
               ),
@@ -154,7 +153,7 @@ class HomeProductList extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text(
-                      '₹${snapshot.data['selling']}',
+                      '₹${snapshot['selling']}',
                       style: GoogleFonts.poppins(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -164,7 +163,7 @@ class HomeProductList extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: Text(
-                      '₹${snapshot.data['mrp']}',
+                      '₹${snapshot['mrp']}',
                       style: GoogleFonts.poppins(
                           fontSize: 14,
                           color: Colors.grey,
@@ -184,7 +183,7 @@ class HomeProductList extends StatelessWidget {
                     color: Colors.green.withOpacity(0.2)),
                 padding: EdgeInsets.all(2),
                 child: Text(
-                  'You save ₹${snapshot.data['mrp'] - snapshot.data['selling']}',
+                  'You save ₹${snapshot['mrp'] - snapshot['selling']}',
                   style: GoogleFonts.poppins(
                       fontWeight: FontWeight.bold, color: Colors.green),
                 ),
@@ -193,10 +192,10 @@ class HomeProductList extends StatelessWidget {
             Container(
               width: 120,
               child: StreamBuilder<DocumentSnapshot>(
-                  stream: dataProvider.cartCheck(snapshot.documentID),
+                  stream: dataProvider.cartCheck(snapshot.id),
                   builder: (context, snapshotData) {
                     if (snapshotData.hasData) {
-                      return snapshotData.data.data != null
+                      return snapshotData.data != null
                           ? Row(
                               children: [
                                 Expanded(
@@ -206,26 +205,27 @@ class HomeProductList extends StatelessWidget {
                                     icon: Icon(Icons.remove_circle,
                                         color: Colors.redAccent, size: 35),
                                     onPressed: () async {
-                                      CollectionReference reference = Firestore
-                                          .instance
-                                          .collection('Users')
-                                          .document(UserProvider.user.uid)
-                                          .collection('Cart');
+                                      CollectionReference reference =
+                                          FirebaseFirestore.instance
+                                              .collection('Users')
+                                              .doc(UserProvider.user.uid)
+                                              .collection('Cart');
                                       try {
-                                        if (snapshotData.data['count'] > 1) {
-                                          reference
-                                              .document(snapshot.documentID)
-                                              .setData({
-                                            'count':
-                                                snapshotData.data['count'] - 1,
-                                            'total':
-                                                ((snapshotData.data['count'] -
-                                                        1) *
-                                                    snapshotData.data['price']),
-                                          }, merge: true);
+                                        if (snapshotData.data!['count'] > 1) {
+                                          reference.doc(snapshot.id).set(
+                                            {
+                                              'count':
+                                                  snapshotData.data!['count'] -
+                                                      1,
+                                              'total': ((snapshotData
+                                                          .data!['count'] -
+                                                      1) *
+                                                  snapshotData.data!['price']),
+                                            },
+                                          );
                                         } else {
                                           await reference
-                                              .document(snapshot.documentID)
+                                              .doc(snapshot.id)
                                               .delete();
                                         }
                                       } catch (e) {}
@@ -235,7 +235,7 @@ class HomeProductList extends StatelessWidget {
                                 Expanded(
                                     flex: 2,
                                     child: Text(
-                                      snapshotData.data['count'].toString() ??
+                                      snapshotData.data!['count'].toString() ??
                                           '',
                                       style: GoogleFonts.poppins(
                                           fontWeight: FontWeight.bold,
@@ -250,73 +250,78 @@ class HomeProductList extends StatelessWidget {
                                     icon: Icon(Icons.add_circle_outlined,
                                         color: Colors.redAccent, size: 35),
                                     onPressed: () async {
-                                      CollectionReference reference = Firestore
-                                          .instance
-                                          .collection('Users')
-                                          .document(UserProvider.user.uid)
-                                          .collection('Cart');
+                                      CollectionReference reference =
+                                          FirebaseFirestore.instance
+                                              .collection('Users')
+                                              .doc(UserProvider.user.uid)
+                                              .collection('Cart');
                                       try {
-                                        if (snapshotData.data['count'] < 5) {
-                                          reference
-                                              .document(snapshot.documentID)
-                                              .setData({
-                                            'count':
-                                                snapshotData.data['count'] + 1,
-                                            'total':
-                                                ((snapshotData.data['count'] +
-                                                        1) *
-                                                    snapshotData.data['price']),
-                                          }, merge: true);
+                                        if (snapshotData.data!['count'] < 5) {
+                                          reference.doc(snapshot.id).set(
+                                            {
+                                              'count':
+                                                  snapshotData.data!['count'] +
+                                                      1,
+                                              'total': ((snapshotData
+                                                          .data!['count'] +
+                                                      1) *
+                                                  snapshotData.data!['price']),
+                                            },
+                                          );
                                         }
                                       } catch (e) {
-                                        print(snapshotData.data['price']);
+                                        print(snapshotData.data!['price']);
                                       }
                                     },
                                   ),
                                 ),
                               ],
                             )
-                          : RaisedButton(
+                          : ElevatedButton(
                               child: Text('Add',
                                   style: GoogleFonts.poppins(
                                       color: Colors.white, fontSize: 16)),
-                              color: Colors.redAccent,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.redAccent,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8)),
+                              ),
                               onPressed: () async {
-                                CollectionReference reference = Firestore
-                                    .instance
-                                    .collection('Users')
-                                    .document(UserProvider.user.uid)
-                                    .collection('Cart');
+                                CollectionReference reference =
+                                    FirebaseFirestore.instance
+                                        .collection('Users')
+                                        .doc(UserProvider.user.uid)
+                                        .collection('Cart');
                                 try {
-                                  await reference
-                                      .document(snapshot.documentID)
-                                      .setData({
-                                    "image": snapshot.data['image'],
-                                    'name': snapshot.data['name'],
-                                    'mrp': snapshot.data['mrp'],
-                                    'price': snapshot.data['selling'],
-                                    'quantity': snapshot.data['quantity'],
-                                    'count': 1,
-                                    'total': snapshot.data['selling'],
-                                    'product': snapshot.documentID
-                                  }, merge: true);
+                                  await reference.doc(snapshot.id).set(
+                                    {
+                                      "image": snapshot['image'],
+                                      'name': snapshot['name'],
+                                      'mrp': snapshot['mrp'],
+                                      'price': snapshot['selling'],
+                                      'quantity': snapshot['quantity'],
+                                      'count': 1,
+                                      'total': snapshot['selling'],
+                                      'product': snapshot.id
+                                    },
+                                  );
                                 } catch (e) {
                                   print(e.toString());
                                 }
                               },
                             );
                     }
-                    return RaisedButton(
+                    return ElevatedButton(
                       child: Text('Add',
                           style: GoogleFonts.poppins(
                               color: Colors.white, fontSize: 16)),
-                      color: Colors.redAccent,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.redAccent,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
                       onPressed: () {
                         print(snapshot.data);
                       },

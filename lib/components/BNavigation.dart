@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -89,21 +88,15 @@ class _BNavigationState extends State<BNavigation> {
       },
       items: [
         BottomNavigationBarItem(
-          icon: Icon(
-            Icons.home_outlined,
-            color: Colors.grey,
-          ),
-          activeIcon: Icon(
-            Icons.home_outlined,
-            color: Colors.green,
-          ),
-          title: Text(
-            'Home',
-            style: GoogleFonts.poppins(
-                color: index == 0 ? Colors.green : Colors.grey,
-                fontWeight: FontWeight.w500),
-          ),
-        ),
+            icon: Icon(
+              Icons.home_outlined,
+              color: Colors.grey,
+            ),
+            activeIcon: Icon(
+              Icons.home_outlined,
+              color: Colors.green,
+            ),
+            label: 'Home'),
         BottomNavigationBarItem(
           icon: Icon(
             Icons.apps_outlined,
@@ -113,12 +106,7 @@ class _BNavigationState extends State<BNavigation> {
             Icons.apps_outlined,
             color: Colors.green,
           ),
-          title: Text(
-            'Category',
-            style: GoogleFonts.poppins(
-                color: index == 1 ? Colors.green : Colors.grey,
-                fontWeight: FontWeight.w500),
-          ),
+          label: 'Category',
         ),
         BottomNavigationBarItem(
           icon: Icon(
@@ -129,19 +117,14 @@ class _BNavigationState extends State<BNavigation> {
             Icons.search_outlined,
             color: Colors.green,
           ),
-          title: Text(
-            'Search',
-            style: GoogleFonts.poppins(
-                color: index == 2 ? Colors.green : Colors.grey,
-                fontWeight: FontWeight.w500),
-          ),
+          label: 'Search',
         ),
         BottomNavigationBarItem(
           icon: StreamBuilder<QuerySnapshot>(
               stream: dataProvider.cart(),
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
-                  return snapshot.data.documents.length > 0
+                  return snapshot.data!.docs.length > 0
                       ? GestureDetector(
                           child: Container(
                             height: 30,
@@ -171,7 +154,7 @@ class _BNavigationState extends State<BNavigation> {
                                           radius: 10,
                                           backgroundColor: Color(0xff32CC34),
                                           child: Text(
-                                              '${snapshot.data.documents.length}',
+                                              '${snapshot.data!.docs.length}',
                                               style: GoogleFonts.poppins(
                                                   color: Colors.white,
                                                   fontSize: 12,
@@ -213,8 +196,8 @@ class _BNavigationState extends State<BNavigation> {
                   center: Alignment.topLeft,
                   radius: 1.0,
                   colors: <Color>[
-                    Colors.greenAccent[200],
-                    Colors.blueAccent[200]
+                    Colors.greenAccent[200]!,
+                    Colors.blueAccent[200]!
                   ],
                   tileMode: TileMode.mirror,
                 ).createShader(bounds);
@@ -222,12 +205,7 @@ class _BNavigationState extends State<BNavigation> {
               child: Icon(
                 Icons.shopping_bag_outlined,
               )),
-          title: Text(
-            'Cart',
-            style: GoogleFonts.poppins(
-                color: index == 3 ? Colors.green : Colors.grey,
-                fontWeight: FontWeight.w500),
-          ),
+          label: 'Cart',
         ),
         BottomNavigationBarItem(
           icon: Icon(
@@ -238,12 +216,7 @@ class _BNavigationState extends State<BNavigation> {
             Icons.person_outline,
             color: Colors.green,
           ),
-          title: Text(
-            'Profile',
-            style: GoogleFonts.poppins(
-                color: index == 2 ? Colors.blueAccent[200] : Colors.grey,
-                fontWeight: FontWeight.w500),
-          ),
+          label: 'Profile',
         ),
       ],
     );

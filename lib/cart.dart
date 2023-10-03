@@ -137,7 +137,7 @@ class _CartState extends State<Cart> {
                     children: [
                       CachedNetworkImage(
                           imageUrl:
-                              'https://firebasestorage.googleapis.com/v0/b/atus-kart.appspot.com/o/static%2Fbasket.png?alt=media&token=4ca7a331-90d3-4ce0-8113-0226e577085e',
+                              'https://firebasestorage.googleapis.com/v0/b/ecom.appspot.com/o/static%2Fbasket.png?alt=media&token=4ca7a331-90d3-4ce0-8113-0226e577085e',
                           width: 120,
                           height: 120),
                       Padding(

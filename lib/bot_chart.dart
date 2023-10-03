@@ -11,7 +11,7 @@ class ChatBot extends StatefulWidget {
 class _ChatBotState extends State<ChatBot> {
   void response(query) async {
     AuthGoogle authGoogle =
-        await AuthGoogle(fileJson: "assets/atus-kart.json").build();
+        await AuthGoogle(fileJson: "assets/ecom.json").build();
     Dialogflow dialogflow =
         Dialogflow(language: Language.english, authGoogle: authGoogle);
 
