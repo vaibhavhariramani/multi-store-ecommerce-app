@@ -1,7 +1,6 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 // ignore: import_of_legacy_library_into_null_safe
-import 'package:carousel_pro/carousel_pro.dart';
+// import 'package:carousel_pro/carousel_pro.dart';
 // ignore: import_of_legacy_library_into_null_safe
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -34,7 +33,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   List<String> links = [];
-  String url;
+  String? url;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
@@ -42,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Colors.white10.withOpacity(0.95),
-      drawer: buildContainer(context, url),
+      drawer: buildContainer(context, url!),
       appBar: AppBar(
         backgroundColor: Color(0xff6fb840),
         elevation: 1,
@@ -74,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: 12),
                     ),
                     Text(
-                      '${snapshot.data['region']}',
+                      '${snapshot.data!['region']}',
                       style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w500,
                           color: Colors.white,
@@ -148,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   return Banners(
-                    snapshot: snapshot.data,
+                    snapshot: snapshot.data!,
                   );
                 }
                 return Container();
@@ -175,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             width: MediaQuery.of(context).size.width,
                             child: GridView.builder(
                               shrinkWrap: true,
-                              itemCount: snapshot.data?.documents.length,
+                              itemCount: snapshot.data?.docs.length,
                               physics: BouncingScrollPhysics(),
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
@@ -184,15 +183,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               itemBuilder: (BuildContext context, int index) {
                                 return CategoryView(
-                                  snapshot: snapshot.data.documents[index],
+                                  snapshot: snapshot.data!.docs[index],
                                   onClick: () {
                                     Navigator.push(
                                         context,
                                         MaterialPageRoute(
                                             builder: (BuildContext context) =>
                                                 FilterProduct(
-                                                    snapshot: snapshot.data
-                                                        .documents[index])));
+                                                    snapshot: snapshot
+                                                        .data!.docs[index])));
                                   },
                                 );
                               },
@@ -223,11 +222,11 @@ class _HomeScreenState extends State<HomeScreen> {
               builder: (context, snapshot) {
                 return ListView.builder(
                   shrinkWrap: true,
-                  itemCount: snapshot.data.documents.length,
+                  itemCount: snapshot.data!.docs.length,
                   physics: BouncingScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     return HomeProducts(
-                      snapshot: snapshot.data.documents[index],
+                      snapshot: snapshot.data!.docs[index],
                     );
                   },
                 );
@@ -268,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(70.0),
                   child: UserProvider.profile != null && url.isNotEmpty
                       ? CachedNetworkImage(
-                          imageUrl: UserProvider.profile,
+                          imageUrl: UserProvider.profile!,
                           fit: BoxFit.contain,
                         )
                       : CircleAvatar(
@@ -296,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.only(left: 8, right: 8, bottom: 10),
             child: Center(
                 child: Text(
-              UserProvider.user.phoneNumber.toString() ?? '+91 xxxxxxxx',
+              UserProvider.user!.phoneNumber.toString() ?? '+91 xxxxxxxx',
               style: GoogleFonts.poppins(fontSize: 14, color: Colors.black),
             )),
           ),

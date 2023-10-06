@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -17,7 +16,7 @@ class Cart extends StatefulWidget {
 
 class _CartState extends State<Cart> {
   List<CartData> cart = [];
-  String discount;
+  String? discount;
   double saving = 0;
   double mrp = 0;
   double total = 0;
@@ -25,29 +24,29 @@ class _CartState extends State<Cart> {
 
   Future _get() async {
     cart = [];
-    CollectionReference reference = Firestore.instance
+    CollectionReference reference = FirebaseFirestore.instance
         .collection('Users')
-        .document(UserProvider.user.uid)
+        .doc(UserProvider.user!.uid)
         .collection('Cart');
     try {
-      QuerySnapshot snapshot = await reference.getDocuments();
+      QuerySnapshot snapshot = await reference.get();
       setState(() {
         total = 0;
         mrp = 0;
       });
-      snapshot.documents.map((e) {
+      snapshot.docs.map((e) {
         setState(() {
           cart.add(CartData(
-              e.data['image'],
-              e.data['name'],
-              e.data['mrp'].toString(),
-              e.data['price'].toString(),
-              e.data['quantity'],
-              e.data['count'],
-              e.data['total'].toString(),
-              e.documentID));
-          total = double.parse(e.data['total'].toString()) + total;
-          mrp = double.parse(e.data['mrp'].toString()) * e.data['count'] + mrp;
+              e['image'],
+              e['name'],
+              e['mrp'].toString(),
+              e['price'].toString(),
+              e['quantity'],
+              e['count'],
+              e['total'].toString(),
+              e.id));
+          total = double.parse(e['total'].toString()) + total;
+          mrp = double.parse(e['mrp'].toString()) * e['count'] + mrp;
         });
       }).toList();
     } catch (e) {
@@ -162,13 +161,13 @@ class _CartState extends State<Cart> {
               stream: dataProvider.cart(),
               builder: (context, snapshot) {
                 return ListView.builder(
-                  itemCount: snapshot.data.documents.length,
+                  itemCount: snapshot.data!.docs.length,
                   physics: BouncingScrollPhysics(),
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
                     if (snapshot.hasData) {
                       _get();
-                      return CartCard(snapshot: snapshot.data.documents[index]);
+                      return CartCard(snapshot: snapshot.data!.docs[index]);
                     }
                     return Container(
                       width: MediaQuery.of(context).size.width,
@@ -220,30 +219,7 @@ class _CartState extends State<Cart> {
               trailing: Container(
                 height: 45,
                 width: MediaQuery.of(context).size.width * 0.3,
-                child: RaisedButton(
-                  elevation: 0,
-                  onPressed: () async {
-                    CollectionReference reference = Firestore.instance
-                        .collection('Users')
-                        .document(UserProvider.user.uid)
-                        .collection('Cart');
-                    try {
-                      QuerySnapshot snapshot = await reference.getDocuments();
-                      await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (BuildContext context) => Address(
-                                  'grocery',
-                                  mrp,
-                                  mrp - total,
-                                  total,
-                                  UserProvider.pincode,
-                                  snapshot)));
-                    } catch (e) {}
-                  },
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(80.0)),
-                  padding: EdgeInsets.all(0.0),
+                child: ElevatedButton(
                   child: Text(
                     "Checkout",
                     textAlign: TextAlign.center,
@@ -252,10 +228,33 @@ class _CartState extends State<Cart> {
                       color: Colors.green,
                     ),
                   ),
-                  color: Colors.white,
+                  onPressed: () async {
+                    CollectionReference reference = FirebaseFirestore.instance
+                        .collection('Users')
+                        .doc(UserProvider.user!.uid)
+                        .collection('Cart');
+                    try {
+                      QuerySnapshot snapshot = await reference.get();
+                      await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (BuildContext context) => Address(
+                                  'grocery',
+                                  mrp,
+                                  mrp - total,
+                                  total,
+                                  UserProvider.pincode!,
+                                  snapshot)));
+                    } catch (e) {}
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
                 ),
-              ),
-            )
+              ))
           : null,
       // bottomNavigationBar: BNavigation(),
     );
@@ -268,10 +267,10 @@ class CustomTile extends StatelessWidget {
   final TextStyle titlestyle;
   final TextStyle tailstyle;
   CustomTile(
-      {@required this.title,
-      @required this.tail,
-      @required this.titlestyle,
-      @required this.tailstyle});
+      {required this.title,
+      required this.tail,
+      required this.titlestyle,
+      required this.tailstyle});
 
   @override
   Widget build(BuildContext context) {

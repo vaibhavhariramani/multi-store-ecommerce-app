@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -27,23 +26,23 @@ class _SelectRegionState extends State<SelectRegion> {
           ),
         ),
         body: StreamBuilder<QuerySnapshot>(
-            stream: dataProvider.region(null),
+            stream: dataProvider.region(''),
             builder: (context, snapshot) {
               if (snapshot.hasData) {
                 return ListView.builder(
-                  itemCount: snapshot.data.documents.length,
+                  itemCount: snapshot.data!.docs.length,
                   itemBuilder: (BuildContext context, int index) {
                     return ListTile(
                       leading: Icon(Icons.location_on),
                       title: Text(
-                        '${snapshot.data.documents[index]['region']}',
+                        '${snapshot.data!.docs[index]['region']}',
                         style: GoogleFonts.poppins(color: Colors.black),
                       ),
                       onTap: () {
                         _upload(
-                            snapshot.data.documents[index]['city'],
-                            snapshot.data.documents[index]['region'],
-                            snapshot.data.documents[index]['pincode'],
+                            snapshot.data!.docs[index]['city'],
+                            snapshot.data!.docs[index]['region'],
+                            snapshot.data!.docs[index]['pincode'],
                             '');
                       },
                     );
@@ -66,16 +65,19 @@ class _SelectRegionState extends State<SelectRegion> {
           );
         },
         barrierDismissible: false);
-    FirebaseUser user = await FirebaseAuth.instance.currentUser();
-    CollectionReference reference = Firestore.instance.collection('Users');
+    User user = await FirebaseAuth.instance.currentUser!;
+    CollectionReference reference =
+        FirebaseFirestore.instance.collection('Users');
     try {
-      reference.document(user.uid).setData({
-        'city': city,
-        'phone': user.phoneNumber,
-        'number': user.phoneNumber,
-        'region': region,
-        'pincode': pinCode,
-      }, merge: true);
+      reference.doc(user.uid).set(
+        {
+          'city': city,
+          'phone': user.phoneNumber,
+          'number': user.phoneNumber,
+          'region': region,
+          'pincode': pinCode,
+        },
+      );
       await UserProvider.getRegion();
       Navigator.pop(context);
       Navigator.pushReplacement(context,

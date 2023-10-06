@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -14,7 +13,7 @@ import 'login.dart';
 import 'myorders.dart';
 
 class Category extends StatefulWidget {
-  const Category({Key key}) : super(key: key);
+  const Category({Key? key}) : super(key: key);
 
   @override
   _CategoryState createState() => _CategoryState();
@@ -40,7 +39,7 @@ class _CategoryState extends State<Category> {
             height: 20,
           ),
           onPressed: () {
-            _scaffoldKey.currentState.openDrawer();
+            _scaffoldKey.currentState!.openDrawer();
           },
         ),
         centerTitle: true,
@@ -103,17 +102,17 @@ class _CategoryState extends State<Category> {
           builder: (context, snapshot) {
             return ListView.builder(
               padding: EdgeInsets.only(top: 8),
-              itemCount: snapshot.data.documents.length,
+              itemCount: snapshot.data!.docs.length,
               itemBuilder: (BuildContext context, int index) {
                 if (snapshot.hasData) {
                   return ListTile(
                     title: Text(
-                      '${snapshot.data.documents[index]['tag']}',
+                      '${snapshot.data!.docs[index]['tag']}',
                       style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                     ),
                     trailing: Icon(Icons.navigate_next),
                     leading: CachedNetworkImage(
-                      imageUrl: snapshot.data.documents[index]['icon'],
+                      imageUrl: snapshot.data!.docs[index]['icon'],
                       fit: BoxFit.contain,
                       width: 50,
                       height: 50,
@@ -123,7 +122,7 @@ class _CategoryState extends State<Category> {
                           context,
                           MaterialPageRoute(
                               builder: (BuildContext context) => FilterProduct(
-                                  snapshot: snapshot.data.documents[index])));
+                                  snapshot: snapshot.data!.docs[index])));
                     },
                   );
                 }
@@ -163,9 +162,9 @@ class _CategoryState extends State<Category> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(70.0),
                   child: UserProvider.profile != null &&
-                          UserProvider.profile.isNotEmpty
+                          UserProvider.profile!.isNotEmpty
                       ? CachedNetworkImage(
-                          imageUrl: UserProvider.profile,
+                          imageUrl: UserProvider.profile!,
                           fit: BoxFit.contain,
                         )
                       : CircleAvatar(
@@ -193,7 +192,7 @@ class _CategoryState extends State<Category> {
             padding: const EdgeInsets.only(left: 8, right: 8, bottom: 10),
             child: Center(
                 child: Text(
-              UserProvider.user.phoneNumber.toString() ?? '+91 xxxxxxxx',
+              UserProvider.user!.phoneNumber.toString() ?? '+91 xxxxxxxx',
               style: GoogleFonts.poppins(fontSize: 14, color: Colors.black),
             )),
           ),

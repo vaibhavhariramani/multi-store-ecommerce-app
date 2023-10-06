@@ -1,5 +1,3 @@
-//@dart=2.9
-
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -131,9 +129,11 @@ class _LoginState extends State<Login> {
                                       builder: (BuildContext context) =>
                                           OTP(_phone.text)));
                             } else {
-                              _scaffoldKey.currentState.showSnackBar(SnackBar(
-                                  content:
-                                      Text('Phone number should be 10 digit')));
+                              // _scaffoldKey.currentState!.showSnackBar
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text(
+                                          'Phone number should be 10 digit')));
                             }
                           }),
                     ),
@@ -162,7 +162,7 @@ class _OTPState extends State<OTP> {
   TextEditingController otp = new TextEditingController();
   String _countryCode = "+91";
   String _smsCode = "";
-  String _verificationId;
+  String? _verificationId;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   @override
@@ -178,7 +178,8 @@ class _OTPState extends State<OTP> {
       final PhoneCodeAutoRetrievalTimeout autoRetrieve = (String verId) {
         this._verificationId = verId;
       };
-      final PhoneCodeSent smsCodeSent = (String verId, [int forceCodeResend]) {
+      final void Function(String verId, int? forceCodeResend) smsCodeSent =
+          (String verId, int? forceCodeResend) {
         this._verificationId = verId;
       };
       final PhoneVerificationCompleted verifiedSuccess = (credential) async {
@@ -186,7 +187,7 @@ class _OTPState extends State<OTP> {
       };
 
       final PhoneVerificationFailed verificationFailed =
-          (AuthException exception) {};
+          (Exception exception) {};
 
       await _auth.verifyPhoneNumber(
         phoneNumber: this._countryCode + this._phone.text.trim(),
@@ -202,8 +203,8 @@ class _OTPState extends State<OTP> {
   }
 
   void signIn() async {
-    final AuthCredential credential = PhoneAuthProvider.getCredential(
-        verificationId: _verificationId, smsCode: _smsCode.trim());
+    final AuthCredential credential = PhoneAuthProvider.credential(
+        verificationId: _verificationId!, smsCode: _smsCode.trim());
     _signInWithCredential(credential);
   }
 
@@ -380,10 +381,10 @@ class _OTPState extends State<OTP> {
   }
 
   _signInWithCredential(AuthCredential credential) async {
-    FirebaseUser user;
+    User user;
     try {
       final authRes = await _auth.signInWithCredential(credential);
-      user = authRes.user;
+      user = authRes.user!;
       if (user != null) {
         await UserProvider.getRegion();
         if (UserProvider.pincode != null) {
