@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_dynamic_links/firebase_dynamic_links.dart';
@@ -11,7 +10,7 @@ import 'package:ecom/services/data_provider.dart';
 
 class ProductDetails extends StatefulWidget {
   final DocumentSnapshot snapshot;
-  const ProductDetails({Key key, this.snapshot}) : super(key: key);
+  const ProductDetails({Key? key, required this.snapshot}) : super(key: key);
 
   @override
   _ProductDetailsState createState() => _ProductDetailsState();
@@ -21,38 +20,38 @@ class _ProductDetailsState extends State<ProductDetails> {
   Future<void> _createDynamicLink(bool short) async {
     final DynamicLinkParameters parameters = DynamicLinkParameters(
       uriPrefix: 'https://ecom.page.link',
-      link: Uri.parse(
-          'https://atuskart.page.link/${widget.snapshot.data['name']}'),
+      link: Uri.parse('https://atuskart.page.link/${widget.snapshot['name']}'),
       androidParameters: AndroidParameters(
         packageName: "com.diatus.ecom",
         minimumVersion: 0,
       ),
-      dynamicLinkParametersOptions: DynamicLinkParametersOptions(
-        shortDynamicLinkPathLength: ShortDynamicLinkPathLength.short,
-      ),
-      iosParameters: IosParameters(
+
+      // dynamicLinkParametersOptions: DynamicLinkParametersOptions(
+      //   shortDynamicLinkPathLength: ShortDynamicLinkPathLength.short,
+      // ),
+      iosParameters: IOSParameters(
         bundleId: 'com.google.FirebaseCppDynamicLinksTestApp.dev',
         minimumVersion: '0',
       ),
       socialMetaTagParameters: SocialMetaTagParameters(
-        title: widget.snapshot.data['name'],
-        imageUrl: Uri.parse(widget.snapshot.data['image']),
+        title: widget.snapshot['name'],
+        imageUrl: Uri.parse(widget.snapshot['image']),
         description: 'Check out this amazing product',
       ),
     );
 
     Uri url;
     if (short) {
-      final ShortDynamicLink shortLink = await parameters.buildShortLink();
-      url = shortLink.shortUrl;
+      final Uri shortLink = await parameters.link;
+      url = shortLink;
     } else {
-      url = await parameters.buildUrl();
+      url = (await parameters.longDynamicLink)!;
     }
 
     await FlutterShare.share(
       title: 'Checkout this product',
       text:
-          '${widget.snapshot.data['name']}(Price for ${widget.snapshot.data['quantity']},Rs.${widget.snapshot.data['selling']}) and save upto ${widget.snapshot.data['mrp'] - widget.snapshot.data['selling']} OFF& get free home delivery',
+          '${widget.snapshot['name']}(Price for ${widget.snapshot['quantity']},Rs.${widget.snapshot['selling']}) and save upto ${widget.snapshot['mrp'] - widget.snapshot['selling']} OFF& get free home delivery',
       linkUrl: url.toString(),
       chooserTitle: 'Share to apps',
     );
@@ -85,7 +84,7 @@ class _ProductDetailsState extends State<ProductDetails> {
               stream: dataProvider.cart(),
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
-                  return snapshot.data.documents.length > 0
+                  return snapshot.data!.docs.length > 0
                       ? GestureDetector(
                           child: Container(
                             height: 40,
@@ -115,7 +114,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                                           radius: 10,
                                           backgroundColor: Color(0xff32CC34),
                                           child: Text(
-                                              '${snapshot.data.documents.length}',
+                                              '${snapshot.data!.docs.length}',
                                               style: GoogleFonts.poppins(
                                                   color: Colors.white,
                                                   fontSize: 12,
@@ -158,18 +157,18 @@ class _ProductDetailsState extends State<ProductDetails> {
         children: [
           SizedBox(height: 30),
           CachedNetworkImage(
-              imageUrl: widget.snapshot.data['image'],
+              imageUrl: widget.snapshot['image'],
               width: MediaQuery.of(context).size.width,
               height: MediaQuery.of(context).size.width * 0.7),
           SizedBox(height: 20),
           ListTile(
             title: Text(
-              '${widget.snapshot.data['name']}',
+              '${widget.snapshot['name']}',
               style: GoogleFonts.poppins(
                   fontSize: 25, fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
-              'Price for ${widget.snapshot.data['quantity']}',
+              'Price for ${widget.snapshot['quantity']}',
               style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
             ),
           ),
@@ -185,9 +184,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                         padding: EdgeInsets.all(4),
                         alignment: Alignment.center,
                         child: Text(
-                            widget.snapshot.data['category']
-                                    .map((e) => e)
-                                    .first ??
+                            widget.snapshot['category'].map((e) => e).first ??
                                 '',
                             style: GoogleFonts.poppins(color: Colors.blue)),
                         decoration: BoxDecoration(
@@ -200,15 +197,13 @@ class _ProductDetailsState extends State<ProductDetails> {
                     child: Padding(
                       padding:
                           const EdgeInsets.only(left: 0, top: 8, bottom: 8),
-                      child: widget.snapshot.data['tags'] != null &&
-                              widget.snapshot.data['tags'].isNotEmpty
+                      child: widget.snapshot['tags'] != null &&
+                              widget.snapshot['tags'].isNotEmpty
                           ? Container(
                               padding: EdgeInsets.all(4),
                               alignment: Alignment.center,
                               child: Text(
-                                  widget.snapshot.data['tags']
-                                          .map((e) => e)
-                                          .first ??
+                                  widget.snapshot['tags'].map((e) => e).first ??
                                       '',
                                   style:
                                       GoogleFonts.poppins(color: Colors.amber)),
@@ -232,7 +227,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                     Expanded(
                         flex: 3,
                         child: Text(
-                          'Rs.₹${widget.snapshot.data['selling']}',
+                          'Rs.₹${widget.snapshot['selling']}',
                           style: GoogleFonts.poppins(
                               fontWeight: FontWeight.bold, fontSize: 20),
                         )),
@@ -241,7 +236,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                       child: Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Text(
-                          'M.R.P ₹${widget.snapshot.data['mrp']}',
+                          'M.R.P ₹${widget.snapshot['mrp']}',
                           style: GoogleFonts.poppins(
                               color: Colors.grey,
                               decoration: TextDecoration.lineThrough),
@@ -259,7 +254,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                               borderRadius: BorderRadius.circular(12),
                               color: Colors.green.withOpacity(0.3)),
                           child: Text(
-                            'You Save ₹${widget.snapshot.data['mrp'] - widget.snapshot.data['selling']}',
+                            'You Save ₹${widget.snapshot['mrp'] - widget.snapshot['selling']}',
                             style: GoogleFonts.poppins(
                                 color: Colors.green,
                                 fontWeight: FontWeight.bold),
@@ -276,18 +271,22 @@ class _ProductDetailsState extends State<ProductDetails> {
         ],
       ),
       bottomNavigationBar: StreamBuilder<DocumentSnapshot>(
-          stream: dataProvider.cartCheck(widget.snapshot.documentID),
+          stream: dataProvider.cartCheck(widget.snapshot.id),
           builder: (context, snapshotData) {
             if (snapshotData.hasData) {
-              return snapshotData.data.data != null
+              return snapshotData.data != null
                   ? Container(
                       height: 60,
-                      child: RaisedButton(
+                      child: ElevatedButton(
                         child: Text('Go to cart',
                             style: GoogleFonts.poppins(
                                 color: Colors.white, fontSize: 16)),
-                        color: Colors.green,
-                        elevation: 0,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
                         onPressed: () async {
                           Navigator.push(
                               context,
@@ -298,33 +297,38 @@ class _ProductDetailsState extends State<ProductDetails> {
                     )
                   : Container(
                       height: 60,
-                      child: RaisedButton(
+                      child: ElevatedButton(
                         child: Text('Add to cart',
                             style: GoogleFonts.poppins(
                                 color: Colors.white, fontSize: 16)),
-                        color: Colors.redAccent,
-                        elevation: 0,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.redAccent,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
                         onPressed: () async {
-                          CollectionReference reference = Firestore.instance
+                          CollectionReference reference = FirebaseFirestore
+                              .instance
                               .collection('Users')
-                              .document(UserProvider.user.uid)
+                              .doc(UserProvider.user!.uid)
                               .collection('Cart');
                           try {
-                            await reference
-                                .document(widget.snapshot.documentID)
-                                .setData({
-                              "image": widget.snapshot.data['image'],
-                              'name': widget.snapshot.data['name'],
-                              'mrp': widget.snapshot.data['mrp'],
-                              'wholesale': widget.snapshot.data['wholesale'],
-                              'price': widget.snapshot.data['selling'],
-                              'quantity': widget.snapshot.data['quantity'],
-                              'count': 1,
-                              'total': widget.snapshot.data['selling'],
-                              'seller': widget.snapshot.data['seller'],
-                              'sellerTotal': widget.snapshot.data['wholesale'],
-                              'product': widget.snapshot.documentID
-                            }, merge: true);
+                            await reference.doc(widget.snapshot.id).set(
+                              {
+                                "image": widget.snapshot['image'],
+                                'name': widget.snapshot['name'],
+                                'mrp': widget.snapshot['mrp'],
+                                'wholesale': widget.snapshot['wholesale'],
+                                'price': widget.snapshot['selling'],
+                                'quantity': widget.snapshot['quantity'],
+                                'count': 1,
+                                'total': widget.snapshot['selling'],
+                                'seller': widget.snapshot['seller'],
+                                'sellerTotal': widget.snapshot['wholesale'],
+                                'product': widget.snapshot.id
+                              },
+                            );
                           } catch (e) {}
                         },
                       ),
@@ -332,12 +336,16 @@ class _ProductDetailsState extends State<ProductDetails> {
             }
             return Container(
               height: 60,
-              child: RaisedButton(
+              child: ElevatedButton(
                 child: Text('Add to cart',
                     style:
                         GoogleFonts.poppins(color: Colors.white, fontSize: 16)),
-                color: Colors.redAccent,
-                elevation: 0,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                ),
                 onPressed: () {},
               ),
             );

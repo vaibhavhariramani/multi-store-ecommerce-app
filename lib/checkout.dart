@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +24,7 @@ class CheckOut extends StatefulWidget {
 
 class _CheckOutState extends State<CheckOut> {
   List<dynamic> images = [];
-  String image;
+  String? image;
 
   List<Map<dynamic, dynamic>> track = [
     {'message': 'Order Placed', 'time': DateTime.now().millisecondsSinceEpoch}
@@ -33,8 +32,8 @@ class _CheckOutState extends State<CheckOut> {
   bool wallet = false;
   void initState() {
     // TODO: implement initState
-    image = widget.snapshot.documents.length == 1
-        ? widget.snapshot.documents.map((e) => e.data['image']).first
+    image = widget.snapshot.docs.length == 1
+        ? widget.snapshot.docs.map((e) => e['image']).first
         : 'https://firebasestorage.googleapis.com/v0/b/ecom.appspot.com/o/static%2Fweb%20png%20only-0.png?alt=media&token=b914188f-effc-46a2-bbe2-79a025b1175a';
     super.initState();
   }
@@ -240,14 +239,17 @@ class _CheckOutState extends State<CheckOut> {
           child: Container(
             height: 50.0,
             margin: EdgeInsets.only(left: 16, right: 16),
-            child: RaisedButton(
-              elevation: 1,
+            child: ElevatedButton(
               onPressed: () {
                 _update();
               },
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(80.0)),
-              padding: EdgeInsets.all(0.0),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                elevation: 1,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(80.0)),
+                padding: EdgeInsets.all(0.0),
+              ),
               child: Ink(
                 decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -287,50 +289,55 @@ class _CheckOutState extends State<CheckOut> {
           );
         },
         barrierDismissible: false);
-    FirebaseUser user = await FirebaseAuth.instance.currentUser();
+    User user = await FirebaseAuth.instance.currentUser!;
     DocumentReference reference =
-        Firestore.instance.collection("Orders").document();
+        FirebaseFirestore.instance.collection("Orders").doc();
     try {
-      reference.setData({
-        'id': reference.documentID,
-        'image': image,
-        'total': widget.total + widget.delivery,
-        'delivery': widget.delivery,
-        'saving': widget.saving,
-        'sub': widget.sub,
-        'booking': DateTime.now().microsecondsSinceEpoch,
-        'name': widget.name,
-        'address': widget.address,
-        'phone': user.phoneNumber,
-        'user': user.uid,
-        'pincode': UserProvider.pincode,
-        'status': 'Order Placed',
-        'track': track
-      }, merge: true);
-      _items(reference.documentID);
+      reference.set(
+        {
+          'id': reference.id,
+          'image': image,
+          'total': widget.total + widget.delivery,
+          'delivery': widget.delivery,
+          'saving': widget.saving,
+          'sub': widget.sub,
+          'booking': DateTime.now().microsecondsSinceEpoch,
+          'name': widget.name,
+          'address': widget.address,
+          'phone': user.phoneNumber,
+          'user': user.uid,
+          'pincode': UserProvider.pincode,
+          'status': 'Order Placed',
+          'track': track
+        },
+      );
+      _items(reference.id);
     } catch (e) {
       Navigator.pop(context);
     }
   }
 
   Future _items(String id) async {
-    CollectionReference reference = Firestore.instance.collection('Items');
+    CollectionReference reference =
+        FirebaseFirestore.instance.collection('Items');
     try {
-      widget.snapshot.documents.map((e) {
-        reference.document().setData({
-          'type': widget.type,
-          'orderID': id,
-          'productID': e.documentID,
-          'seller': e['seller'],
-          'total': e['total'],
-          'price': e['price'],
-          'sellerTotal': e['sellerTotal'],
-          'wholesale': e['wholesale'],
-          'image': e['image'],
-          'quantity': e['quantity'],
-          'name': e['name'],
-          'pieces': e['count']
-        }, merge: true);
+      widget.snapshot.docs.map((e) {
+        reference.doc().set(
+          {
+            'type': widget.type,
+            'orderID': id,
+            'productID': e.id,
+            'seller': e['seller'],
+            'total': e['total'],
+            'price': e['price'],
+            'sellerTotal': e['sellerTotal'],
+            'wholesale': e['wholesale'],
+            'image': e['image'],
+            'quantity': e['quantity'],
+            'name': e['name'],
+            'pieces': e['count']
+          },
+        );
       }).toList();
       _delete(id);
     } catch (e) {
@@ -339,14 +346,14 @@ class _CheckOutState extends State<CheckOut> {
   }
 
   Future _delete(String id) async {
-    FirebaseUser user = await FirebaseAuth.instance.currentUser();
-    Firestore.instance
+    User user = await FirebaseAuth.instance.currentUser!;
+    FirebaseFirestore.instance
         .collection('Users')
-        .document(user.uid)
+        .doc(user.uid)
         .collection('Cart')
-        .getDocuments()
+        .get()
         .then((snapshot) {
-      for (DocumentSnapshot doc in snapshot.documents) {
+      for (DocumentSnapshot doc in snapshot.docs) {
         doc.reference.delete();
       }
       Navigator.pop(context);

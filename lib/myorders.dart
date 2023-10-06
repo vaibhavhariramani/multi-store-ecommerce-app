@@ -1,5 +1,3 @@
-//@dart=2.9
-import 'dart:math';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -42,11 +40,11 @@ class _MyOrdersState extends State<MyOrders> {
           stream: dataProvider.orders(),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
-              return snapshot.data.documents.length > 0
+              return snapshot.data!.docs.length > 0
                   ? ListView.builder(
                       shrinkWrap: true,
                       physics: BouncingScrollPhysics(),
-                      itemCount: snapshot.data.documents.length,
+                      itemCount: snapshot.data!.docs.length,
                       itemBuilder: (context, index) {
                         return GestureDetector(
                           child: Card(
@@ -74,8 +72,8 @@ class _MyOrdersState extends State<MyOrders> {
                                                 borderRadius:
                                                     BorderRadius.circular(8)),
                                             child: CachedNetworkImage(
-                                              imageUrl: snapshot.data
-                                                  .documents[index]['image'],
+                                              imageUrl: snapshot
+                                                  .data!.docs[index]['image'],
                                               fit: BoxFit.contain,
                                             ),
                                           ),
@@ -88,10 +86,8 @@ class _MyOrdersState extends State<MyOrders> {
                                               title: Text.rich(
                                                   TextSpan(text: '', children: [
                                                 TextSpan(
-                                                    text: snapshot
-                                                        .data
-                                                        .documents[index]
-                                                            ['booking']
+                                                    text: snapshot.data!
+                                                        .docs[index]['booking']
                                                         .toString(),
                                                     style: GoogleFonts.poppins(
                                                         fontWeight:
@@ -99,12 +95,12 @@ class _MyOrdersState extends State<MyOrders> {
                                               ])),
                                               subtitle: Text.rich(TextSpan(
                                                   text:
-                                                      '${format.format(DateTime.fromMicrosecondsSinceEpoch(snapshot.data.documents[index]['booking']))}   ',
+                                                      '${format.format(DateTime.fromMicrosecondsSinceEpoch(snapshot.data!.docs[index]['booking']))}   ',
                                                   style: GoogleFonts.poppins(),
                                                   children: [
                                                     TextSpan(
                                                       text:
-                                                          '${time.format(DateTime.fromMicrosecondsSinceEpoch(snapshot.data.documents[index]['booking']))}',
+                                                          '${time.format(DateTime.fromMicrosecondsSinceEpoch(snapshot.data!.docs[index]['booking']))}',
                                                     )
                                                   ])),
                                             ),
@@ -119,7 +115,7 @@ class _MyOrdersState extends State<MyOrders> {
                                                       left: 8,
                                                     ),
                                                     child: Text(
-                                                      '₹${snapshot.data.documents[index]['total']}',
+                                                      '₹${snapshot.data!.docs[index]['total']}',
                                                       style:
                                                           GoogleFonts.poppins(
                                                               fontSize: 18,
@@ -147,7 +143,7 @@ class _MyOrdersState extends State<MyOrders> {
                                                         padding:
                                                             EdgeInsets.all(4),
                                                         child: Text(
-                                                          '${snapshot.data.documents[index]['status']}',
+                                                          '${snapshot.data!.docs[index]['status']}',
                                                           style: GoogleFonts
                                                               .poppins(
                                                                   fontSize: 14,
@@ -170,7 +166,7 @@ class _MyOrdersState extends State<MyOrders> {
                                 MaterialPageRoute(
                                     builder: (BuildContext context) =>
                                         OrderDetails(
-                                            snapshot.data.documents[index])));
+                                            snapshot.data!.docs[index])));
                           },
                         );
                       },

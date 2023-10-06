@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ecom/home.dart';
@@ -26,7 +25,7 @@ class MyApp extends StatelessWidget {
           data: mediaQueryData.copyWith(
             textScaleFactor: constrainedTextScaleFactor,
           ),
-          child: child,
+          child: child!,
         );
       },
       theme: ThemeData(

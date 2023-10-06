@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -17,7 +16,7 @@ class Profile extends StatefulWidget {
 }
 
 class _ProfileState extends State<Profile> {
-  String url;
+  String? url;
 
   @override
   Widget build(BuildContext context) {
@@ -68,10 +67,10 @@ class _ProfileState extends State<Profile> {
                                 shadowLightColor: Colors.transparent),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(70.0),
-                              child: snapshot.data['profile'] != null &&
-                                      snapshot.data['profile'].isNotEmpty
+                              child: snapshot.data!['profile'] != null &&
+                                      snapshot.data!['profile'].isNotEmpty
                                   ? CachedNetworkImage(
-                                      imageUrl: snapshot.data['profile'],
+                                      imageUrl: snapshot.data!['profile'],
                                       fit: BoxFit.cover,
                                     )
                                   : CircleAvatar(
@@ -88,7 +87,7 @@ class _ProfileState extends State<Profile> {
                               .copyWith(top: 10, bottom: 0),
                           child: Center(
                               child: Text(
-                            snapshot.data['name'] ?? 'Guest',
+                            snapshot.data!['name'] ?? 'Guest',
                             style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 20,
@@ -100,7 +99,7 @@ class _ProfileState extends State<Profile> {
                               .copyWith(top: 0, bottom: 40),
                           child: Center(
                               child: Text(
-                            UserProvider.user.phoneNumber ?? '+91 XXX',
+                            UserProvider.user!.phoneNumber ?? '+91 XXX',
                             style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.w500,
                                 fontSize: 16,
@@ -139,7 +138,7 @@ class _ProfileState extends State<Profile> {
                                   context,
                                   MaterialPageRoute(
                                       builder: (BuildContext context) =>
-                                          EditAccount(snapshot.data)));
+                                          EditAccount(snapshot.data!)));
                             },
                             contentPadding: EdgeInsets.symmetric(
                                 vertical: 0.0, horizontal: 16.0),

@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -56,17 +55,17 @@ class _SearchState extends State<Search> {
         ),
       ),
       body: StreamBuilder<QuerySnapshot>(
-          stream: Firestore.instance
+          stream: FirebaseFirestore.instance
               .collection('Products')
               .where('name', isGreaterThanOrEqualTo: value.toUpperCase())
               .where('name', isLessThan: value.toUpperCase() + 'Z')
               .limit(20)
               .snapshots(),
           builder: (context, snapshot) {
-            if (snapshot.data.documents.isNotEmpty) {
+            if (snapshot.data!.docs.isNotEmpty) {
               return ListView.builder(
                 padding: EdgeInsets.only(top: 8),
-                itemCount: snapshot.data.documents.length,
+                itemCount: snapshot.data!.docs.length,
                 itemBuilder: (BuildContext context, int index) {
                   return GestureDetector(
                     child: Container(
@@ -80,14 +79,13 @@ class _SearchState extends State<Search> {
                             children: [
                               Expanded(
                                 flex: 2,
-                                child: snapshot.data.documents[index]
-                                                .data['image'] !=
+                                child: snapshot.data!.docs[index]['image'] !=
                                             null &&
-                                        snapshot.data.documents[index]
-                                            .data['image'].isNotEmpty
+                                        snapshot.data!.docs[index]['image']
+                                            .isNotEmpty
                                     ? CachedNetworkImage(
-                                        imageUrl: snapshot.data.documents[index]
-                                            .data['image'],
+                                        imageUrl: snapshot.data!.docs[index]
+                                            ['image'],
                                         width: 80,
                                         height: 50,
                                         fit: BoxFit.contain,
@@ -100,10 +98,10 @@ class _SearchState extends State<Search> {
                               Expanded(
                                   flex: 8,
                                   child: Text(
-                                    '${snapshot.data.documents[index].data['name']}'
+                                    '${snapshot.data!.docs[index]['name']}'
                                             .substring(0, 1)
                                             .toUpperCase() +
-                                        '${snapshot.data.documents[index].data['name']}'
+                                        '${snapshot.data!.docs[index]['name']}'
                                             .substring(1)
                                             .toLowerCase(),
                                     style: GoogleFonts.poppins(
@@ -121,7 +119,7 @@ class _SearchState extends State<Search> {
                           context,
                           MaterialPageRoute(
                               builder: (BuildContext context) => ProductDetails(
-                                  snapshot: snapshot.data.documents[index])));
+                                  snapshot: snapshot.data!.docs[index])));
                     },
                   );
                 },

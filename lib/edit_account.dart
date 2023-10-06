@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -31,20 +30,20 @@ class _EditAccountState extends State<EditAccount> {
   TextEditingController city = new TextEditingController();
   TextEditingController pincode = new TextEditingController();
   List<dynamic> l = [];
-  String url;
-  File img;
+  String? url;
+  File? img;
 
   @override
   void initState() {
     // TODO: implement initState
-    name.text = widget.snapshot.data['name'];
-    phone.text = widget.snapshot.data['number'];
-    mail.text = widget.snapshot.data['mail'];
-    url = widget.snapshot.data['profile'];
-    pincode.text = widget.snapshot.data['pincode'];
-    city.text = widget.snapshot.data['city'];
-    widget.snapshot.data['address'] != null
-        ? l = List.from(widget.snapshot.data['address'])
+    name.text = widget.snapshot['name'];
+    phone.text = widget.snapshot['number'];
+    mail.text = widget.snapshot['mail'];
+    url = widget.snapshot['profile'];
+    pincode.text = widget.snapshot['pincode'];
+    city.text = widget.snapshot['city'];
+    widget.snapshot['address'] != null
+        ? l = List.from(widget.snapshot['address'])
         : null;
     super.initState();
   }
@@ -85,10 +84,10 @@ class _EditAccountState extends State<EditAccount> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(70.0),
                     child: img != null
-                        ? Image.file(img)
-                        : url != null && url.isNotEmpty
+                        ? Image.file(img!)
+                        : url != null && url!.isNotEmpty
                             ? CachedNetworkImage(
-                                imageUrl: url,
+                                imageUrl: url!,
                                 fit: BoxFit.cover,
                               )
                             : CircleAvatar(
@@ -232,14 +231,16 @@ class _EditAccountState extends State<EditAccount> {
               height: 50.0,
               color: Colors.transparent,
               margin: EdgeInsets.only(left: 16, right: 16),
-              child: RaisedButton(
-                elevation: 1,
+              child: ElevatedButton(
                 onPressed: () async {
                   _upload();
                 },
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(80.0)),
-                padding: EdgeInsets.all(0.0),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.redAccent,
+                    elevation: 1,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(80.0)),
+                    padding: EdgeInsets.all(0.0)),
                 child: Ink(
                   decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -387,7 +388,7 @@ class _EditAccountState extends State<EditAccount> {
   }
 
   Future _upload() async {
-    FirebaseUser user = await FirebaseAuth.instance.currentUser();
+    User user = await FirebaseAuth.instance.currentUser!;
     showDialog(
         context: context,
         builder: (context) {
@@ -397,23 +398,26 @@ class _EditAccountState extends State<EditAccount> {
         },
         barrierDismissible: false);
     if (img != null) {
-      StorageReference ref = FirebaseStorage.instance
+      Reference ref = FirebaseStorage.instance
           .ref()
           .child("Profile")
           .child(DateTime.now().millisecondsSinceEpoch.toString());
-      final task = ref.putFile(img);
-      await task.onComplete;
+      final task = ref.putFile(img!);
+      await task.whenComplete(() => null);
       url = await ref.getDownloadURL();
       setState(() {});
     }
-    CollectionReference reference = Firestore.instance.collection('Users');
+    CollectionReference reference =
+        FirebaseFirestore.instance.collection('Users');
     try {
-      reference.document(user.uid).setData({
-        'name': name.text,
-        'mail': mail.text,
-        'profile': url,
-        'address': l,
-      }, merge: true);
+      reference.doc(user.uid).set(
+        {
+          'name': name.text,
+          'mail': mail.text,
+          'profile': url,
+          'address': l,
+        },
+      );
       await UserProvider.getRegion();
       Navigator.pop(context);
       Fluttertoast.showToast(msg: 'Saved');
@@ -468,14 +472,14 @@ class _EditAccountState extends State<EditAccount> {
                       leading: Icon(Icons.camera_alt),
                       title: Text("Camera"),
                       onTap: () async {
-                        final image = await ImagePicker.pickImage(
+                        var image = await ImagePicker().pickImage(
                             source: ImageSource.camera,
                             maxWidth: 512,
                             maxHeight: 512,
                             imageQuality: 70);
                         if (image != null) {
                           setState(() {
-                            img = image;
+                            img = image as File?;
                           });
                         }
                         Navigator.pop(context);
@@ -485,14 +489,14 @@ class _EditAccountState extends State<EditAccount> {
                       leading: Icon(Icons.photo_library),
                       title: Text("Gallery"),
                       onTap: () async {
-                        final image = await ImagePicker.pickImage(
+                        final image = await ImagePicker().pickImage(
                             source: ImageSource.gallery,
                             maxWidth: 512,
                             maxHeight: 512,
                             imageQuality: 70);
                         if (image != null) {
                           setState(() {
-                            img = image;
+                            img = image as File?;
                           });
                         }
                         Navigator.pop(context);

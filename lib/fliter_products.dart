@@ -1,4 +1,3 @@
-//@dart=2.9
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -12,14 +11,14 @@ import 'components/product_view.dart';
 class FilterProduct extends StatefulWidget {
   final DocumentSnapshot snapshot;
 
-  FilterProduct({this.snapshot});
+  FilterProduct({required this.snapshot});
   @override
   _FilterProductState createState() => _FilterProductState();
 }
 
 class _FilterProductState extends State<FilterProduct> {
   bool loading = false;
-  String filter;
+  String? filter;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +35,7 @@ class _FilterProductState extends State<FilterProduct> {
           },
         ),
         title: Text(
-          '${widget.snapshot.data['name']}',
+          '${widget.snapshot['name']}',
           style: GoogleFonts.poppins(color: Colors.white),
         ),
         actions: [
@@ -61,7 +60,7 @@ class _FilterProductState extends State<FilterProduct> {
               stream: dataProvider.cart(),
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
-                  return snapshot.data.documents.length > 0
+                  return snapshot.data!.docs.length > 0
                       ? GestureDetector(
                           child: Container(
                             height: 40,
@@ -91,7 +90,7 @@ class _FilterProductState extends State<FilterProduct> {
                                           radius: 10,
                                           backgroundColor: Color(0xff32CC34),
                                           child: Text(
-                                              '${snapshot.data.documents.length}',
+                                              '${snapshot.data!.docs.length}',
                                               style: GoogleFonts.poppins(
                                                   color: Colors.white,
                                                   fontSize: 12,
@@ -135,13 +134,13 @@ class _FilterProductState extends State<FilterProduct> {
         physics: BouncingScrollPhysics(),
         children: [
           SizedBox(height: 8),
-          widget.snapshot.data['tags'] != null
+          widget.snapshot['tags'] != null
               ? Container(
                   width: MediaQuery.of(context).size.width,
                   height: 60,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    itemCount: widget.snapshot.data['tags'].length,
+                    itemCount: widget.snapshot['tags'].length,
                     itemBuilder: (BuildContext context, int index) {
                       return Card(
                         elevation: 0,
@@ -151,7 +150,7 @@ class _FilterProductState extends State<FilterProduct> {
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                     color: filter ==
-                                            widget.snapshot.data['tags'][index]
+                                            widget.snapshot['tags'][index]
                                                 ['name']
                                         ? Colors.green
                                         : Colors.white,
@@ -162,8 +161,8 @@ class _FilterProductState extends State<FilterProduct> {
                                     padding: const EdgeInsets.only(
                                         top: 4, bottom: 4),
                                     child: CachedNetworkImage(
-                                      imageUrl: widget.snapshot.data['tags']
-                                          [index]['image'],
+                                      imageUrl: widget.snapshot['tags'][index]
+                                          ['image'],
                                       fit: BoxFit.contain,
                                       width: 60,
                                       height: 60,
@@ -172,7 +171,7 @@ class _FilterProductState extends State<FilterProduct> {
                                 Container(
                                     width: 90,
                                     child: Text(
-                                        '${widget.snapshot.data['tags'][index]['name']}',
+                                        '${widget.snapshot['tags'][index]['name']}',
                                         style: GoogleFonts.poppins(
                                             fontWeight: FontWeight.w600),
                                         maxLines: 2,
@@ -183,8 +182,7 @@ class _FilterProductState extends State<FilterProduct> {
                           ),
                           onTap: () {
                             setState(() {
-                              filter =
-                                  widget.snapshot.data['tags'][index]['name'];
+                              filter = widget.snapshot['tags'][index]['name'];
                             });
                           },
                         ),
@@ -195,16 +193,16 @@ class _FilterProductState extends State<FilterProduct> {
               : Container(),
           SizedBox(height: 10),
           StreamBuilder<QuerySnapshot>(
-              stream: dataProvider.products(widget.snapshot.data['tag']),
+              stream: dataProvider.products(widget.snapshot['tag']),
               builder: (context, snapshot) {
                 return ListView.builder(
                   physics: BouncingScrollPhysics(),
-                  itemCount: snapshot.data.documents.length,
+                  itemCount: snapshot.data!.docs.length,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
                     if (snapshot.hasData) {
                       return ProductView(
-                        snapshot: snapshot.data.documents[index],
+                        snapshot: snapshot.data!.docs[index],
                         onClick: () {
                           Navigator.push(
                               context,
@@ -212,7 +210,7 @@ class _FilterProductState extends State<FilterProduct> {
                                   builder: (BuildContext context) =>
                                       ProductDetails(
                                           snapshot:
-                                              snapshot.data.documents[index])));
+                                              snapshot.data!.docs[index])));
                         },
                       );
                     }

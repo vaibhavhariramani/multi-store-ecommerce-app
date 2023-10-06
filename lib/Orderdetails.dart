@@ -1,5 +1,3 @@
-//@dart=2.9
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +62,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                         style: GoogleFonts.poppins(color: Colors.black),
                       ),
                       Text(
-                        "${widget.snapshot.data['booking']}",
+                        "${widget.snapshot['booking']}",
                         style: GoogleFonts.poppins(color: Colors.grey.shade400),
                       )
                     ],
@@ -80,12 +78,12 @@ class _OrderDetailsState extends State<OrderDetails> {
                               GoogleFonts.poppins(color: Colors.grey.shade400)),
                       Text.rich(TextSpan(
                           text:
-                              '${format.format(DateTime.fromMicrosecondsSinceEpoch(widget.snapshot.data['booking']))}   ',
+                              '${format.format(DateTime.fromMicrosecondsSinceEpoch(widget.snapshot['booking']))}   ',
                           style: GoogleFonts.poppins(),
                           children: [
                             TextSpan(
                               text:
-                                  '${time.format(DateTime.fromMicrosecondsSinceEpoch(widget.snapshot.data['booking']))}',
+                                  '${time.format(DateTime.fromMicrosecondsSinceEpoch(widget.snapshot['booking']))}',
                             )
                           ]))
                     ],
@@ -109,7 +107,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                                 borderRadius: BorderRadius.circular(8)),
                             padding: EdgeInsets.all(4),
                             child: Text(
-                              '${widget.snapshot.data['status']}',
+                              '${widget.snapshot['status']}',
                               style: GoogleFonts.poppins(
                                   fontSize: 14,
                                   color: Color(0xff32CC34),
@@ -126,7 +124,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                           fontSize: 16, color: Colors.black)),
                   subtitle: Padding(
                     padding: const EdgeInsets.only(top: 4.0),
-                    child: Text("${widget.snapshot.data['address']}",
+                    child: Text("${widget.snapshot['address']}",
                         style:
                             GoogleFonts.poppins(color: Colors.grey.shade400)),
                   ),
@@ -135,12 +133,12 @@ class _OrderDetailsState extends State<OrderDetails> {
                 ),
                 Divider(),
                 StreamBuilder<QuerySnapshot>(
-                    stream: dataProvider.orderItems(widget.snapshot.documentID),
+                    stream: dataProvider.orderItems(widget.snapshot.id),
                     builder: (context, snapshot) {
                       return ListView.builder(
                         physics: BouncingScrollPhysics(),
                         shrinkWrap: true,
-                        itemCount: snapshot.data.documents.length,
+                        itemCount: snapshot.data!.docs.length,
                         itemBuilder: (BuildContext context, int index) {
                           return Container(
                             color: Colors.white,
@@ -164,22 +162,23 @@ class _OrderDetailsState extends State<OrderDetails> {
                                               child: Padding(
                                                 padding:
                                                     const EdgeInsets.all(8.0),
-                                                child: snapshot.data.documents[index]
+                                                child: snapshot.data!.docs[index]
                                                                 ['image'] !=
                                                             null &&
                                                         snapshot
-                                                            .data
-                                                            .documents[index]
+                                                            .data!
+                                                            .docs[index]
                                                                 ['image']
                                                             .isNotEmpty
                                                     ? CachedNetworkImage(
-                                                        imageUrl: snapshot.data
-                                                                .documents[index]
+                                                        imageUrl: snapshot.data!
+                                                                .docs[index]
                                                             ['image'],
-                                                        height: MediaQuery.of(context)
-                                                                .size
-                                                                .height *
-                                                            0.18,
+                                                        height:
+                                                            MediaQuery.of(context)
+                                                                    .size
+                                                                    .height *
+                                                                0.18,
                                                         width: MediaQuery.of(context)
                                                                 .size
                                                                 .width *
@@ -201,7 +200,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                                         children: [
                                           ListTile(
                                             title: Text(
-                                              '${snapshot.data.documents[index]['name']}',
+                                              '${snapshot.data!.docs[index]['name']}',
                                               style: GoogleFonts.poppins(
                                                   fontSize: 18.0,
                                                   color: Colors.black,
@@ -209,9 +208,9 @@ class _OrderDetailsState extends State<OrderDetails> {
                                                   letterSpacing: 0.5),
                                             ),
                                             subtitle: Text(
-                                              snapshot.data.documents[index]
+                                              snapshot.data!.docs[index]
                                                       ['description'] ??
-                                                  'Price for ${snapshot.data.documents[index]['quantity']}',
+                                                  'Price for ${snapshot.data!.docs[index]['quantity']}',
                                               style: GoogleFonts.poppins(
                                                   fontSize: 14.0),
                                             ),
@@ -230,7 +229,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                                                       BorderRadius.circular(4)),
                                               padding: EdgeInsets.all(6),
                                               child: Text(
-                                                '${snapshot.data.documents[index]['quantity']}',
+                                                '${snapshot.data!.docs[index]['quantity']}',
                                                 style: GoogleFonts.poppins(),
                                               ),
                                             ),
@@ -241,14 +240,14 @@ class _OrderDetailsState extends State<OrderDetails> {
                                             child: Row(
                                               children: [
                                                 Text(
-                                                    '₹${snapshot.data.documents[index]['price']}X${snapshot.data.documents[index]['pieces']} = ',
+                                                    '₹${snapshot.data!.docs[index]['price']}X${snapshot.data!.docs[index]['pieces']} = ',
                                                     style: GoogleFonts.poppins(
                                                         fontSize: 18,
                                                         fontWeight:
                                                             FontWeight.normal,
                                                         color: Colors.black)),
                                                 Text(
-                                                    '₹${snapshot.data.documents[index]['total']}',
+                                                    '₹${snapshot.data!.docs[index]['total']}',
                                                     style: GoogleFonts.poppins(
                                                         fontSize: 18,
                                                         fontWeight:
@@ -269,7 +268,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                     }),
                 CustomTile(
                     title: 'Items Total',
-                    tail: '₹${widget.snapshot.data['sub']}',
+                    tail: '₹${widget.snapshot['sub']}',
                     titlestyle: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500,
                         color: Colors.grey,
@@ -280,7 +279,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                         fontSize: 16)),
                 CustomTile(
                     title: 'Delivery Charge',
-                    tail: '₹${widget.snapshot.data['delivery']}',
+                    tail: '₹${widget.snapshot['delivery']}',
                     titlestyle: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500,
                         color: Colors.grey,
@@ -292,7 +291,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                 CustomTile(
                     title: 'Sub Total',
                     tail:
-                        '₹${widget.snapshot.data['sub'] + widget.snapshot.data['delivery']}',
+                        '₹${widget.snapshot['sub'] + widget.snapshot['delivery']}',
                     titlestyle: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500,
                         color: Colors.grey,
@@ -303,7 +302,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                         fontSize: 16)),
                 CustomTile(
                     title: 'Total Saving',
-                    tail: '- ₹${widget.snapshot.data['saving']}',
+                    tail: '- ₹${widget.snapshot['saving']}',
                     titlestyle: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500,
                         color: Colors.grey,
@@ -315,7 +314,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                 CustomTile(
                     title: 'Discount',
                     tail:
-                        '${((widget.snapshot.data['saving'] / widget.snapshot.data['sub']) * 100).floor()}% OFF',
+                        '${((widget.snapshot['saving'] / widget.snapshot['sub']) * 100).floor()}% OFF',
                     titlestyle: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500,
                         color: Colors.grey,
@@ -348,7 +347,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                         ],
                       ),
                       Text(
-                        "₹${widget.snapshot.data['total']}",
+                        "₹${widget.snapshot['total']}",
                         style: GoogleFonts.poppins(
                             fontWeight: FontWeight.bold, fontSize: 18),
                       )

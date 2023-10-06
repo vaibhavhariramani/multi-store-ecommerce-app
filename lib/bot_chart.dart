@@ -1,7 +1,9 @@
-//@dart=2.9
 import 'package:bubble/bubble.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dialogflow/dialogflow_v2.dart';
+import 'package:dialogflow_flutter/dialogflowFlutter.dart';
+import 'package:dialogflow_flutter/googleAuth.dart';
+import 'package:dialogflow_flutter/language.dart';
+import 'package:dialogflow_flutter/message.dart';
 
 class ChatBot extends StatefulWidget {
   @override
@@ -12,25 +14,22 @@ class _ChatBotState extends State<ChatBot> {
   void response(query) async {
     AuthGoogle authGoogle =
         await AuthGoogle(fileJson: "assets/ecom.json").build();
-    Dialogflow dialogflow =
-        Dialogflow(language: Language.english, authGoogle: authGoogle);
+    DialogFlow dialogflow =
+        DialogFlow(language: Language.english, authGoogle: authGoogle);
 
-    AIResponse aiResponse = await dialogflow.detectIntent(query).then((value) {
-      setState(() {
-        messsages.insert(0, {
-          "data": 0,
-          "message": value.getListMessage()[0]["text"]["text"][0].toString()
-        });
+    AIResponse aiResponse = await dialogflow.detectIntent(query);
+    setState(() {
+      messsages!.insert(0, {
+        "data": 0,
+        "message": aiResponse.getListMessage()![0]["text"]["text"][0].toString()
       });
-    }).catchError((onError) {
-      print(onError.toString());
     });
 
-    print(aiResponse.getListMessage()[0]["text"]["text"][0].toString());
+    print(aiResponse.getListMessage()![0]["text"]["text"][0].toString());
   }
 
   final messageInsert = TextEditingController();
-  List<Map> messsages = List();
+  List<Map>? messsages;
 
   @override
   void initState() {
@@ -73,10 +72,10 @@ class _ChatBotState extends State<ChatBot> {
               child: ListView.builder(
                   physics: BouncingScrollPhysics(),
                   reverse: true,
-                  itemCount: messsages.length,
+                  itemCount: messsages!.length,
                   itemBuilder: (context, index) => chat(
-                      messsages[index]["message"].toString(),
-                      messsages[index]["data"])),
+                      messsages![index]["message"].toString(),
+                      messsages![index]["data"])),
             )),
             Container(
               decoration: BoxDecoration(
@@ -116,7 +115,7 @@ class _ChatBotState extends State<ChatBot> {
                         print("empty message");
                       } else {
                         setState(() {
-                          messsages.insert(
+                          messsages!.insert(
                               0, {"data": 1, "message": messageInsert.text});
                         });
                         response(messageInsert.text);

@@ -46,11 +46,9 @@ dependencies:
   carousel_pro_nullsafety: ^2.0.0
   google_fonts:
   intl:
-  flutter_neumorphic:
-    git:
-      url: https://github.com/tsvillain/Flutter-Neumorphic.git
+  flutter_neumorphic_plus: ^3.3.0
   pin_code_text_field:
-  # flutter_dialogflow: 
+  dialogflow_flutter: ^1.0.0
   bubble: ^1.1.9+1
   firebase_dynamic_links:
   flutter_share:
