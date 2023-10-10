@@ -10,11 +10,15 @@ class UserProvider {
   static FirebaseAuth auth = FirebaseAuth.instance;
 
   static getUser() async {
+    print("fetching User details");
     auth.authStateChanges().listen((event) => {user = event});
+    print("fetching completed");
   }
 
   static getRegion() async {
-    User user = await FirebaseAuth.instance.currentUser!;
+    print("fetching user region");
+    User? user = await FirebaseAuth.instance.currentUser;
+    print(user);
     if (user != null) {
       CollectionReference reference =
           FirebaseFirestore.instance.collection('Users');
