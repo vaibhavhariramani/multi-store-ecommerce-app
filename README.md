@@ -1,9 +1,16 @@
-# Ecom - Ecommece App with integration with Google Firebase and Google Dialogflow
+# vds_ecom
 
-Developed By - [Chilakam Dinesh Reddy](https://www.linkedin.com/in/chilakam-dinesh-reddy-13b1a4197/)
-             - [harsha modini](https://www.linkedin.com/in/harsha-modini-2b5842198/)
-             - [Vaibhav hariramani](https://www.linkedin.com/in/vaibhav-hariramani/)
+A new Flutter project.
 
 ## Getting Started
 
-first integrate YourFirbase Credentials
+This project is a starting point for a Flutter application.
+
+A few resources to get you started if this is your first Flutter project:
+
+- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.
