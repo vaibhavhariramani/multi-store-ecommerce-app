@@ -8,6 +8,10 @@ abstract class Routes {
   static String AUTH_THEN(String afterSuccessfulLogin) =>
       '$AUTHENTICATION?then=${Uri.encodeQueryComponent(afterSuccessfulLogin)}';
   static const PICK_LOCATION = _Paths.PICK_LOCATION;
+  static const ERROR = _Paths.ERROR;
+  static const DASHBOARD = _Paths.DASHBOARD;
+  static const SUB_MENU = _Paths.SUB_MENU;
+  static const MAGAZINE_DETAILS = _Paths.MAGAZINE_DETAILS;
 }
 
 abstract class _Paths {
@@ -15,4 +19,8 @@ abstract class _Paths {
   static const SPLASH = '/splash';
   static const AUTHENTICATION = '/authentication';
   static const PICK_LOCATION = '/pick-location';
+  static const ERROR = '/error';
+  static const DASHBOARD = '/dashboard';
+  static const SUB_MENU = '/sub-menu';
+  static const MAGAZINE_DETAILS = '/magazine-details';
 }
