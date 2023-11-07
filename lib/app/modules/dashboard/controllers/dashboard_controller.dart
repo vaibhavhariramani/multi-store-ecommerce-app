@@ -1,11 +1,6 @@
 import 'dart:io';
 import 'package:connectivity/connectivity.dart';
-import 'package:ecom_customer/app/modules/dashboard/sub-modules/magazine-details/controllers/magazine_details_controller.dart';
-import 'package:ecom_customer/app/routes/app_pages.dart';
-import 'package:ecom_customer/nav/helpers/nested_nav_shortcuts.dart';
-import 'package:ecom_customer/nav/helpers/predict_page.dart';
-import 'package:ecom_customer/nav/model/nested_nav_model.dart';
-import 'package:ecom_customer/services/user_service.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -130,6 +125,7 @@ class DashboardController extends GetxController {
     if (index != currentNavIndex.value) {
       if (index == 1 || index == 2) {
         if (UserService.to.isLoggedIn) {
+          print("Is user logged in: ${UserService.to.isLoggedIn}");
           currentNavIndex(index);
 
           NestedNav.offAndToNamed(

@@ -1,15 +1,21 @@
 import 'dart:convert';
+import 'dart:js';
 // import 'package:amplify_api/amplify_api.dart' as amplify;
 import 'package:bot_toast/bot_toast.dart';
-import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+// import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-
+// import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import '../app/routes/app_pages.dart';
 import '../models/Users.dart';
+import '../widgets/authentication.dart';
 import 'data_service.dart';
 
 class UserService extends GetxService {
@@ -19,14 +25,14 @@ class UserService extends GetxService {
 
   final GetStorage _storage = GetStorage();
 
-  final firebase_auth.FirebaseAuth _auth = firebase_auth.FirebaseAuth.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
   final FacebookAuth _facebookAuth = FacebookAuth.instance;
-  final Rx<Users?> amplifyUser = Rx<Users?>(null);
-  final Rx<firebase_auth.User?> firebaseUser = Rx<firebase_auth.User?>(null);
-
+  Rx<Users?> amplifyUser = Rx<Users?>(null);
+  final Rx<User?> firebaseUser = Rx<User?>(null);
+  // authResult
   bool get isLoggedIn {
-    if (token != null) {
+    if (amplifyUser != null) {
       return true;
     } else {
       return false;
@@ -64,9 +70,11 @@ class UserService extends GetxService {
       credential,
     ).then(
       (_userCreds) async {
+        print(_userCreds.toString());
         Get.log(_userCreds.toString());
         if (_userCreds != null) {
           firebaseUser(_userCreds.user!);
+          print("User added to User profile in app");
           return await _checkUser(
             loginProvider: loginby,
             email: firebaseUser.value?.providerData[0].email ??
@@ -77,7 +85,7 @@ class UserService extends GetxService {
                 text: 'Login Success'.tr,
                 duration: 2.seconds,
               );
-              refreshUserDetails();
+              refreshUserDetails(user: firebaseUser.value);
               return userExists;
             } else {
               return await createUserInDatabase(
@@ -97,15 +105,43 @@ class UserService extends GetxService {
     );
   }
 
-  Future<firebase_auth.UserCredential?> getUserCredentials(
+  Future<UserCredential?> getUserCredentials(
       String loginby, Map<String, dynamic>? credential) async {
+    // FirebaseAuth auth = FirebaseAuth.instance;
+    UserCredential? userCredential;
+    User? user;
     try {
       if (loginby == "login") {
         print("loginging user credentials");
         print("---> User email Id: ${credential!['email']} <----");
         print("---> Password : ${credential!['password']} <----");
-        return await _auth.signInWithEmailAndPassword(
-            email: credential['email'], password: credential["password"]!);
+        try {
+          userCredential = await _auth.signInWithEmailAndPassword(
+              email: credential['email'], password: credential["password"]!);
+        } on FirebaseAuthException catch (e) {
+          if (e.code == 'account-exists-with-different-credential') {
+            ScaffoldMessenger.of(context as BuildContext).showSnackBar(
+              Authentication.customSnackBar(
+                content:
+                    'The account already exists with a different credential',
+              ),
+            );
+          } else if (e.code == 'invalid-credential') {
+            ScaffoldMessenger.of(context as BuildContext).showSnackBar(
+              Authentication.customSnackBar(
+                content:
+                    'Error occurred while accessing credentials. Try again.',
+              ),
+            );
+          }
+        } catch (e) {
+          ScaffoldMessenger.of(context as BuildContext).showSnackBar(
+            Authentication.customSnackBar(
+              content: 'Error occurred using Google Sign In. Try again.',
+            ),
+          );
+        }
+        return userCredential;
       }
 
       if (loginby == "register") {
@@ -114,19 +150,76 @@ class UserService extends GetxService {
       }
 
       if (loginby == "google") {
-        final GoogleSignInAccount? googleSignInAccount =
-            await _googleSignIn.signIn();
-        if (googleSignInAccount != null) {
-          final GoogleSignInAuthentication googleSignInAuthentication =
-              await googleSignInAccount.authentication;
-          final firebase_auth.AuthCredential googleAuthCredential =
-              firebase_auth.GoogleAuthProvider.credential(
-            idToken: googleSignInAuthentication.idToken,
-            accessToken: googleSignInAuthentication.accessToken,
-          );
-          return await firebase_auth.FirebaseAuth.instance
-              .signInWithCredential(googleAuthCredential);
+        // final GoogleSignInAccount? googleSignInAccount =
+        //     await _googleSignIn.signIn();
+        // if (googleSignInAccount != null) {
+        //   final GoogleSignInAuthentication googleSignInAuthentication =
+        //       await googleSignInAccount.authentication;
+        //   final firebase_auth.AuthCredential googleAuthCredential =
+        //       firebase_auth.GoogleAuthProvider.credential(
+        //     idToken: googleSignInAuthentication.idToken,
+        //     accessToken: googleSignInAuthentication.accessToken,
+        //   );
+        //   return await firebase_auth.FirebaseAuth.instance
+        //       .signInWithCredential(googleAuthCredential);
+        // }
+        if (kIsWeb) {
+          GoogleAuthProvider authProvider = GoogleAuthProvider();
+
+          try {
+            userCredential = await _auth.signInWithPopup(authProvider);
+
+            user = userCredential.user;
+          } catch (e) {
+            print(e);
+          }
+        } else {
+          final GoogleSignIn googleSignIn = GoogleSignIn();
+
+          final GoogleSignInAccount? googleSignInAccount =
+              await googleSignIn.signIn();
+
+          if (googleSignInAccount != null) {
+            final GoogleSignInAuthentication googleSignInAuthentication =
+                await googleSignInAccount.authentication;
+
+            final AuthCredential credential = GoogleAuthProvider.credential(
+              accessToken: googleSignInAuthentication.accessToken,
+              idToken: googleSignInAuthentication.idToken,
+            );
+
+            try {
+              userCredential = await _auth.signInWithCredential(credential);
+
+              user = userCredential.user;
+            } on FirebaseAuthException catch (e) {
+              if (e.code == 'account-exists-with-different-credential') {
+                ScaffoldMessenger.of(context as BuildContext).showSnackBar(
+                  Authentication.customSnackBar(
+                    content:
+                        'The account already exists with a different credential',
+                  ),
+                );
+              } else if (e.code == 'invalid-credential') {
+                ScaffoldMessenger.of(context as BuildContext).showSnackBar(
+                  Authentication.customSnackBar(
+                    content:
+                        'Error occurred while accessing credentials. Try again.',
+                  ),
+                );
+              }
+            } catch (e) {
+              ScaffoldMessenger.of(context as BuildContext).showSnackBar(
+                Authentication.customSnackBar(
+                  content: 'Error occurred using Google Sign In. Try again.',
+                ),
+              );
+            }
+          }
         }
+
+        // return user;
+        return userCredential;
       }
 
       if (loginby == "facebook") {
@@ -134,17 +227,18 @@ class UserService extends GetxService {
             await _facebookAuth.login(loginBehavior: LoginBehavior.webOnly);
         if (loginResult.accessToken != null) {
           Get.log(loginResult.accessToken.toString());
-          final firebase_auth.OAuthCredential facebookAuthCredential =
-              firebase_auth.FacebookAuthProvider.credential(
-                  loginResult.accessToken!.token);
-          return await firebase_auth.FirebaseAuth.instance
+          final OAuthCredential facebookAuthCredential =
+              FacebookAuthProvider.credential(loginResult.accessToken!.token);
+          return await FirebaseAuth.instance
               .signInWithCredential(facebookAuthCredential);
         }
       }
-    } on firebase_auth.FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (e) {
       _errorText = e.message ?? '';
+      print(_errorText);
     } catch (e) {
       _errorText = e.toString();
+      print(_errorText);
     }
   }
 
@@ -156,6 +250,8 @@ class UserService extends GetxService {
 
     switch (loginProvider) {
       case "register":
+        print("creating account with: ${loginProvider}");
+        print("with credentials : ${credentials}");
         // _mutationDoc = CustomMutations.createAndUpdateUserByEmail;
         break;
       case "google":
@@ -213,7 +309,7 @@ class UserService extends GetxService {
     return null;
   }
 
-  Future<Users?> refreshUserDetails() async {
+  Future<Users?> refreshUserDetails({required User? user}) async {
     if (
         // _amplifyService.isAmlifyConfigured.value &&
         token != null) {
@@ -230,7 +326,7 @@ class UserService extends GetxService {
         //   (_response) {
         //     final _responseData = jsonDecode(_response.data);
         //     final Users _userData = Users.fromJson(_responseData['getUsers']);
-        //     amplifyUser(_userData);
+        amplifyUser = Users(fullname: user?.displayName).obs;
         //     print(_userData);
         //     return amplifyUser.value;
         //   },
@@ -241,9 +337,9 @@ class UserService extends GetxService {
       } catch (e) {
         print(e);
       }
-      return null;
+      return amplifyUser.value;
     }
-    return null;
+    return amplifyUser.value;
   }
 
   Future<bool> _checkUser({
@@ -293,7 +389,7 @@ class UserService extends GetxService {
     //     }
     //   },
     // );
-    return false;
+    return true;
   }
 
   Future<bool> _saveUser({
