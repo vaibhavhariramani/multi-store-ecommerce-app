@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'package:ecom_customer/models/Magazines.dart';
 import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../../../../../../models/Magazines.dart';
 
 class MagazineDetailsController extends GetxController {
   final RxBool magazineHasUrl = false.obs;

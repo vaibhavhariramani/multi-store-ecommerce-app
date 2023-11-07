@@ -1,0 +1,376 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:iconly/iconly.dart';
+import 'package:tap_debouncer/tap_debouncer.dart';
+import 'package:vds_ecom/constants/constants.dart';
+import 'package:vds_ecom/widgets/profile_image.dart';
+
+import '../app/modules/utils/pick_location/views/widgets/select_location_dialog.dart';
+import '../app/routes/app_pages.dart';
+import '../services/location_service.dart';
+import '../services/user_service.dart';
+
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  final String webViewUrl;
+  final String currentPage;
+  final bool automaticallyImplyLeading;
+  final bool showNotificationButton;
+  final bool showFavoriteButton;
+  final bool showShareButton;
+  final bool showSearchButton;
+  final bool showFilterButton;
+  final VoidCallback? onSearchButtonPressed;
+  final ValueChanged<bool>? onFavoriteButtonPressed;
+  final VoidCallback? onFilterButtonPressed;
+  final VoidCallback? onBackPressed;
+  final bool isFavoriteItemValue;
+  final Color? titleColor;
+
+  const CustomAppBar({
+    Key? key,
+    this.title = '',
+    this.titleColor,
+    this.webViewUrl = '',
+    required this.currentPage,
+    this.automaticallyImplyLeading = true,
+    this.showNotificationButton = false,
+    this.showFavoriteButton = false,
+    this.isFavoriteItemValue = false,
+    this.showShareButton = false,
+    this.showSearchButton = false,
+    this.showFilterButton = false,
+    this.onSearchButtonPressed,
+    this.onFavoriteButtonPressed,
+    this.onFilterButtonPressed,
+    this.onBackPressed,
+  }) : super(key: key);
+
+  @override
+  Size get preferredSize => const Size(double.maxFinite, kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final UserService _userService = UserService.to;
+    return AppBar(
+      centerTitle: false,
+      titleSpacing: currentPage == Routes.HOME
+          ? Get.width * 0.01
+          : (currentPage == Routes.HOME ||
+                  currentPage == Routes.DISCOUNT ||
+                  currentPage == Routes.FAVORITES ||
+                  currentPage == Routes.PROFILE)
+              ? AppBarTheme.of(context).titleSpacing
+              : (Get.width * 0.01) - 10,
+      backgroundColor: Colors.transparent,
+      automaticallyImplyLeading: false,
+      leading: currentPage == Routes.HOME
+          ? InkWell(
+              onTap: () {
+                _userService.amplifyUser.value == null
+                    ? Get.toNamed(Routes.AUTHENTICATION)
+                    : Get.toNamed(Routes.MY_PROFILE);
+              },
+              child: ProfileImage(
+                  image: UserService.to.isLoggedIn
+                      ? _userService.amplifyUser.value?.img_token ?? ""
+                      : "",
+                  radius: 20),
+            )
+          // ? IconButton(
+          //     icon: Image.asset(
+          //       "assets/icons/location_circle_outlined.png",
+          //       scale: 1,
+          //     ),
+          //     onPressed: () => Get.dialog(
+          //       const SelectLocationDialog(),
+          //       barrierDismissible: true,
+          //     ),
+          //     color: Colors.transparent,
+          //     focusColor: Colors.transparent,
+          //     hoverColor: Colors.transparent,
+          //     splashColor: Colors.transparent,
+          //     disabledColor: Colors.transparent,
+          //     highlightColor: Colors.transparent,
+          //   )
+          : currentPage == Routes.HOME ||
+                  currentPage == Routes.DISCOUNT ||
+                  currentPage == Routes.FAVORITES ||
+                  currentPage == Routes.PROFILE
+              ? null
+              // IconButton(
+              //     icon: Icon(
+              //       Icons.menu,
+              //       color: Theme.of(context).appBarTheme.iconTheme?.color,
+              //     ),
+              //     onPressed: () => Get.find<DashboardController>()
+              //         .scaffoldKey
+              //         .currentState!
+              //         .openDrawer(),
+              //     color: Colors.transparent,
+              //     focusColor: Colors.transparent,
+              //     hoverColor: Colors.transparent,
+              //     splashColor: Colors.transparent,
+              //     disabledColor: Colors.transparent,
+              //     highlightColor: Colors.transparent,
+              //   )
+              : IconButton(
+                  icon: Center(
+                    child: Image.asset(
+                      "assets/icons/back.png",
+                      scale: 1,
+                      width: Theme.of(context).iconTheme.size ?? 20,
+                      height: Theme.of(context).iconTheme.size ?? 20,
+                      color: Theme.of(context).appBarTheme.iconTheme?.color,
+                    ),
+                  ),
+                  onPressed: onBackPressed ?? () => Get.back(),
+                  color: Colors.transparent,
+                  focusColor: Colors.transparent,
+                  hoverColor: Colors.transparent,
+                  splashColor: Colors.transparent,
+                  disabledColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                ),
+      title: currentPage == Routes.HOME
+          ? GestureDetector(
+              onTap: () => Get.dialog(
+                const SelectLocationDialog(),
+                barrierDismissible: true,
+              ),
+              child: _buildHomeTitle(context),
+            )
+          : Get.currentRoute == Routes.MAGAZINE_DETAILS
+              ? _buildMagazineTitle(context)
+              : Text(
+                  title == ''
+                      ? currentPage == Routes.DISCOUNT
+                          ? "Discount".tr
+                          : currentPage == Routes.FAVORITES
+                              ? "Favorites".tr
+                              : currentPage == Routes.PROFILE
+                                  ? "Profile".tr
+                                  : (title)
+                                      .replaceAll('-', ' ')
+                                      .replaceAll('_', ' ')
+                                      .capitalize!
+                      : (title)
+                          .tr
+                          .replaceAll('-', ' ')
+                          .replaceAll('_', ' ')
+                          .capitalize!,
+                  textScaleFactor: 1.0,
+                  style: AppBarTheme.of(context).titleTextStyle?.copyWith(
+                        color: titleColor,
+                        fontSize: 20,
+                      ),
+                ),
+      actions: [
+        Visibility(
+          visible: showNotificationButton,
+          child: IconButton(
+            icon: Icon(
+              IconlyLight.notification,
+              color: Theme.of(context).appBarTheme.iconTheme?.color,
+            ),
+            onPressed: () => Get.toNamed(Routes.NOTIFICATIONS),
+            color: Colors.transparent,
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            splashColor: Colors.transparent,
+            disabledColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+          ),
+        ),
+        Visibility(
+          visible: showFavoriteButton && onFavoriteButtonPressed != null,
+          child: TapDebouncer(
+            onTap: onFavoriteButtonPressed == null
+                ? null
+                : () async {
+                    onFavoriteButtonPressed!(isFavoriteItemValue);
+                    await Future<void>.delayed(1.seconds);
+                  },
+            builder: (BuildContext context, TapDebouncerFunc? onFavTap) {
+              return IconButton(
+                icon: Icon(
+                  isFavoriteItemValue ? IconlyBold.heart : IconlyLight.heart,
+                  color: isFavoriteItemValue
+                      ? Colors.green
+                      : Theme.of(context).appBarTheme.iconTheme?.color,
+                ),
+                onPressed: onFavTap,
+                color: Theme.of(context).appBarTheme.iconTheme?.color,
+                focusColor: Colors.transparent,
+                hoverColor: Colors.transparent,
+                splashColor: Colors.transparent,
+                disabledColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+              );
+            },
+          ),
+        ),
+        Visibility(
+          visible: showShareButton,
+          child: IconButton(
+            icon: Platform.isIOS
+                ? Icon(
+                    Icons.logout,
+                    color: Theme.of(context).appBarTheme.iconTheme?.color,
+                  )
+                : Icon(
+                    Icons.logout,
+                    color: Theme.of(context).appBarTheme.iconTheme?.color,
+                  ),
+            onPressed: () => UserService.to.logout(),
+            color: Theme.of(context).appBarTheme.iconTheme?.color,
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            splashColor: Colors.transparent,
+            disabledColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+          ),
+        ),
+        Visibility(
+          visible: showSearchButton && onSearchButtonPressed != null,
+          child: IconButton(
+            icon: Icon(
+              IconlyLight.search,
+              color: Theme.of(context).appBarTheme.iconTheme?.color,
+            ),
+            onPressed: onSearchButtonPressed ?? () {},
+            color: Theme.of(context).appBarTheme.iconTheme?.color,
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            splashColor: Colors.transparent,
+            disabledColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+          ),
+        ),
+        Visibility(
+          visible: showFilterButton && onFilterButtonPressed != null,
+          child: IconButton(
+            icon: Icon(
+              IconlyLight.filter,
+              color: Theme.of(context).appBarTheme.iconTheme?.color,
+            ),
+            onPressed: onFilterButtonPressed ?? () {},
+            color: Theme.of(context).appBarTheme.iconTheme?.color,
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            splashColor: Colors.transparent,
+            disabledColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHomeTitle(context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              !UserService.to.isLoggedIn || title == ''
+                  ? 'Welcome'.tr
+                  : 'Hello'.tr + ' ' + title.toTitleCase(),
+              textScaleFactor: 1.0,
+              style: AppBarTheme.of(context).titleTextStyle?.copyWith(
+                    fontSize: 20,
+                  ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(top: Get.height * 0.003),
+              child: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: AppBarTheme.of(context).titleTextStyle?.color,
+                size: 22,
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: Obx(
+            () => Row(
+              children: [
+                const Icon(
+                  IconlyLight.location,
+                  size: 13,
+                ),
+                const SizedBox(
+                  width: 3,
+                ),
+                SizedBox(
+                  width: 200,
+                  child: Text(
+                    LocationService.to.pickedLocation.value?.formattedAddress ??
+                        (LocationService.to.selectedAddress.value == ''
+                            ? "Pick address".tr
+                            : LocationService.to.selectedAddress.value),
+                    textScaleFactor: 1.0,
+                    style: Theme.of(context).textTheme.subtitle2?.copyWith(
+                          color: Theme.of(context).textTheme.bodyText1?.color,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMagazineTitle(context) {
+    return Container(
+      width: Get.width * 0.75,
+      decoration: BoxDecoration(
+        color: Theme.of(context).appBarTheme.backgroundColor,
+      ),
+      clipBehavior: Clip.hardEdge,
+      child: Column(
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            (title).replaceAll('-', ' ').replaceAll('_', ' ').capitalize!,
+            textScaleFactor: 1.0,
+            textAlign: TextAlign.left,
+            style: AppBarTheme.of(context).titleTextStyle?.copyWith(
+                  color: titleColor,
+                  fontSize: 16,
+                ),
+          ),
+          SizedBox(
+            height: Get.height * 0.005,
+          ),
+          Visibility(
+            visible: webViewUrl != '',
+            child: Text(
+              webViewUrl.contains('https')
+                  ? '\uD83D\uDD12 ' + webViewUrl
+                  : '\uD83D\uDD13 ' + webViewUrl,
+              textScaleFactor: 1.0,
+              textAlign: TextAlign.left,
+              maxLines: 1,
+              overflow: TextOverflow.visible,
+              style: Theme.of(context).textTheme.subtitle2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

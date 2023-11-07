@@ -1,23 +1,136 @@
+import 'package:bot_toast/bot_toast.dart';
+import 'package:country_pickers/country.dart';
+import 'package:country_pickers/utils/utils.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 
-class AuthenticationController extends GetxController {
-  //TODO: Implement AuthenticationController
+import '../../../../services/location_service.dart';
+import '../../../../services/user_service.dart';
+import '../../../forms/auth_form.dart';
+import '../../../routes/app_pages.dart';
 
-  final count = 0.obs;
+class AuthenticationController extends GetxController
+    with GetSingleTickerProviderStateMixin {
+  late TabController tabController;
+
+  final RxInt currentTabIndex = 0.obs;
+
+  final FormGroup loginForm = AuthForm.login;
+
+  final FormGroup registerForm = AuthForm.register;
+
+  final RxBool isLoginPassVisible = true.obs,
+      isRegisterPassVisible = false.obs,
+      isRegisterConfirmPassVisible = false.obs,
+      isAuthProcessing = false.obs;
+
+  static final UserService _userService = UserService.to;
+
+  static final LocationService _locationService = LocationService.to;
+
+  Country? get selectedCountry => _locationService.selectedCountry.value;
+
   @override
   void onInit() {
+    tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: currentTabIndex.value,
+    );
+
     super.onInit();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
+  void changeTab(int index) {
+    currentTabIndex(index);
+  }
+
+  void _checkUserAndNavigate() async {
+    print("User Authenticated ,Now checking permission and routing ");
+    await Future.delayed(300.milliseconds, () {
+      String? afterLoginRoute;
+
+      if (Get.parameters.containsKey('then')) {
+        afterLoginRoute = Get.parameters['then']!;
+      }
+
+      if (afterLoginRoute != null) {
+        Get.offNamed(afterLoginRoute);
+      } else {
+        Get.offNamed(Routes.DASHBOARD);
+      }
+    });
   }
 
   @override
   void onClose() {
+    loginForm.reset();
+    registerForm.reset();
+    isLoginPassVisible(false);
+    isRegisterPassVisible(false);
+    isRegisterConfirmPassVisible(false);
     super.onClose();
   }
 
-  void increment() => count.value++;
+  void login() async {
+    Get.log('loginin');
+    if (loginForm.valid) {
+      loginForm.unfocus();
+      isAuthProcessing(true);
+      await _userService.globalLogin(loginby: "login", credential: {
+        'email': loginForm.value['email'],
+        'password': loginForm.value['password'],
+        // 'password': "P@ssw0rd!",
+      }).then(
+        (_loginResponse) {
+          print(_loginResponse);
+          isAuthProcessing(_loginResponse);
+          if (_loginResponse) {
+            _checkUserAndNavigate();
+          }
+        },
+      );
+    } else {
+      loginForm.markAllAsTouched();
+    }
+  }
+
+  void registerWithEmail() async {
+    if (registerForm.valid) {
+      registerForm.unfocus();
+      isAuthProcessing(true);
+      await _userService.globalLogin(
+        loginby: "register",
+        credential: {
+          'name': registerForm.value['name'],
+          'phone': registerForm.value['phone'] == null ||
+                  registerForm.value['phone'] == ""
+              ? null
+              : "+${CountryPickerUtils.getCountryByIsoCode(_locationService.currentCountryCode.value).phoneCode}-${registerForm.value['phone']}",
+          'email': registerForm.value['email'],
+          'password': registerForm.value['password'],
+          // 'password': "P@ssw0rd!",
+        },
+      ).then(
+        (_registerResponse) {
+          isAuthProcessing(_registerResponse);
+
+          if (_registerResponse) {
+            _checkUserAndNavigate();
+          }
+        },
+      );
+    } else {
+      BotToast.showText(
+        text: 'Registration Unsuccessful'.tr,
+        duration: 2.seconds,
+      );
+      registerForm.markAllAsTouched();
+    }
+  }
+
+  void forgetPassword() {
+    print('Forget password');
+  }
 }
