@@ -14,6 +14,7 @@ import '../widgets/components/auth_custom_divider.dart';
 import '../widgets/components/social_media_auth_button.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/login_widget.dart';
+import '../widgets/mobile_login_widget.dart';
 import '../widgets/register_widget.dart';
 
 class AuthenticationView extends GetView<AuthenticationController> {
@@ -98,7 +99,8 @@ class AuthenticationView extends GetView<AuthenticationController> {
                     top: Get.width * 0.05,
                   ),
                   sliver: SliverVisibility(
-                    visible: controller.currentTabIndex.value == 0,
+                    visible: controller.currentTabIndex.value == 0 &&
+                        !controller.mobileloginbool.value,
                     sliver: const LoginWidget(),
                   ),
                 ),
@@ -107,8 +109,18 @@ class AuthenticationView extends GetView<AuthenticationController> {
                     horizontal: Get.width * 0.05,
                   ),
                   sliver: SliverVisibility(
-                    visible: controller.currentTabIndex.value == 1,
+                    visible: controller.currentTabIndex.value == 1 &&
+                        !controller.mobileloginbool.value,
                     sliver: const RegisterWidget(),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: Get.width * 0.05,
+                  ),
+                  sliver: SliverVisibility(
+                    visible: controller.mobileloginbool.value,
+                    sliver: const MobileLoginWidget(),
                   ),
                 ),
                 SliverFillRemaining(

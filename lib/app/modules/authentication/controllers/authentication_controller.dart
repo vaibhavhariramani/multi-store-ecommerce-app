@@ -15,6 +15,7 @@ class AuthenticationController extends GetxController
   late TabController tabController;
 
   final RxInt currentTabIndex = 0.obs;
+  RxBool mobileloginbool = false.obs;
 
   final FormGroup loginForm = AuthForm.login;
 
