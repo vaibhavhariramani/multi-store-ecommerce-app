@@ -7,10 +7,14 @@ import '../../../../../services/user_service.dart';
 import '../../../../../themes/app_theme.dart';
 import '../../../../routes/app_pages.dart';
 import '../../../dashboard/controllers/dashboard_controller.dart';
+import '../../controllers/authentication_controller.dart';
 
 class AuthSocialMediaButtons extends GetWidget<UserService> {
   final ValueChanged<bool> isProcessing;
-  const AuthSocialMediaButtons({
+  final AuthenticationController authController =
+      Get.put(AuthenticationController());
+
+  AuthSocialMediaButtons({
     Key? key,
     required this.isProcessing,
   }) : super(key: key);
@@ -104,6 +108,32 @@ class AuthSocialMediaButtons extends GetWidget<UserService> {
               );
             },
             icon: 'assets/icons/google.png',
+          ),
+        ),
+        Visibility(
+          visible: true,
+          child: _buildButton(
+            context,
+            icon: !authController.mobileloginbool.value
+                ? 'assets/icons/ic_call.png'
+                : 'assets/icons/ic_email.png',
+            onPressed: () async {
+              print("mobile login button is pressed");
+              // isProcessing(true);
+              // await controller.globalLogin(loginby: "facebook").then(
+              //   (_response) {
+              //     isProcessing(_response);
+              //     if (_response) {
+              //       _navigateScreen();
+              //     }
+              //   },
+              // );
+
+              // Toggle the mobileloginbool variable
+              authController.mobileloginbool.toggle().obs;
+              print(
+                  "authController.mobileloginbool value now is ${authController.mobileloginbool.value}");
+            },
           ),
         ),
       ],
