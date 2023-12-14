@@ -65,6 +65,7 @@ dependencies:
   webview_flutter: ^4.4.1
   intl: ^0.18.1
   progress_loading_button: ^2.0.2
+  cloud_firestore: ^4.13.6
   
 
 dev_dependencies:
