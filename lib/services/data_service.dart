@@ -6,6 +6,7 @@ import 'package:bot_toast/bot_toast.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
 import 'package:http/http.dart' as http;
@@ -46,10 +47,11 @@ class DataService extends GetxService {
   final RxBool isDataLoaded = false.obs;
 
   Future<void> fetchAllData() async {
+    print("Fetch All Data Function Trigreed");
     // if (_amplifyServices.isAmlifyConfigured.value) {
     await _getAllNearbyAdBanners();
     await _getAllShopCategories();
-    await _getAllNerbyShops();
+    await getAllNerbyShops();
     await _getAllOfferMagazines();
     await getAllProducts();
     // await getFavorites(user!.id);
@@ -138,34 +140,22 @@ class DataService extends GetxService {
     }
   }
 
-  Future<void> _getAllNerbyShops() async {
+  Future<List<Shop?>> getAllNerbyShops() async {
     try {
-      await http
-          .get(Uri.parse(
-              'https://YOUR_API_ID.execute-api.us-east-2.amazonaws.com/test/fetchlocation?longitude=${_locationServices.currentLocation.value?.longitude ?? 0}&latitude=${_locationServices.currentLocation.value?.latitude ?? 0}&range=100'))
-          .then(
-        (_response) async {
-          final _responseData = jsonDecode(_response.body);
-          if (_responseData['Items'] != null) {
-            List<dynamic> data = _responseData["Items"];
-            allNearbyShops.clear();
-            for (var _shop in data) {
-              _shop['lon'] = double.tryParse(_shop['lon']);
-              _shop['lat'] = double.tryParse(_shop['lat']);
-              _shop['rating'] = double.tryParse(_shop['rating']);
-              final Shop? _shopitem = Shop.fromJson(_shop);
-              isDataLoaded(true);
-              if (!allNearbyShops.contains(_shopitem)) {
-                allNearbyShops.add(_shopitem!);
-              }
-            }
-          }
-        },
-      );
+      final CollectionReference shopsCollection =
+          FirebaseFirestore.instance.collection('Shops');
+      print(shopsCollection);
+      QuerySnapshot querySnapshot = await shopsCollection.get();
+      print(querySnapshot.docs.toString());
+      return querySnapshot.docs
+          .map((doc) => Shop.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
     } on Exception catch (e) {
-      print('Amplify api error : $e');
+      print('Amplify API error: $e');
+      return []; // Return an empty list when an exception occurs
     } catch (e) {
-      print('error : $e');
+      print('Error: $e');
+      return []; // Return an empty list when an exception occurs
     }
   }
 

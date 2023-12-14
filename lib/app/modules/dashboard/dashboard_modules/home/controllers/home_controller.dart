@@ -109,8 +109,13 @@ class HomeController extends GetxController {
   }
 
   Future<void> _fetchNerbyShops() async {
+    print("Fetch All Near Shop trigerred");
+    List<Shop?> nearbyShops = await _dataService.getAllNerbyShops();
     nerbyShops.clear();
-    nerbyShops.addAll(_dataService.allNearbyShops);
+    nerbyShops.addAll(nearbyShops as Iterable<Shop>);
+    // isNearbyShopsInit(false);
+    // nerbyShops.clear();
+    // nerbyShops.addAll(_dataService.allNearbyShops);
     ever(_dataService.allNearbyShops, (List<Shop> _shops) {
       nerbyShops.clear();
       nerbyShops.addAll(_shops);
