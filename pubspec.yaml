@@ -58,6 +58,7 @@ dependencies:
   keyboard_dismisser: ^3.0.0
   location: ^5.0.3
   floating_bottom_nav: ^1.0.0
+  rating_dialog: ^2.0.3
   shimmer: ^3.0.0
   smooth_page_indicator: ^1.0.0+2
   tap_debouncer: ^2.0.1
@@ -66,6 +67,7 @@ dependencies:
   intl: ^0.18.1
   progress_loading_button: ^2.0.2
   cloud_firestore: ^4.13.6
+  url_launcher: ^6.0.20
   
 
 dev_dependencies:

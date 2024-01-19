@@ -5,20 +5,20 @@ class Shop {
   String? _name;
   String? _phn_number;
   List<String>? _img_token;
-  DateTime? _opening_time;
-  DateTime? _closing_time;
+  String? _opening_time;
+  String? _closing_time;
   String? _about;
   String? _phonepinID;
   String? _usersID;
   String? _shopcategoryID;
   List<Product>? _ProductsShop;
   // List<UserShopReview>? _UserShopReviews;
-  double? _lon;
-  double? _lat;
+  String? _lon;
+  String? _lat;
   String? _phy_address;
   // List<UserShopFavourite>? _UserShopFavourites;
   String? _url;
-  double? _rating;
+  String? _rating;
   String? _manager;
   DateTime? _license_renewed_on;
   DateTime? _license_expiry_date;
@@ -34,19 +34,19 @@ class Shop {
     String? name,
     String? phnNumber,
     List<String>? imgToken,
-    DateTime? openingTime,
-    DateTime? closingTime,
+    String? openingTime,
+    String? closingTime,
     String? about,
     String? phonePinID,
     String? usersID,
     String? shopcategoryID,
     List<Product>? ProductsShop,
-    double? lon,
-    double? lat,
+    String? lon,
+    String? lat,
     String? phyAddress,
     // List<UserShopFavourite>? _UserShopFavourites;
     String? url,
-    double? rating,
+    String? rating,
     String? manager,
     DateTime? license_renewed_on,
     DateTime? license_expiry_date,
@@ -101,11 +101,11 @@ class Shop {
     return _img_token;
   }
 
-  DateTime? get opening_time {
+  String? get opening_time {
     return _opening_time;
   }
 
-  DateTime? get closing_time {
+  String? get closing_time {
     return _closing_time;
   }
 
@@ -133,11 +133,11 @@ class Shop {
   //   return _UserShopReviews;
   // }
 
-  double? get lon {
+  String? get lon {
     return _lon;
   }
 
-  double? get lat {
+  String? get lat {
     return _lat;
   }
 
@@ -149,7 +149,7 @@ class Shop {
     return _url;
   }
 
-  double? get rating {
+  String? get rating {
     return _rating;
   }
 
@@ -164,18 +164,22 @@ class Shop {
   }
 
   static Shop fromJson(Map<String, dynamic> data) {
-    return Shop(
-      id: data['id'],
+    print("Converted snapshot data into Map");
+    print(data);
+
+    // Combine the opening_time and closing_time strings with a dummy date
+    Shop tempShop = Shop(
+      id: data['ShopId'],
       name: data['name'],
       phnNumber: data['phone_number'],
-      imgToken: data['image'],
+      imgToken: [data['image']],
       openingTime: data['opening_time'],
       closingTime: data['closing_time'],
       about: data['desc'],
       phonePinID: data['phonePinId'],
-      usersID: data['Customers'],
+      usersID: '',
       shopcategoryID: data['ShopCategory'],
-      ProductsShop: data['products'],
+      ProductsShop: <Product>[],
       lon: data['longitude'],
       lat: data['latitude'],
       phyAddress: data['address'],
@@ -183,14 +187,17 @@ class Shop {
       url: data['url'],
       rating: data['rating'],
       manager: data['Manager'],
-      license_renewed_on: data['subscription']['subcription_subcribed_date'],
-      license_expiry_date: data['subscription']['subcription_expiry_date'],
+      license_renewed_on: DateTime(2023),
+      license_expiry_date: DateTime(2023),
       currency_type: data['currencyType'],
-      createdOn: data[''],
-      isDeleted: data[''],
-      isActive: data[''],
-      createdAt: data[''],
-      updatedAt: data[''],
+      createdOn: DateTime(2023),
+      isDeleted: data['isactive'],
+      isActive: data['isactive'],
+      createdAt: DateTime(2023),
+      updatedAt: DateTime(2023),
     );
+    print("here is shop");
+    print(tempShop);
+    return tempShop;
   }
 }
