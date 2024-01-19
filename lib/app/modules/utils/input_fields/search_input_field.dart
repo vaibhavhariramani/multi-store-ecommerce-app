@@ -7,14 +7,14 @@ import 'package:reactive_forms/reactive_forms.dart';
 import '../wrapper_files/padding_wrapper.dart';
 import 'form_input_field.dart';
 
-class SearchBar extends StatelessWidget {
+class SearchBar2 extends StatelessWidget {
   final bool isSliverItem;
   final String searchFrom;
   final ReactiveFormBuilderCreator form;
   final VoidCallback onSubmit;
   final bool showSearchField;
   final ValueChanged<bool> onSearchVisibility;
-  const SearchBar({
+  const SearchBar2({
     Key? key,
     this.isSliverItem = true,
     this.showSearchField = true,

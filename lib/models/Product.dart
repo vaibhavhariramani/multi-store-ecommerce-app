@@ -1,3 +1,4 @@
+import 'package:get_storage/get_storage.dart';
 import 'package:vds_ecom/models/ProductDealType.dart';
 
 class Product {
@@ -8,10 +9,10 @@ class Product {
   double mrp;
   double price;
   double? discount;
-  String quantity;
+  int quantity;
   int count;
   String description;
-  String category;
+  String? category;
   String? currency_type;
   String? _img_token;
   ProductDealType? deal_type;
@@ -51,21 +52,33 @@ class Product {
         mrp: 0,
         name: '',
         price: 0,
-        quantity: '',
+        quantity: 0,
         id: '');
   }
 
-  static Product fromJson(i) {
-    return Product(
-        barcode: '',
-        category: '',
-        count: 0,
-        description: '',
-        image: '',
-        mrp: 0,
-        name: '',
-        price: 0,
-        quantity: '',
-        id: '');
+  static Product fromJson(Map<String, dynamic> data) {
+    print("Converted snapshot data into Map");
+    print(data);
+    String barcode =
+        data['barcode'] is int ? data['barcode'].toString() : data['barcode'];
+    try {
+      Product tempProduct = Product(
+          barcode: barcode,
+          category: 'category',
+          count: int.parse(data['quantity']),
+          description: data['description'],
+          image: data['image'],
+          mrp: data['mrp'].toDouble(),
+          name: data['name'],
+          price: data['selling'].toDouble(),
+          quantity: data['quantity'],
+          id: data['barcode'].toString());
+      print("Product detail added: ${tempProduct.barcode}");
+      return tempProduct;
+    } catch (e, stackTrace) {
+      print('Error parsing product data: $e\n$stackTrace');
+      // Handle the error or rethrow if necessary
+      rethrow;
+    }
   }
 }

@@ -119,6 +119,7 @@ class UserService extends GetxService {
           userCredential = await _auth.signInWithEmailAndPassword(
               email: credential['email'], password: credential["password"]!);
         } on FirebaseAuthException catch (e) {
+          print(e);
           if (e.code == 'account-exists-with-different-credential') {
             ScaffoldMessenger.of(context as BuildContext).showSnackBar(
               Authentication.customSnackBar(

@@ -21,6 +21,7 @@ abstract class Routes {
   static const NOTIFICATIONS = _Paths.NOTIFICATIONS;
   static const WEBVIEW = _Paths.WEB_VIEW;
   static const SHOP_DETAILS = _Paths.SHOP_DETAILS;
+  static const PRODUCT_DETAILS = _Paths.PRODUCT_DETAILS;
 }
 
 abstract class _Paths {
@@ -41,4 +42,5 @@ abstract class _Paths {
   static const NOTIFICATIONS = '/notifications';
   static const WEB_VIEW = '/web-view';
   static const SHOP_DETAILS = '/shop-details';
+  static const PRODUCT_DETAILS = '/product-details';
 }

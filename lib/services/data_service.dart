@@ -106,34 +106,7 @@ class DataService extends GetxService {
   }
 
   Future<void> _getAllShopCategories() async {
-    try {
-      // await _amplifyServices.api
-      //     .query(
-      //       request: GraphQLRequest(
-      //         document: CustomQueries.shopCategoriesQuery,
-      //       ),
-      //     )
-      //     .response
-      //     .then(
-      //   (_response) {
-      //     final _responseData = jsonDecode(_response.data);
-      //     if (_responseData['syncShopCategories']['items'].isNotEmpty) {
-      //       allCategories.clear();
-      //       for (var _category in _responseData['syncShopCategories']
-      //           ['items']) {
-      //         if (_category['_deleted'] == null) {
-      //           final ShopCategory _categoryItem =
-      //               ShopCategory.fromJson(_category);
-      //           if (!allCategories.contains(_categoryItem)) {
-      //             allCategories.add(_categoryItem);
-      //           }
-      //           isDataLoaded(true);
-      //         }
-      //       }
-      //     }
-      //   },
-      // );
-    } on Exception catch (e) {
+    try {} on Exception catch (e) {
       print('Amplify api error : $e');
     } catch (e) {
       print('error : $e');
@@ -141,17 +114,25 @@ class DataService extends GetxService {
   }
 
   Future<List<Shop?>> getAllNerbyShops() async {
+    print("-------------------------------------------------");
+    print("Fetching List of Shops Request triggered");
+    print("***************************");
     try {
       final CollectionReference shopsCollection =
           FirebaseFirestore.instance.collection('Shops');
       print(shopsCollection);
       QuerySnapshot querySnapshot = await shopsCollection.get();
       print(querySnapshot.docs.toString());
-      return querySnapshot.docs
+      List<Shop?> listOfShops = querySnapshot.docs
           .map((doc) => Shop.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
+
+      Iterable<Shop> iterableListOfShops = listOfShops.cast<Shop>();
+
+      print("List of Shops fetched from firebase ${listOfShops}");
+      return listOfShops;
     } on Exception catch (e) {
-      print('Amplify API error: $e');
+      print('firebase API error: $e');
       return []; // Return an empty list when an exception occurs
     } catch (e) {
       print('Error: $e');
@@ -192,87 +173,36 @@ class DataService extends GetxService {
     }
   }
 
-  Future<void> getAllProducts() async {
+  Future<List<Product?>> getAllProducts() async {
+    print("-------------------------------------------------");
+    print("Fetching List of Products Request triggered");
+    print("***************************");
     try {
-      // await _amplifyServices.api
-      //     .query(
-      //       request: GraphQLRequest(
-      //         document: CustomQueries.productListQuery,
-      //       ),
-      //     )
-      //     .response
-      //     .then(
-      //   (_response) async {
-      //     final _responseData = jsonDecode(_response.data);
-      //     if (_responseData['syncProducts']['items'].isNotEmpty) {
-      //       allProducts.clear();
-      //       for (var _magazine in _responseData['syncProducts']['items']) {
-      //         if (_magazine['_deleted'] == null) {
-      //           final Product _magazineItem = Product.fromJson(_magazine);
-      //           isDataLoaded(true);
-      //           if (!allProducts.contains(_magazineItem)) {
-      //             allProducts.add(_magazineItem);
-      //             allProducts.sort(
-      //               (a, b) => b.created_on!.compareTo(a.created_on!),
-      //             );
-      //           }
-      //         }
-      //       }
-      //     }
-      //   },
-      // );
+      final CollectionReference productsCollection =
+          FirebaseFirestore.instance.collection('Products');
+      print(productsCollection);
+      QuerySnapshot querySnapshot = await productsCollection.get();
+      print(querySnapshot.docs.toString());
+      List<Product?> listOfProducts = querySnapshot.docs
+          .map((doc) => Product.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
+
+      print("List of Products fetched from firebase ${listOfProducts}");
+      return listOfProducts;
     } on Exception catch (e) {
       print('Amplify api error : $e');
+      return []; // Return an empty list when an exception occurs
     } catch (e) {
       print('error : $e');
+      return []; // Return an empty list when an exception occurs
     }
   }
 
   Future<List<Shop>> getShopsByCategory({required String categoryId}) async {
     List<Shop> _allShops = [];
-    try {
-      // await _amplifyServices.api
-      //     .query(
-      //       request: GraphQLRequest(
-      //         document: CustomQueries.shopListByCategoryIDQuery,
-      //         variables: {
-      //           "categoryID": categoryId,
-      //         },
-      //       ),
-      //     )
-      //     .response
-      //     .then(
-      //   (_response) async {
-      //     final _responseData = jsonDecode(_response.data);
-      //     if (_responseData['syncShops']['items'].isNotEmpty) {
-      //       _allShops.clear();
-      //       for (var shop in _responseData['syncShops']['items']) {
-      //         if (shop['_deleted'] == null) {
-      //           final Shop _shopItem = Shop.fromJson(shop);
-      //           await _locationServices
-      //               .getShopDistance(
-      //             latitude: _shopItem.lat ?? 0.0,
-      //             longitude: _shopItem.lon ?? 0.0,
-      //           )
-      //               .then(
-      //             (double _shopDistance) {
-      //               if (_shopDistance <= 100) {
-      //                 print('Nerby shops Distance: $_shopDistance');
-      //                 isDataLoaded(true);
-      //                 if (!_allShops.contains(_shopItem)) {
-      //                   _allShops.add(_shopItem);
-      //                 }
-      //               } else {
-      //                 print('All Shops Distance: $_shopDistance');
-      //               }
-      //             },
-      //           );
-      //         }
-      //       }
-      //     }
-      //   },
-      // );
-    } on Exception catch (e) {
+    try {} on Exception catch (e) {
       print('Amplify api error : $e');
     } catch (e) {
       print('error : $e');
@@ -284,33 +214,7 @@ class DataService extends GetxService {
   Future<List<Shop>> getShopsById({required String shopId}) async {
     List<Shop> _allShops = [];
     print("1651 for " + shopId);
-    try {
-      // await _amplifyServices.api
-      //     .query(
-      //       request: GraphQLRequest(
-      //         document: CustomQueries.shopByIdQuery,
-      //         variables: {
-      //           "shopID": shopId,
-      //         },
-      //       ),
-      //     )
-      //     .response
-      //     .then(
-      //   (_response) async {
-      //     final _responseData = jsonDecode(_response.data);
-      //     print("46546" + _responseData.toString());
-      //     if (_responseData['syncShops']['items'].isNotEmpty) {
-      //       _allShops.clear();
-      //       for (var shop in _responseData['syncShops']['items']) {
-      //         final Shop _shopItem = Shop.fromJson(shop);
-      //         if (!_allShops.contains(_shopItem)) {
-      //           _allShops.add(_shopItem);
-      //         }
-      //       }
-      //     }
-      //   },
-      // );
-    } on Exception catch (e) {
+    try {} on Exception catch (e) {
       print('Amplify api error : $e');
     } catch (e) {
       print('error : $e');
@@ -449,160 +353,23 @@ class DataService extends GetxService {
 
   Future<List<Product>> getProductsByShopID({required String shopId}) async {
     List<Product> _allProducts = [];
-    // try {
-    //   await _amplifyServices.api
-    //       .query(
-    //         request: GraphQLRequest(
-    //           document: CustomQueries.shopProductsListfiltered,
-    //           variables: {
-    //             "id": shopId,
-    //             "time": DateTime.now().toIso8601String(),
-    //           },
-    //         ),
-    //       )
-    //       .response
-    //       .then(
-    //     (_response) async {
-    //       final _responseData = jsonDecode(_response.data);
-    //       if (_responseData['searchProducts']['items'].isNotEmpty) {
-    //         _allProducts.clear();
-    //         for (var _product in _responseData['searchProducts']['items']) {
-    //           if (_product['_deleted'] == null) {
-    //             final Product _productItem = Product.fromJson(_product);
-    //             isDataLoaded(true);
-    //             if (!_allProducts.contains(_productItem) &&
-    //                 _productItem.available_from!
-    //                     .getDateTimeInUtc()
-    //                     .isBefore(DateTime.now()) &&
-    //                 _productItem.expires_on!
-    //                     .getDateTimeInUtc()
-    //                     .isAfter(DateTime.now())) {
-    //               _allProducts.add(_productItem);
-    //             }
-    //           }
-    //         }
-    //       }
-    //     },
-    //   );
-    // } on ApiException catch (e) {
-    //   print('Amplify api error : $e');
-    // } catch (e) {
-    //   print('error : $e');
-    // }
 
     // return _allProducts;
-    print("Getting Products 44");
+    print("Getting Products List");
     try {
-      var url = Uri.parse(
-          'https://YOUR_APPSYNC_ID.appsync-api.us-east-2.amazonaws.com/graphql');
-      String sg = """query MyQuery {
-      listProducts(
-        filter: {
-          shopID: {eq: "$shopId"}, 
-          is_published: {ne: false}, 
-          available_from: {
-            le: "${DateTime.now().toIso8601String()}"
-          }, 
-          expires_on: {
-            ge: "${DateTime.now().toIso8601String()}"
-          },
-        },
-        limit: 1000
-      ) {
-        items {
-          updatedAt
-          start_date
-          sku
-          shopID
-          product_description
-          product_category
-          price
-          offer_title
-          offer_description
-          name
-          is_published
-          is_available
-          img_token
-          id
-          has_offer
-          expires_on
-          discount
-          deal_type
-          currency_type
-          created_on
-          createdAt
-          available_from
-          _lastChangedAt
-          _deleted
-          _version
-        }
-        nextToken
-      }
-    }""";
-      var response = await http.post(url,
-          headers: {'x-api-key': 'YOUR_APPSYNC_API_KEY'},
-          body: json.encode({'query': sg}));
-      print("154");
-      print(response.body);
-      for (var item in jsonDecode(response.body)["data"]["listProducts"]
-          ['items']) {
-        _allProducts.add(Product.fromJson(item));
-      }
+      final CollectionReference productsCollection =
+          FirebaseFirestore.instance.collection('Products');
+      print(productsCollection);
+      QuerySnapshot querySnapshot = await productsCollection.get();
+      print(querySnapshot.docs.toString());
+      List<Product> listOfProducts = querySnapshot.docs
+          .map((doc) => Product.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
 
-      while (jsonDecode(response.body)["data"]["listProducts"]["nextToken"] !=
-          null) {
-        response = await http.post(url,
-            headers: {'x-api-key': 'YOUR_APPSYNC_API_KEY'},
-            body: json.encode({
-              'query': """query MyQuery {
-      listProducts(
-        filter: {
-          shopID: {eq: "$shopId"}, 
-          is_published: {ne: false}, 
-          available_from: {le: "${DateTime.now().toIso8601String()}"}, 
-          expires_on: {ge: "${DateTime.now().toIso8601String()}"},
-        }
-        limit: 1000, 
-        nextToken: "${jsonDecode(response.body)["data"]["listProducts"]["nextToken"]}"
-      ) {
-        items {
-          updatedAt
-          start_date
-          sku
-          shopID
-          product_description
-          product_category
-          price
-          offer_title
-          offer_description
-          name
-          is_published
-          is_available
-          img_token
-          id
-          has_offer
-          expires_on
-          discount
-          deal_type
-          currency_type
-          created_on
-          createdAt
-          available_from
-          _lastChangedAt
-          _deleted
-          _version
-        }
-        nextToken
-      }
-    }"""
-            }));
-        print(response.body);
-        for (var item in jsonDecode(response.body)["data"]["listProducts"]
-            ['items']) {
-          _allProducts.add(Product.fromJson(item));
-        }
-      }
-      return _allProducts;
+      Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
+
+      print("List of Products fetched from firebase ${listOfProducts}");
+      return listOfProducts;
     } catch (e) {
       Get.log(e.toString());
       return _allProducts;

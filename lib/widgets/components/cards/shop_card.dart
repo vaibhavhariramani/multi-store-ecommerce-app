@@ -32,7 +32,7 @@ class ShopCard extends StatelessWidget {
         return CommonCard(
           onTap: onTap,
           margin: EdgeInsets.symmetric(
-            vertical: Get.height * 0.005,
+            vertical: Get.height * 0.01,
           ),
           color: Theme.of(context).cardColor,
           elevation: 3,
@@ -41,8 +41,8 @@ class ShopCard extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAliasWithSaveLayer,
           child: SizedBox(
-            width: Get.width * 0.38,
-            height: double.maxFinite,
+            width: Get.width * 0.28,
+            height: Get.height * 0.3,
             child: Padding(
               padding: EdgeInsets.all(Get.height * 0.008),
               child: Column(
