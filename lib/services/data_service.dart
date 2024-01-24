@@ -177,20 +177,36 @@ class DataService extends GetxService {
     print("-------------------------------------------------");
     print("Fetching List of Products Request triggered");
     print("***************************");
+    List<Product?> listOfProducts = [];
     try {
       final CollectionReference productsCollection =
           FirebaseFirestore.instance.collection('Products');
       print(productsCollection);
       QuerySnapshot querySnapshot = await productsCollection.get();
       print(querySnapshot.docs.toString());
-      List<Product?> listOfProducts = querySnapshot.docs
-          .map((doc) => Product.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
+      // List<Product?> listOfProducts = querySnapshot.docs
+      //     .map((doc) => Product.fromJson(doc.data() as Map<String, dynamic>))
+      //     .toList();
 
-      Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
+      for (int i = 0; i < querySnapshot.docs.length; i++) {
+        var doc = querySnapshot.docs[i];
 
+        try {
+          Product? product =
+              Product.fromJson(doc.data() as Map<String, dynamic>);
+          listOfProducts.add(product);
+          print('Iteration $i: Product detail added: ${product?.barcode}');
+        } catch (e, stackTrace) {
+          print(
+              'Error in iteration $i - parsing product data for document ${doc.id}: $e\n$stackTrace');
+          // Skip this document if parsing fails
+          continue;
+        }
+      }
+
+      // Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
+      print("length of list of products: " + listOfProducts.length.toString());
       print("List of Products fetched from firebase ${listOfProducts}");
-      return listOfProducts;
     } on Exception catch (e) {
       print('Amplify api error : $e');
       return []; // Return an empty list when an exception occurs
@@ -198,6 +214,7 @@ class DataService extends GetxService {
       print('error : $e');
       return []; // Return an empty list when an exception occurs
     }
+    return listOfProducts;
   }
 
   Future<List<Shop>> getShopsByCategory({required String categoryId}) async {

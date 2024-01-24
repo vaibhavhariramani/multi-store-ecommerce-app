@@ -135,8 +135,11 @@ class HomeController extends GetxController {
   }
 
   Future<void> _todaysOfferProducts() async {
+    print("Fetch All Products trigerred");
+    List<Product?> AllProductsList = await _dataService.getAllProducts();
     todaysHotDealProducts.clear();
-    todaysHotDealProducts.addAll(_dataService.allProducts);
+    todaysHotDealProducts.addAll(AllProductsList as Iterable<Product>);
+    print(todaysHotDealProducts.length);
     ever(_dataService.allProducts, (List<Product> _products) {
       todaysHotDealProducts.clear();
       todaysHotDealProducts.addAll(_products);
