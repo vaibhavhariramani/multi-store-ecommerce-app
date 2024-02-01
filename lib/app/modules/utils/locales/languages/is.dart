@@ -12,8 +12,7 @@ class Icelandic {
     "The password must be at least 6 characters":
         "Lykilorðið verður að vera að minnsta kosti 6 stafir",
     "Passowrd should be alphanumeric": "Passowrd ætti að vera alfanumerískt",
-    "Confirm password can not be empty":
-        "Staðfestu lykilorð má ekki vera tómt",
+    "Confirm password can not be empty": "Staðfestu lykilorð má ekki vera tómt",
     "Passowrd & Confirm Password must be same":
         "Passowrd & Staðfesta lykilorð verður að vera það sama",
     "Login": "Skrá inn",
@@ -70,7 +69,7 @@ class Icelandic {
     "You don't have any favorite shop": "Þú átt enga uppáhaldsbúð",
     "Favourites added": "Uppáhalds bætt við",
     "Favourites removed": "Uppáhalds fjarlægð",
-    "Supermarkets near me": "Stórmarkaðir nálægt mér",
+    "Shops near me": "Stórmarkaðir nálægt mér",
     " near me": "nálægt mér",
     "Use By": "Notaðu By",
     " to ": " til ",
@@ -98,7 +97,7 @@ class Icelandic {
     "Message": "Skilaboð",
     "Phone": "Sími",
     "Submit": "Sendu inn",
-    "User Settings":"Notendastillingar",
-    "You Save":"Þú sparar",
+    "User Settings": "Notendastillingar",
+    "You Save": "Þú sparar",
   };
 }

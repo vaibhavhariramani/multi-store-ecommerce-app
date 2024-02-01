@@ -11,7 +11,8 @@ class French {
     "The password must not be empty": "Le mot de passe ne doit pas être vide",
     "The password must be at least 6 characters":
         "Le mot de passe doit comporter au moins 6 caractères",
-    "Passowrd should be alphanumeric": "Le mot de passe doit être alphanumérique",
+    "Passowrd should be alphanumeric":
+        "Le mot de passe doit être alphanumérique",
     "Confirm password can not be empty":
         "Confirmer le mot de passe ne peut pas être vide",
     "Passowrd & Confirm Password must be same":
@@ -70,7 +71,7 @@ class French {
     "You don't have any favorite shop": "Vous n'avez pas de boutique préférée",
     "Favourites added": "Favoris ajoutés",
     "Favourites removed": "Favoris supprimés",
-    "Supermarkets near me": "Supermarchés à proximité",
+    "Shops near me": "Supermarchés à proximité",
     " near me": " proche de moi",
     "Use By": "Utiliser par",
     " to ": " pour ",
@@ -98,7 +99,7 @@ class French {
     "Message": "Un message",
     "Phone": "Téléphoner",
     "Submit": "Nous faire parvenir",
-    "User Settings":"Paramètres utilisateur",
-    "You Save":"Vous sauvegardez",
+    "User Settings": "Paramètres utilisateur",
+    "You Save": "Vous sauvegardez",
   };
 }

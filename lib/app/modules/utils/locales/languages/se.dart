@@ -69,7 +69,7 @@ class Swedish {
     "You don't have any favorite shop": "Du har ingen favoritbutik",
     "Favourites added": "Favoriter har lagts till",
     "Favourites removed": "Favoriter har tagits bort",
-    "Supermarkets near me": "Supermarkeder i nærheden af dig",
+    "Shops near me": "Supermarkeder i nærheden af dig",
     " near me": "tæt på mig",
     "Use By": "Bedst før",
     "Call Us": "Ring til os",

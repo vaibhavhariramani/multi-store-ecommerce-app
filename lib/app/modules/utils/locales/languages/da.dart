@@ -70,7 +70,7 @@ class Danish {
     "You don't have any favorite shop": "Du har ikke nogen yndlingsbutik",
     "Favourites added": "Favoritter tilføjet",
     "Favourites removed": "Favoritter fjernet",
-    "Supermarkets near me": "Supermarkeder dig",
+    "Shops near me": "Supermarkeder dig",
     " near me": "tæt på mig",
     "Use By": "Bedstr",
     " to ": " til ",
@@ -98,7 +98,7 @@ class Danish {
     "Message": "Besked",
     "Phone": "telefon",
     "Submit": "Indsend",
-    "User Settings":"Brugerindstillinger",
-    "You Save":"indstilli",
+    "User Settings": "Brugerindstillinger",
+    "You Save": "indstilli",
   };
 }

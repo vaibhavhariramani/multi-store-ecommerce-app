@@ -87,14 +87,14 @@ class HomeView extends GetView<HomeController> {
       SliverVisibility(
         visible: controller.nerbyShops.isNotEmpty,
         sliver: ContentTitle(
-          title: 'Supermarkets near me'.tr,
+          title: 'Shops near me'.tr,
           topSpacing: Get.height * 0.03,
           bottomSpacing: Get.height * 0.005,
           onPressed: () {
             Get.toNamed(
               Routes.SUB_MENU,
               arguments: {
-                'title': 'Supermarkets',
+                'title': 'Shops',
                 'list-type': ListType.ShopList,
                 "deal_type": ProductDealType.GREENDEALS,
               },

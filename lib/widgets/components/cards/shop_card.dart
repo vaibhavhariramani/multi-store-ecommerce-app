@@ -49,11 +49,11 @@ class ShopCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    flex: 6,
+                    flex: 4,
                     child: (shopItem.img_token ?? []).isNotEmpty
                         ? SizedBox(
                             width: double.maxFinite,
-                            height: double.maxFinite,
+                            height: Get.height * 0.3,
                             child: Stack(
                               alignment: Alignment.center,
                               fit: StackFit.expand,

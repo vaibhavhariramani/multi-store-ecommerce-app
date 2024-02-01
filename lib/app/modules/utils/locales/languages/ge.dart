@@ -70,7 +70,7 @@ class German {
     "You don't have any favorite shop": "Du hast keinen Lieblingsshop",
     "Favourites added": "Favoriten hinzugefügt",
     "Favourites removed": "Favoriten entfernt",
-    "Supermarkets near me": "Supermärkte in meiner nähe",
+    "Shops near me": "Supermärkte in meiner nähe",
     " near me": " in meiner Nähe",
     "Use By": "Verwenden von",
     " to ": " zu ",
@@ -98,7 +98,7 @@ class German {
     "Message": "Nachricht",
     "Phone": "Telefon",
     "Submit": "einreichen",
-    "User Settings":"Benutzereinstellungen",
-    "You Save":"Du sparst",
+    "User Settings": "Benutzereinstellungen",
+    "You Save": "Du sparst",
   };
 }
