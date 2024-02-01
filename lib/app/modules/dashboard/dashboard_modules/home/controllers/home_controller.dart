@@ -138,7 +138,9 @@ class HomeController extends GetxController {
     print("Fetch All Products trigerred");
     List<Product?> AllProductsList = await _dataService.getAllProducts();
     todaysHotDealProducts.clear();
-    todaysHotDealProducts.addAll(AllProductsList as Iterable<Product>);
+    Iterable<Product> iterableListOfProducts = AllProductsList.cast<Product>();
+    todaysHotDealProducts.addAll(iterableListOfProducts);
+    print("Fetched all products from the server");
     print(todaysHotDealProducts.length);
     ever(_dataService.allProducts, (List<Product> _products) {
       todaysHotDealProducts.clear();

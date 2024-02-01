@@ -184,7 +184,7 @@ class HomeView extends GetView<HomeController> {
               Routes.SUB_MENU,
               arguments: {
                 'title': "Today's Hot Deals".tr,
-                'list-type': ListType.ShopList,
+                'list-type': ListType.ProductList,
                 "deal_type": ProductDealType.HOTDEALS,
               },
             );
@@ -215,14 +215,17 @@ class HomeView extends GetView<HomeController> {
       //   ),
       // ),
       SliverVisibility(
-        visible: controller.nerbyShops.isNotEmpty,
+        visible: controller.todaysHotDealProducts.isNotEmpty,
         sliver: HorizontalList(
-          listType: ListType.ShopList,
-          shopItems: controller.nerbyShops.reversed.toList(),
-          onPressed: (_shop) {
+          listType: ListType.ProductList,
+          productItems: controller.todaysHotDealProducts.reversed.toList(),
+          onPressed: (_product) {
             Get.toNamed(
-              Routes.SHOP_DETAILS,
-              arguments: {'shop': _shop, 'deal_type': ProductDealType.HOTDEALS},
+              Routes.PRODUCT_DETAILS,
+              arguments: {
+                'product': _product,
+                // 'deal_type': ProductDealType.HOTDEALS
+              },
             );
           },
         ),
