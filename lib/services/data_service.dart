@@ -206,7 +206,7 @@ class DataService extends GetxService {
 
       // Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
       print("length of list of products: " + listOfProducts.length.toString());
-      print("List of Products fetched from firebase ${listOfProducts}");
+      // print("List of Products fetched from firebase ${listOfProducts}");
       return listOfProducts;
     } on Exception catch (e) {
       print('Amplify api error : $e');
