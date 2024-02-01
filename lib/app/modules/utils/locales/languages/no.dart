@@ -68,7 +68,7 @@ class Norwegian {
     "You don't have any favorite shop": "Du har ingen favorittbutikk",
     "Favourites added": "Favoritter lagt til",
     "Favourites removed": "Favoritter fjernet",
-    "Supermarkets near me": "Supermarkeder i nærheten av deg",
+    "Shops near me": "Supermarkeder i nærheten av deg",
     " near me": "tæt på mig",
     "Use By": "Be ør",
     " to ": " til ",
@@ -96,7 +96,7 @@ class Norwegian {
     "Message": "Beskjed",
     "Phone": "Telefon",
     "Submit": "Sende inn",
-    "User Settings":"Brugerindstillinger",
-    "You Save":"indstilli",
+    "User Settings": "Brugerindstillinger",
+    "You Save": "indstilli",
   };
 }

@@ -26,8 +26,7 @@ class Arabic {
     "Name can not be empty": "لا يمكن أن يكون الاسم فارغًا",
     "Mobile Number": "رقم الهاتف المحمول",
     "Phone can not be empty": "لا يمكن أن يكون الهاتف فارغًا",
-    "Please enter a valid phone number":
-        "يرجى إدخال رقم هاتف صالح",
+    "Please enter a valid phone number": "يرجى إدخال رقم هاتف صالح",
     "Confirm Password": "تأكيد كلمة المرور",
     "Register": "يسجل",
     "Register Here": "سجل هنا",
@@ -47,8 +46,7 @@ class Arabic {
     "Preferances": "التفضيلات",
     "My Profile": "ملفي",
     "Location": "موقع",
-    "Location permission must be allowed":
-        "يجب السماح بإذن الموقع",
+    "Location permission must be allowed": "يجب السماح بإذن الموقع",
     "Change Email": "تغيير البريد الالكتروني",
     "Change Password": "تغيير كلمة المرور",
     "About us": "معلومات عنا",
@@ -70,7 +68,7 @@ class Arabic {
     "You don't have any favorite shop": "ليس لديك أي متجر مفضل",
     "Favourites added": "تمت إضافة المفضلة",
     "Favourites removed": "تمت إزالة المفضلة",
-    "Supermarkets near me": "سوبر ماركت بالقرب مني",
+    "Shops near me": "سوبر ماركت بالقرب مني",
     " near me": " بالقرب مني",
     "Use By": "يستخدم بواسطة",
     " to ": " ل ",
@@ -98,7 +96,7 @@ class Arabic {
     "Message": "رسالة",
     "Phone": "هاتف",
     "Submit": "يقدم",
-    "User Settings":"إعدادات المستخدم",
-    "You Save":"أنت أحفظ",
+    "User Settings": "إعدادات المستخدم",
+    "You Save": "أنت أحفظ",
   };
 }

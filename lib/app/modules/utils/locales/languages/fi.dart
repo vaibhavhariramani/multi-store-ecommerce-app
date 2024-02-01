@@ -68,7 +68,7 @@ class Finnish {
     "You don't have any favorite shop": "Sinulla ei ole suosikkikauppaa",
     "Favourites added": "Suosikit lisätty",
     "Favourites removed": "Suosikit poistettu",
-    "Supermarkets near me": "Supermarketit lähelläni",
+    "Shops near me": "Supermarketit lähelläni",
     " near me": "lähellä minua",
     "Use By": "Käyttöikä",
     " to ": " kohtaan ",

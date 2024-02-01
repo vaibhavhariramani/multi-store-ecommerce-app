@@ -41,8 +41,8 @@ class ProductCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAliasWithSaveLayer,
       child: SizedBox(
-        width: Get.width * 0.38,
-        height: double.maxFinite,
+        width: Get.width * 0.28,
+        height: Get.height * 0.3,
         child: Padding(
           padding: EdgeInsets.all(Get.height * 0.008),
           child: Column(
