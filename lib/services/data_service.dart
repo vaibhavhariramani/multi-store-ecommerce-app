@@ -127,7 +127,7 @@ class DataService extends GetxService {
           .map((doc) => Shop.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
 
-      Iterable<Shop> iterableListOfShops = listOfShops.cast<Shop>();
+      // Iterable<Shop> iterableListOfShops = listOfShops.cast<Shop>();
 
       print("List of Shops fetched from firebase ${listOfShops}");
       return listOfShops;
@@ -207,6 +207,7 @@ class DataService extends GetxService {
       // Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
       print("length of list of products: " + listOfProducts.length.toString());
       print("List of Products fetched from firebase ${listOfProducts}");
+      return listOfProducts;
     } on Exception catch (e) {
       print('Amplify api error : $e');
       return []; // Return an empty list when an exception occurs
@@ -214,7 +215,6 @@ class DataService extends GetxService {
       print('error : $e');
       return []; // Return an empty list when an exception occurs
     }
-    return listOfProducts;
   }
 
   Future<List<Shop>> getShopsByCategory({required String categoryId}) async {
