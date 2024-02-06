@@ -1,17 +1,15 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pin_code_text_field/pin_code_text_field.dart';
 
-class OTP extends StatefulWidget {
+import '../../controllers/authentication_controller.dart';
+
+class OTP extends GetWidget<AuthenticationController> {
   final String phone;
   OTP(this.phone);
-
-  @override
-  _OTPState createState() => _OTPState();
-}
-
-class _OTPState extends State<OTP> {
   TextEditingController _phone = new TextEditingController();
   TextEditingController otp = new TextEditingController();
   String _countryCode = "+91";
@@ -22,9 +20,9 @@ class _OTPState extends State<OTP> {
   @override
   void initState() {
     // TODO: implement initState
-    _phone.text = widget.phone;
+    _phone.text = controller.phone as String;
     verifyPhone();
-    super.initState();
+    // controller.initState();
   }
 
   Future<void> verifyPhone() async {
@@ -56,11 +54,11 @@ class _OTPState extends State<OTP> {
     }
   }
 
-  void signIn() async {
-    final AuthCredential credential = PhoneAuthProvider.credential(
-        verificationId: _verificationId!, smsCode: _smsCode.trim());
-    signInWithCredential(credential);
-  }
+  // void signIn() async {
+  //   final AuthCredential credential = PhoneAuthProvider.credential(
+  //       verificationId: _verificationId!, smsCode: _smsCode.trim());
+  //   signInWithCredential(credential);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -154,9 +152,7 @@ class _OTPState extends State<OTP> {
                         maxLength: 6,
                         pinBoxRadius: 12,
                         onDone: (text) {
-                          setState(() {
-                            _smsCode = text;
-                          });
+                          _smsCode = text;
                         },
                         pinBoxWidth: 45,
                         pinBoxHeight: 45,
@@ -216,7 +212,7 @@ class _OTPState extends State<OTP> {
                           ),
                           onPressed: () {
                             if (_smsCode.length == 6) {
-                              signIn();
+                              controller.loginByPhone(_smsCode);
                             } else {
                               Fluttertoast.showToast(
                                   msg: 'Please enter a valid OTP');

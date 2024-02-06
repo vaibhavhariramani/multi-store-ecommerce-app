@@ -145,6 +145,13 @@ class UserService extends GetxService {
         return userCredential;
       }
 
+      if (loginby == "phone") {
+        AuthCredential Usercredential = PhoneAuthProvider.credential(
+            verificationId: credential!['verificationId'],
+            smsCode: credential['smsCode']);
+        return await _auth.signInWithCredential(Usercredential);
+      }
+
       if (loginby == "register") {
         return await _auth.createUserWithEmailAndPassword(
             email: credential!['email'], password: credential["password"]);
@@ -282,27 +289,7 @@ class UserService extends GetxService {
     if (
         // amplifyService.isAmlifyConfigured.value &&
         token != null && amplifyUser.value == null) {
-      try {
-        // final amplify.GraphQLOperation _operation = _amplifyService.api.query(
-        //   request: amplify.GraphQLRequest(
-        //     document: CustomQueries.getUserbyID,
-        //     variables: {
-        //       'id': token,
-        //     },
-        //   ),
-        // );
-        // return await _operation.response.then(
-        //   (_response) {
-        //     final _responseData = jsonDecode(_response.data);
-        //     final Users _userData = Users.fromJson(_responseData['getUsers']);
-        //     amplifyUser(_userData);
-        //     Get.log(_userData.img_token.toString());
-        //     return amplifyUser.value;
-        //   },
-        // );
-        // } on amplify.ApiException catch (e) {
-        // print('Query failed: $e');
-      } catch (e) {
+      try {} catch (e) {
         print(e);
       }
       return null;
@@ -315,26 +302,7 @@ class UserService extends GetxService {
         // _amplifyService.isAmlifyConfigured.value &&
         token != null) {
       try {
-        // final amplify.GraphQLOperation _operation = _amplifyService.api.query(
-        //   request: amplify.GraphQLRequest(
-        //     document: CustomQueries.getUserbyID,
-        //     variables: {
-        //       'id': token,
-        //     },
-        //   ),
-        // );
-        // return await _operation.response.then(
-        //   (_response) {
-        //     final _responseData = jsonDecode(_response.data);
-        //     final Users _userData = Users.fromJson(_responseData['getUsers']);
         amplifyUser = Users(fullname: user?.displayName).obs;
-        //     print(_userData);
-        //     return amplifyUser.value;
-        //   },
-        // );
-
-        // } on amplify.ApiException catch (e) {
-        //   print('Query failed: $e');
       } catch (e) {
         print(e);
       }
@@ -347,49 +315,6 @@ class UserService extends GetxService {
     required String loginProvider,
     required String email,
   }) async {
-    // final amplify.GraphQLOperation _operation = _amplifyService.api.query(
-    //   request: amplify.GraphQLRequest(
-    //     document: CustomQueries.getUserbyEmail,
-    //     variables: {'email': email},
-    //   ),
-    // );
-    // return await _operation.response.then(
-    //   (_response) async {
-    //     var _responseData = jsonDecode(_response.data);
-    //     while (!(_responseData['listUsers']['nextToken'] == null ||
-    //         _responseData['listUsers']['items'].isNotEmpty)) {
-    //       Get.log(1.toString());
-    //       await _amplifyService.api
-    //           .query(
-    //             request: amplify.GraphQLRequest(
-    //               document: CustomQueries.getUserbyEmailwithToken,
-    //               variables: {
-    //                 'email': email,
-    //                 'nextToken': _responseData['listUsers']['nextToken'],
-    //               },
-    //             ),
-    //           )
-    //           .response
-    //           .then((value) => _responseData = jsonDecode(value.data));
-    //     }
-    //     if (_responseData['listUsers']['items'].isNotEmpty) {
-    //       Users? _userData;
-    //       for (var _userItem in _responseData['listUsers']['items']) {
-    //         if (_userItem['_deleted'] == null) {
-    //           _userData = Users.fromJson(_userItem);
-    //           amplifyUser(_userData);
-    //           _storage.write('token', _userData.id);
-    //           print('From email chek : $_userData');
-    //           return true;
-    //         }
-    //       }
-    //       return false;
-    //     } else {
-    //       print('from check');
-    //       return false;
-    //     }
-    //   },
-    // );
     return true;
   }
 

@@ -48,7 +48,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
         slivers: [
           _buildImageSlider(context),
           _buildShopInfo(context),
-          // _buildGiveRating(context),
+          _buildGiveRating(context),
           _buildIconsButtonRow(context),
           ...controller.deal_type.value == ProductDealType.GREENDEALS ||
                   controller.deal_type.value == null
@@ -69,7 +69,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
       isSliverItem: true,
       child: SliverToBoxAdapter(
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(Get.width * 0.03),
+          borderRadius: BorderRadius.circular(Get.width * 0.05),
           child: controller.selectedShop.value!.img_token == null
               ? const Center(
                   child: Text('No image'),
@@ -115,7 +115,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
   Widget _buildShopInfo(BuildContext context) {
     return PaddingWrapper(
       isSliverItem: true,
-      topPadding: Get.height * 0.02,
+      topPadding: Get.height * 0.05,
       child: SliverToBoxAdapter(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -137,7 +137,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                           color: Theme.of(context).iconTheme.color,
                         ),
                         SizedBox(
-                          width: Get.width * 0.01,
+                          width: Get.width * 0.05,
                         ),
                         Flexible(
                           child: Text(
@@ -157,7 +157,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(
-                        Get.width * 0.01,
+                        Get.width * 0.005,
                       ),
                       border: Border.all(
                         color: Theme.of(context).shadowColor,
@@ -166,15 +166,15 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                     ),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
-                        vertical: Get.width * 0.01,
-                        horizontal: Get.width * 0.02,
+                        vertical: Get.width * 0.005,
+                        horizontal: Get.width * 0.005,
                       ),
                       child: InkWell(
                         onTap: () => showDialog(
                             context: context,
                             builder: (_) => RatingDialog(
                                   starSize: 30,
-                                  initialRating: 1.0,
+                                  initialRating: 5.0,
                                   // your app's name?
                                   title: Text(
                                     "Rate " +
@@ -239,7 +239,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
               ),
             ),
             Divider(
-              height: Get.height * 0.01,
+              height: Get.height * 0.05,
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -249,7 +249,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                   color: Theme.of(context).iconTheme.color,
                 ),
                 SizedBox(
-                  width: Get.width * 0.01,
+                  width: Get.width * 0.05,
                 ),
                 RichText(
                   textScaleFactor: 1.0,
@@ -280,7 +280,6 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                             controller.selectedShop.value!.opening_time != null
                                 ? controller.selectedShop.value!.opening_time
                                     .toString()
-                                    .substring(0, 5)
                                 : "",
                         style: Theme.of(context).textTheme.bodyText1?.copyWith(
                               fontSize: 16,
@@ -304,7 +303,6 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                             controller.selectedShop.value!.closing_time != null
                                 ? controller.selectedShop.value!.closing_time
                                     .toString()
-                                    .substring(0, 5)
                                 : "",
                         style: Theme.of(context).textTheme.bodyText1?.copyWith(
                               fontSize: 16,
@@ -323,37 +321,37 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
     );
   }
 
-  // Widget _buildGiveRating(BuildContext context) {
-  //   return PaddingWrapper(
-  //     isSliverItem: true,
-  //     topPadding: Get.height * 0.01,
-  //     // bottomPadding: Get.height * 0.01,
-  //     child: SliverToBoxAdapter(
-  //       child: Row(
-  //         mainAxisSize: MainAxisSize.min,
-  //         crossAxisAlignment: CrossAxisAlignment.center,
-  //         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  //         children: [
-  //           RatingBar.builder(
-  //             initialRating: 3,
-  //             minRating: 1,
-  //             direction: Axis.horizontal,
-  //             allowHalfRating: true,
-  //             itemCount: 5,
-  //             itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
-  //             itemBuilder: (context, _) => const Icon(
-  //               Icons.star,
-  //               color: Colors.amber,
-  //             ),
-  //             onRatingUpdate: (rating) {
-  //               print(rating);
-  //             },
-  //           )
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
+  Widget _buildGiveRating(BuildContext context) {
+    return PaddingWrapper(
+      isSliverItem: true,
+      topPadding: Get.height * 0.05,
+      // bottomPadding: Get.height * 0.05,
+      child: SliverToBoxAdapter(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            RatingBar.builder(
+              initialRating: 3,
+              minRating: 1,
+              direction: Axis.horizontal,
+              allowHalfRating: true,
+              itemCount: 5,
+              itemPadding: const EdgeInsets.symmetric(horizontal: 4.0),
+              itemBuilder: (context, _) => const Icon(
+                Icons.star,
+                color: Colors.amber,
+              ),
+              onRatingUpdate: (rating) {
+                print(rating);
+              },
+            )
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildIconsButtonRow(BuildContext context) {
     Widget _buildButton(
@@ -373,7 +371,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
               size: 24,
             ),
             Divider(
-              height: Get.height * 0.005,
+              height: Get.height * 0.01,
             ),
             Text(
               title.tr,
@@ -390,8 +388,8 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
 
     return PaddingWrapper(
       isSliverItem: true,
-      topPadding: Get.height * 0.02,
-      bottomPadding: Get.height * 0.03,
+      topPadding: Get.height * 0.01,
+      bottomPadding: Get.height * 0.01,
       child: SliverToBoxAdapter(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -439,14 +437,14 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
               width: Get.width * 0.85,
               child: PaddingWrapper(
                 isSliverItem: false,
-                topPadding: Get.height * 0.015,
-                bottomPadding: Get.height * 0.015,
+                topPadding: Get.height * 0.05,
+                bottomPadding: Get.height * 0.05,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       dealtype == ProductDealType.GREENDEALS
-                          ? "Green Deals".tr
+                          ? "Products".tr
                           : dealtype == ProductDealType.HOTDEALS
                               ? "Hot Deals".tr
                               : "Other Deals".tr,
@@ -457,7 +455,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
                             fontStyle: FontStyle.normal,
-                            wordSpacing: Get.width * 0.005,
+                            wordSpacing: Get.width * 0.05,
                           ),
                     ),
                     // Text(
@@ -470,7 +468,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                     //             fontSize: 20,
                     //             fontWeight: FontWeight.w600,
                     //             fontStyle: FontStyle.normal,
-                    //             wordSpacing: Get.width * 0.005,
+                    //             wordSpacing: Get.width * 0.05,
                     //           ),
                     // ),
                     // Text(
@@ -483,7 +481,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                     //             fontSize: 20,
                     //             fontWeight: FontWeight.w600,
                     //             fontStyle: FontStyle.normal,
-                    //             wordSpacing: Get.width * 0.005,
+                    //             wordSpacing: Get.width * 0.05,
                     //           ),
                     // ),
                   ],
@@ -498,7 +496,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
             controller.shopProducts.isEmpty,
         sliver: PaddingWrapper(
           isSliverItem: true,
-          topPadding: Get.height * 0.02,
+          topPadding: Get.height * 0.05,
           child: ShimmerHelper.buildGridShimmer(
             sliverItem: true,
             showIcon: true,
@@ -506,13 +504,13 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
         ),
       ),
       SliverVisibility(
-        visible: !controller.isProductsLoading.value &&
+        visible: controller.isProductsLoading.value &&
             controller.shopProducts
                 .where((p0) => p0.deal_type == dealtype)
                 .isEmpty,
         sliver: PaddingWrapper(
           isSliverItem: true,
-          topPadding: Get.height * 0.02,
+          topPadding: Get.height * 0.05,
           child: SliverToBoxAdapter(
             child: Center(
                 child:
@@ -525,22 +523,20 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
             controller.shopProducts.isNotEmpty,
         sliver: PaddingWrapper(
           isSliverItem: true,
-          topPadding: Get.height * 0.02,
-          bottomPadding: Get.height * 0.02,
+          topPadding: Get.height * 0.05,
+          bottomPadding: Get.height * 0.05,
           child: GridList(
             listType: ListType.ProductList,
-            productItems: controller.shopProducts
-                .where((p0) => p0.deal_type == dealtype)
-                .toList(),
-            // onPressed: (_product) {
-            //   Get.toNamed(
-            //     Routes.PRODUCT_DETAILS,
-            //     arguments: {
-            //       'title': '${_product.name}',
-            //       'product': _product,
-            //     },
-            //   );
-            // },
+            productItems: controller.shopProducts.toList(),
+            onPressed: (_product) {
+              Get.toNamed(
+                Routes.PRODUCT_DETAILS,
+                arguments: {
+                  'title': '${_product.name}',
+                  'product': _product,
+                },
+              );
+            },
           ),
         ),
       ),

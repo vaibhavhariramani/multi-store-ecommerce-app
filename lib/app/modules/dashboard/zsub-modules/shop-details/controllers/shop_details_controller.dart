@@ -12,7 +12,7 @@ class ShopDetailsController extends GetxController {
 
   final Rx<Shop?> selectedShop = Rx<Shop?>(null);
 
-  final Rx<ProductDealType?> deal_type = Rx<ProductDealType?>(null);
+  final Rx<ProductDealType?> deal_type = ProductDealType.GREENDEALS.obs;
 
   final RxList<Product> shopProducts = RxList<Product>();
 

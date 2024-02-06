@@ -23,6 +23,8 @@ import '../modules/dashboard/zsub-modules/shop-details/bindings/shop_details_bin
 import '../modules/dashboard/zsub-modules/shop-details/views/shop_details_view.dart';
 import '../modules/dashboard/zsub-modules/sub-menu/bindings/sub_menu_binding.dart';
 import '../modules/dashboard/zsub-modules/sub-menu/views/sub_menu_view.dart';
+import '../modules/dashboard/zsub-modules/product-details/bindings/product_details_binding.dart';
+import '../modules/dashboard/zsub-modules/product-details/views/product_details_view.dart';
 import '../modules/utils/error/bindings/error_binding.dart';
 import '../modules/utils/error/views/error_view.dart';
 import '../modules/utils/navigator/model/nested_nav_model.dart';
@@ -104,6 +106,11 @@ class AppPages {
       name: _Paths.CART,
       page: () => const CartView(),
       binding: CartBinding(),
+    ),
+    GetPage(
+      name: _Paths.PRODUCT_DETAILS,
+      page: () => const ProductDetailsView(),
+      binding: ProductDetailsBinding(),
     ),
   ];
 }

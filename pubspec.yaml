@@ -69,6 +69,7 @@ dependencies:
   cloud_firestore: ^4.13.6
   url_launcher: ^6.0.20
   pin_code_text_field:
+  fluttertoast: 
   
 
 dev_dependencies:
