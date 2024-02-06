@@ -20,24 +20,24 @@ class MobileLoginWidget extends GetWidget<AuthenticationController> {
           height: MediaQuery.of(context).size.height,
           child: Stack(
             children: [
-              Align(
-                alignment: Alignment.topCenter,
-                child: Container(
-                  width: MediaQuery.of(context).size.width,
-                  height: MediaQuery.of(context).size.width * 0.9,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      SizedBox(
-                        height: 20,
-                      ),
-                      Image.asset('assets/login.png', width: 300, height: 300)
-                    ],
-                  ),
-                ),
-              ),
+              // Align(
+              //   alignment: Alignment.topCenter,
+              //   child: Container(
+              //     width: MediaQuery.of(context).size.width,
+              //     height: MediaQuery.of(context).size.width * 0.9,
+              //     child: Column(
+              //       crossAxisAlignment: CrossAxisAlignment.center,
+              //       mainAxisAlignment: MainAxisAlignment.center,
+              //       mainAxisSize: MainAxisSize.max,
+              //       children: [
+              //         SizedBox(
+              //           height: 20,
+              //         ),
+              //         Image.asset('assets/login.png', width: 300, height: 300)
+              //       ],
+              //     ),
+              //   ),
+              // ),
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Container(

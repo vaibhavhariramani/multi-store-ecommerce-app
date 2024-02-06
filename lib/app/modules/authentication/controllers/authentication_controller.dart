@@ -1,6 +1,7 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:country_pickers/country.dart';
 import 'package:country_pickers/utils/utils.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:reactive_forms/reactive_forms.dart';
@@ -33,7 +34,10 @@ class AuthenticationController extends GetxController
   static final LocationService _locationService = LocationService.to;
 
   Country? get selectedCountry => _locationService.selectedCountry.value;
-
+  String _countryCode = "+91";
+  String _smsCode = "";
+  String? _verificationId;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   @override
   void onInit() {
     tabController = TabController(
@@ -135,5 +139,51 @@ class AuthenticationController extends GetxController
 
   void forgetPassword() {
     print('Forget password');
+  }
+
+  Future<void> verifyPhone() async {
+    try {
+      final PhoneCodeAutoRetrievalTimeout autoRetrieve = (String verId) {
+        this._verificationId = verId;
+      };
+      final void Function(String verId, int? forceCodeResend) smsCodeSent =
+          (String verId, int? forceCodeResend) {
+        this._verificationId = verId;
+      };
+      final PhoneVerificationCompleted verifiedSuccess = (credential) async {
+        print(credential.providerId + "    --------      AUTO VERIFY");
+      };
+
+      final PhoneVerificationFailed verificationFailed =
+          (Exception exception) {};
+
+      await _auth.verifyPhoneNumber(
+        phoneNumber: this._countryCode + this.phone.text.trim(),
+        codeAutoRetrievalTimeout: autoRetrieve,
+        codeSent: smsCodeSent,
+        timeout: const Duration(seconds: 120),
+        verificationCompleted: verifiedSuccess,
+        verificationFailed: verificationFailed,
+      );
+    } catch (e) {
+      print("What Was the problem" + e.toString());
+    }
+  }
+
+  Future<void> loginByPhone(String smsCode) async {
+    isAuthProcessing(true);
+    await _userService.globalLogin(loginby: "phone", credential: {
+      'verificationId': loginForm.value['email'],
+      'smsCode': loginForm.value['password'],
+      // 'password': "P@ssw0rd!",
+    }).then(
+      (_loginResponse) {
+        print(_loginResponse);
+        isAuthProcessing(_loginResponse);
+        if (_loginResponse) {
+          _checkUserAndNavigate();
+        }
+      },
+    );
   }
 }
