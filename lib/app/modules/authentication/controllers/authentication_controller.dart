@@ -16,6 +16,8 @@ class AuthenticationController extends GetxController
 
   final RxInt currentTabIndex = 0.obs;
   RxBool mobileloginbool = false.obs;
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+  TextEditingController phone = new TextEditingController();
 
   final FormGroup loginForm = AuthForm.login;
 
