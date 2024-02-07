@@ -78,6 +78,10 @@ class Product {
     return _barcode;
   }
 
+  String? get productDescription {
+    return _description;
+  }
+
   ProductDealType? get deal_type {
     return _deal_type;
   }

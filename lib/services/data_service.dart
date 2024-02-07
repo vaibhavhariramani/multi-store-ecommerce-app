@@ -74,32 +74,18 @@ class DataService extends GetxService {
   Future<void> _getAllNearbyAdBanners() async {
     print(_locationServices.currentLocation.value?.longitude);
     try {
-      await http
-          .get(Uri.parse(
-              'https://YOUR_API_ID.execute-api.us-east-2.amazonaws.com/advertisment?longitude=${_locationServices.currentLocation.value?.longitude ?? 0}&latitude=${_locationServices.currentLocation.value?.latitude ?? 0}&range=100'))
-          .then(
-        (_response) async {
-          final _responseData = jsonDecode(_response.body);
-          if (_responseData['Items'] != null) {
-            List<dynamic> data = _responseData["Items"];
-            Get.log("banners" + data.toString());
-            allNearbyAdBanners.clear();
-            for (var _adBanner in data) {
-              _adBanner['lon'] = double.tryParse(_adBanner['lon']);
-              _adBanner['lat'] = double.tryParse(_adBanner['lat']);
-              final AdvertisementBanner? _adBanneritem =
-                  AdvertisementBanner.fromJson(_adBanner);
-              isDataLoaded(true);
-              if (!allNearbyAdBanners.contains(_adBanneritem)) {
-                print(_adBanneritem!.id);
-                allNearbyAdBanners.add(_adBanneritem);
-              }
-            }
-          }
-        },
-      );
+      final CollectionReference bannerCollection =
+          FirebaseFirestore.instance.collection('Banners');
+      print(bannerCollection);
+      QuerySnapshot querySnapshot = await bannerCollection.get();
+      print(querySnapshot.docs.toString());
+      List<AdvertisementBanner?> listOfbanners = querySnapshot.docs
+          .map((doc) =>
+              AdvertisementBanner.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+      allNearbyAdBanners.add(listOfbanners as AdvertisementBanner);
     } on Exception catch (e) {
-      print('Amplify api error : $e');
+      print('Firebase api error : $e');
     } catch (e) {
       print('error : $e');
     }

@@ -26,6 +26,8 @@ class ShopDetailsController extends GetxController {
   @override
   void onInit() {
     isProductsLoading(true);
+    print("Shop Details Info Page trigrred");
+    print(Get.arguments['shop']);
     if (Get.arguments != null) {
       selectedShop(Get.arguments['shop']);
       deal_type(Get.arguments['deal_type']);

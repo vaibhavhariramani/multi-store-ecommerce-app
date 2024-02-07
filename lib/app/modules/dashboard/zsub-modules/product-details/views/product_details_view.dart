@@ -193,6 +193,34 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
               child: RichText(
                 textScaleFactor: 1.0,
                 textAlign: TextAlign.left,
+                maxLines: 10,
+                text: TextSpan(
+                  children: [
+                    const TextSpan(text: "\n"),
+                    TextSpan(
+                      text: "Product Name: ".tr,
+                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                            fontFamily: GoogleFonts.inter().fontFamily,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const TextSpan(text: "\n"),
+                    TextSpan(
+                      text: controller.selectedProduct.value!.name,
+                      style: Theme.of(context).textTheme.bodyText2?.copyWith(
+                            fontFamily: GoogleFonts.inter().fontFamily,
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: RichText(
+                textScaleFactor: 1.0,
+                textAlign: TextAlign.left,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 text: TextSpan(
@@ -263,35 +291,35 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                 ),
               ),
             ),
-            // Align(
-            //   alignment: Alignment.centerLeft,
-            //   child: RichText(
-            //     textScaleFactor: 1.0,
-            //     textAlign: TextAlign.left,
-            //     maxLines: 10,
-            //     text: TextSpan(
-            //       children: [
-            //         const TextSpan(text: "\n"),
-            //         TextSpan(
-            //           text: "Product's Description:".tr,
-            //           style: Theme.of(context).textTheme.bodyText1?.copyWith(
-            //                 fontFamily: GoogleFonts.inter().fontFamily,
-            //                 fontWeight: FontWeight.w700,
-            //               ),
-            //         ),
-            //         const TextSpan(text: "\n"),
-            //         TextSpan(
-            //           text:
-            //               controller.selectedProduct.value?.product_description,
-            //           style: Theme.of(context).textTheme.bodyText2?.copyWith(
-            //                 fontFamily: GoogleFonts.inter().fontFamily,
-            //                 fontWeight: FontWeight.w500,
-            //               ),
-            //         ),
-            //       ],
-            //     ),
-            //   ),
-            // ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: RichText(
+                textScaleFactor: 1.0,
+                textAlign: TextAlign.left,
+                maxLines: 10,
+                text: TextSpan(
+                  children: [
+                    const TextSpan(text: "\n"),
+                    TextSpan(
+                      text: "Product's Description:".tr,
+                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                            fontFamily: GoogleFonts.inter().fontFamily,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const TextSpan(text: "\n"),
+                    TextSpan(
+                      text:
+                          controller.selectedProduct.value?.productDescription,
+                      style: Theme.of(context).textTheme.bodyText2?.copyWith(
+                            fontFamily: GoogleFonts.inter().fontFamily,
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

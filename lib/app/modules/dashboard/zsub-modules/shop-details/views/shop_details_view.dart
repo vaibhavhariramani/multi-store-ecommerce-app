@@ -505,9 +505,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
       ),
       SliverVisibility(
         visible: controller.isProductsLoading.value &&
-            controller.shopProducts
-                .where((p0) => p0.deal_type == dealtype)
-                .isEmpty,
+            controller.shopProducts.isEmpty,
         sliver: PaddingWrapper(
           isSliverItem: true,
           topPadding: Get.height * 0.05,
