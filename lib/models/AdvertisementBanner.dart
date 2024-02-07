@@ -1,5 +1,5 @@
 class AdvertisementBanner {
-  String id = '';
+  String? _id = '';
   String? _img_token;
   double? _lat;
   double? _lon;
@@ -11,9 +11,14 @@ class AdvertisementBanner {
   bool? _is_active;
   String? _area;
 
+  AdvertisementBanner({String? id, String? imgUrl}) {
+    _id = id;
+    _link_url = imgUrl;
+  }
+
   @override
-  String getId() {
-    return id;
+  String? getId() {
+    return _id;
   }
 
   String? get img_token {
@@ -60,5 +65,7 @@ class AdvertisementBanner {
     return _area;
   }
 
-  static AdvertisementBanner? fromJson(adBanner) {}
+  static AdvertisementBanner? fromJson(Map<String, dynamic> adBanner) {
+    return AdvertisementBanner(id: adBanner['id'], imgUrl: adBanner['image']);
+  }
 }

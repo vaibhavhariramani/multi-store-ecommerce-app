@@ -90,7 +90,9 @@ class HomeController extends GetxController {
 
   Future<void> _fetchCarousels() async {
     carouselBanners.clear();
+    print("Fetching banners");
     carouselBanners.addAll(_dataService.allNearbyAdBanners);
+    print("length of banner ${carouselBanners.length}");
     ever(_dataService.allNearbyAdBanners, (List<AdvertisementBanner> _banners) {
       carouselBanners.clear();
       carouselBanners.addAll(_banners);
