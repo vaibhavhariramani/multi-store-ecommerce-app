@@ -34,7 +34,7 @@ class HomeView extends GetView<HomeController> {
           ),
           ..._buildCatgoriesRow(),
           ..._buildNerbyShopsRow(),
-          ..._buildMagazinesRow(),
+          // ..._buildMagazinesRow(),
           ..._buildTodaysOfferProductsRow(),
           const SliverBottomSpacer(),
         ],
@@ -176,7 +176,7 @@ class HomeView extends GetView<HomeController> {
       SliverVisibility(
         visible: controller.todaysHotDealProducts.isNotEmpty,
         sliver: ContentTitle(
-          title: "Today's Hot Deals".tr,
+          title: "Hot Deals".tr,
           topSpacing: Get.height * 0.03,
           bottomSpacing: Get.height * 0.005,
           onPressed: () {
