@@ -69,6 +69,10 @@ class Product {
     return _available_from;
   }
 
+  get image {
+    return _image;
+  }
+
   @override
   String? getId() {
     return id;

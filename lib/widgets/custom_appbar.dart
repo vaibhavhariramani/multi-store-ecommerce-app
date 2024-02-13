@@ -7,6 +7,7 @@ import 'package:tap_debouncer/tap_debouncer.dart';
 import 'package:vds_ecom/constants/constants.dart';
 import 'package:vds_ecom/widgets/profile_image.dart';
 
+import '../app/modules/dashboard/controllers/dashboard_controller.dart';
 import '../app/modules/utils/pick_location/views/widgets/select_location_dialog.dart';
 import '../app/routes/app_pages.dart';
 import '../services/location_service.dart';
@@ -67,55 +68,56 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: Colors.transparent,
       automaticallyImplyLeading: false,
       leading: currentPage == Routes.HOME
-          ? InkWell(
-              onTap: () {
-                _userService.amplifyUser.value == null
-                    ? Get.toNamed(Routes.AUTHENTICATION)
-                    : Get.toNamed(Routes.MY_PROFILE);
-              },
-              child: ProfileImage(
-                  image: UserService.to.isLoggedIn
-                      ? _userService.amplifyUser.value?.img_token ?? ""
-                      : "",
-                  radius: 20),
-            )
-          // ? IconButton(
-          //     icon: Image.asset(
-          //       "assets/icons/location_circle_outlined.png",
-          //       scale: 1,
-          //     ),
-          //     onPressed: () => Get.dialog(
-          //       const SelectLocationDialog(),
-          //       barrierDismissible: true,
-          //     ),
-          //     color: Colors.transparent,
-          //     focusColor: Colors.transparent,
-          //     hoverColor: Colors.transparent,
-          //     splashColor: Colors.transparent,
-          //     disabledColor: Colors.transparent,
-          //     highlightColor: Colors.transparent,
+          // ? InkWell(
+          //     onTap: () {
+          //       _userService.amplifyUser.value == null
+          //           ? Get.toNamed(Routes.AUTHENTICATION)
+          //           : Get.toNamed(Routes.MY_PROFILE);
+          //     },
+          //     child: ProfileImage(
+          //         image: UserService.to.isLoggedIn
+          //             ? _userService.amplifyUser.value?.img_token ?? ""
+          //             : "",
+          //         radius: 20),
           //   )
+          ? IconButton(
+              icon: Image.asset(
+                "assets/icons/location_circle_outlined.png",
+                scale: 1,
+              ),
+              onPressed: () => Get.dialog(
+                const SelectLocationDialog(),
+                barrierDismissible: true,
+              ),
+              color: Colors.transparent,
+              focusColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              splashColor: Colors.transparent,
+              disabledColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+            )
           : currentPage == Routes.HOME ||
                   currentPage == Routes.DISCOUNT ||
                   currentPage == Routes.FAVORITES ||
                   currentPage == Routes.PROFILE
-              ? null
-              // IconButton(
-              //     icon: Icon(
-              //       Icons.menu,
-              //       color: Theme.of(context).appBarTheme.iconTheme?.color,
-              //     ),
-              //     onPressed: () => Get.find<DashboardController>()
-              //         .scaffoldKey
-              //         .currentState!
-              //         .openDrawer(),
-              //     color: Colors.transparent,
-              //     focusColor: Colors.transparent,
-              //     hoverColor: Colors.transparent,
-              //     splashColor: Colors.transparent,
-              //     disabledColor: Colors.transparent,
-              //     highlightColor: Colors.transparent,
-              //   )
+              ?
+              // null
+              IconButton(
+                  icon: Icon(
+                    Icons.menu,
+                    color: Theme.of(context).appBarTheme.iconTheme?.color,
+                  ),
+                  onPressed: () => Get.find<DashboardController>()
+                      .scaffoldKey
+                      .currentState!
+                      .openDrawer(),
+                  color: Colors.transparent,
+                  focusColor: Colors.transparent,
+                  hoverColor: Colors.transparent,
+                  splashColor: Colors.transparent,
+                  disabledColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                )
               : IconButton(
                   icon: Center(
                     child: Image.asset(
@@ -215,15 +217,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         Visibility(
           visible: showShareButton,
           child: IconButton(
-            icon: Platform.isIOS
-                ? Icon(
-                    Icons.logout,
-                    color: Theme.of(context).appBarTheme.iconTheme?.color,
-                  )
-                : Icon(
-                    Icons.logout,
-                    color: Theme.of(context).appBarTheme.iconTheme?.color,
-                  ),
+            icon: Icon(
+              Icons.logout,
+              color: Theme.of(context).appBarTheme.iconTheme?.color,
+            ),
             onPressed: () => UserService.to.logout(),
             color: Theme.of(context).appBarTheme.iconTheme?.color,
             focusColor: Colors.transparent,

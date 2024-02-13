@@ -42,83 +42,24 @@ class ProductCard extends StatelessWidget {
       clipBehavior: Clip.antiAliasWithSaveLayer,
       child: SizedBox(
         width: Get.width * 0.28,
-        height: Get.height * 0.3,
+        height: Get.height * 0.5,
         child: Padding(
           padding: EdgeInsets.all(Get.height * 0.008),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Expanded(
-              //   flex: 6,
-              //   child: productItem.img_token != null &&
-              //           productItem.img_token != ''
-              //       ? SizedBox(
-              //           width: double.maxFinite,
-              //           height: double.maxFinite,
-              //           child: Hero(
-              //             tag: 'productImage${productItem.id}',
-              //             child: productItem.img_token.isNotEmpty &&  productItem.img_token![0].contains('http') ||
-              //                     productItem.img_token![0].contains('https')
-              //                 ? CachedNetworkImage(
-              //                     imageUrl: productItem.img_token![0],
-              //                     placeholder: (_, __) => Center(
-              //                       child: ShimmerHelper.buildBasicShimmer(
-              //                         showIcon: true,
-              //                         horizontalPadding: 0,
-              //                         verticalPadding: 0,
-              //                         height: double.maxFinite,
-              //                         width: double.maxFinite,
-              //                       ),
-              //                     ),
-              //                     errorWidget: (_, __, ___) => Center(
-              //                       child: Icon(
-              //                         Icons.error,
-              //                         color: Theme.of(context).iconTheme.color,
-              //                       ),
-              //                     ),
-              //                     fit: BoxFit.fill,
-              //                   )
-              //                 : Center(
-              //                     child: Text('No image'),
-              //                   ),
-              //             // child: Stack(
-              //             // alignment: Alignment.center,
-              //             // fit: StackFit.expand,
-              //             // children: [
-              //             // FadeInImage(
-              //             //   placeholder: AssetImage(productItem.img_token!),
-              //             //   image: AssetImage(productItem.img_token!),
-              //             //   fit: BoxFit.fill,
-              //             // ),
-
-              //             // Positioned(
-              //             //   top: Get.height * 0.018,
-              //             //   left: 0,
-              //             //   child: const Text('OFFER %'),
-              //             // ),
-              //             // ],
-              //             // ),
-              //           ),
-              //         )
-              //       : const Center(
-              //           child: Text(
-              //             'No image',
-              //           ),
-              //         ),
-              // ),
               Expanded(
                 flex: 4,
-                child: productItem.img_token != null &&
-                        productItem.img_token != ''
+                child: productItem.image != null && productItem.image != ''
                     ? SizedBox(
-                        width: double.maxFinite,
-                        height: double.maxFinite,
+                        width: Get.width * 0.2,
+                        height: Get.height * 0.2,
                         child: Hero(
                           tag: 'productImage${productItem.id}',
-                          child: productItem.img_token!.contains('http') ||
-                                  productItem.img_token!.contains('https')
+                          child: productItem.image!.contains('http') ||
+                                  productItem.image!.contains('https')
                               ? CachedNetworkImage(
-                                  imageUrl: productItem.img_token!,
+                                  imageUrl: productItem.image!,
                                   placeholder: (_, __) => Center(
                                     child: ShimmerHelper.buildBasicShimmer(
                                       showIcon: true,
@@ -136,11 +77,13 @@ class ProductCard extends StatelessWidget {
                                   ),
                                   fit: BoxFit.fill,
                                 )
-                              : FadeInImage(
-                                  placeholder:
-                                      AssetImage(productItem.img_token![0]),
-                                  image: AssetImage(productItem.img_token![0]),
-                                  fit: BoxFit.fill,
+                              : Center(
+                                  child: FadeInImage(
+                                    placeholder:
+                                        AssetImage(productItem.image![0]),
+                                    image: AssetImage(productItem.image![0]),
+                                    fit: BoxFit.values[0],
+                                  ),
                                 ),
                         ),
                       )

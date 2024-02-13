@@ -112,7 +112,7 @@ Widget buildCategoryList(
 Widget buildShopsList(
     {required List<Shop> items, required ValueChanged<Shop> onTap}) {
   return SizedBox(
-    height: Get.height * 0.25,
+    height: Get.height * 0.30,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       itemCount: items.length,
