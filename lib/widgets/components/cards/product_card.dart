@@ -16,6 +16,7 @@ class ProductCard extends StatelessWidget {
   final ValueChanged<Product> onPressed;
   const ProductCard({
     Key? key,
+    double? heightOfCrd,
     required this.productItem,
     required this.onPressed,
   }) : super(key: key);
@@ -42,7 +43,7 @@ class ProductCard extends StatelessWidget {
       clipBehavior: Clip.antiAliasWithSaveLayer,
       child: SizedBox(
         width: Get.width * 0.2,
-        height: Get.height * 0.5,
+        height: Get.height * 0.2,
         child: Padding(
           padding: EdgeInsets.all(Get.height * 0.008),
           child: Column(
@@ -59,6 +60,7 @@ class ProductCard extends StatelessWidget {
                           child: productItem.image!.contains('http') ||
                                   productItem.image!.contains('https')
                               ? CachedNetworkImage(
+                                  height: Get.height * 0.2,
                                   imageUrl: productItem.image!,
                                   placeholder: (_, __) => Center(
                                     child: ShimmerHelper.buildBasicShimmer(

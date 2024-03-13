@@ -96,6 +96,7 @@ class CarouselWrapper extends StatelessWidget {
 
     return CarouselSlider(
       options: CarouselOptions(
+        height: Get.height * 0.35,
         aspectRatio: 2,
         viewportFraction: 1,
         initialPage: 0,
