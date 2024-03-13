@@ -37,12 +37,13 @@ class LocationService extends GetxService {
 
   final RxString selectedAddress = ''.obs;
 
-  final RxString currentCountryCode = ''.obs;
+  final RxString currentCountryCode = 'IN'.obs;
 
   final RxInt locationRadius = 5.obs;
 
   @override
   void onInit() async {
+    print(_getStorage.read("currentLanguageCode") ?? "IN");
     ever(locationRadius, (int? _locationRadius) {
       if (_locationRadius != null) {
         _getStorage.write('locationRadius', _locationRadius.toString());

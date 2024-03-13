@@ -105,6 +105,8 @@ class AuthenticationController extends GetxController
 
   void registerWithEmail() async {
     if (registerForm.valid) {
+      print("Registering new User");
+      print("Country Code is " + _locationService.currentCountryCode.value);
       registerForm.unfocus();
       isAuthProcessing(true);
       await _userService.globalLogin(

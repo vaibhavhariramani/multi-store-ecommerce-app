@@ -49,8 +49,8 @@ class DataService extends GetxService {
   Future<void> fetchAllData() async {
     print("Fetch All Data Function Trigreed");
     // if (_amplifyServices.isAmlifyConfigured.value) {
-    await _getAllNearbyAdBanners();
-    await _getAllShopCategories();
+    await getAllNearbyAdBanners();
+    await getAllShopCategories();
     await getAllNerbyShops();
     await _getAllOfferMagazines();
     await getAllProducts();
@@ -71,8 +71,8 @@ class DataService extends GetxService {
     allFavoriteShops.clear();
   }
 
-  Future<void> _getAllNearbyAdBanners() async {
-    print(_locationServices.currentLocation.value?.longitude);
+  Future<List<AdvertisementBanner?>> getAllNearbyAdBanners() async {
+    // print(_locationServices.currentLocation.value?.longitude);
     try {
       final CollectionReference bannerCollection =
           FirebaseFirestore.instance.collection('Banners');
@@ -83,19 +83,44 @@ class DataService extends GetxService {
           .map((doc) =>
               AdvertisementBanner.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
-      allNearbyAdBanners.add(listOfbanners as AdvertisementBanner);
+      // allNearbyAdBanners.addAll(listOfbanners as Iterable<AdvertisementBanner>);
+      print("List of Banners fetched from firebase ${listOfbanners}");
+      return listOfbanners;
     } on Exception catch (e) {
       print('Firebase api error : $e');
+      return [];
     } catch (e) {
       print('error : $e');
+      return [];
     }
   }
 
-  Future<void> _getAllShopCategories() async {
-    try {} on Exception catch (e) {
+  Future<List<ShopCategory?>> getAllShopCategories() async {
+    print("-------------------------------------------------");
+    print("Fetching List of ShopsCategories");
+    print("***************************");
+
+    try {
+      final CollectionReference shopsCategoryCollection =
+          FirebaseFirestore.instance.collection('ShopCategories');
+      print(shopsCategoryCollection);
+      QuerySnapshot querySnapshot = await shopsCategoryCollection.get();
+      print(querySnapshot.docs.toString());
+      List<ShopCategory?> listOfShopsCategory = querySnapshot.docs
+          .map((doc) =>
+              ShopCategory.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      // Iterable<Shop> iterableListOfShops = listOfShops.cast<Shop>();
+
+      print("List of Shops fetched from firebase ${listOfShopsCategory}");
+      return listOfShopsCategory;
+    } on Exception catch (e) {
       print('Amplify api error : $e');
+      return []; // Return an empty list when an exception occurs
     } catch (e) {
       print('error : $e');
+      return []; // Return an empty list when an exception occurs
     }
   }
 

@@ -41,7 +41,7 @@ class ProductCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAliasWithSaveLayer,
       child: SizedBox(
-        width: Get.width * 0.28,
+        width: Get.width * 0.2,
         height: Get.height * 0.5,
         child: Padding(
           padding: EdgeInsets.all(Get.height * 0.008),
@@ -103,7 +103,7 @@ class ProductCard extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     text: TextSpan(
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontSize: 14.0,
                           height: 1.5 //You can set your custom height here
                           ),
