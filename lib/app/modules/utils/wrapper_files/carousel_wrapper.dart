@@ -120,6 +120,7 @@ class CarouselWrapper extends StatelessWidget {
                       arguments: {"title": i.discription, "url": i.link_url});
                 },
                 child: Container(
+                  height: Get.height * 0.002,
                   width: double.infinity,
                   margin: const EdgeInsets.symmetric(
                     horizontal: 5.0,
@@ -133,6 +134,7 @@ class CarouselWrapper extends StatelessWidget {
                     ),
                     clipBehavior: Clip.hardEdge,
                     child: FadeInImage(
+                      height: Get.height * 0.02,
                       placeholder: NetworkImage(i.img_token!),
                       image: NetworkImage(i.img_token!),
                       fit: BoxFit.fill,

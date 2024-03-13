@@ -153,6 +153,7 @@ class UserService extends GetxService {
       }
 
       if (loginby == "register") {
+        print("creating user on Google");
         return await _auth.createUserWithEmailAndPassword(
             email: credential!['email'], password: credential["password"]);
       }
@@ -505,6 +506,6 @@ class UserService extends GetxService {
       return newvalue + " CHF";
     }
     // return value.toInt().toString().replaceAll(".", ",");
-    return value.toString() + " USD";
+    return value.toString() + " ₹";
   }
 }

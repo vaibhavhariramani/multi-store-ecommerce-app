@@ -89,9 +89,18 @@ class HomeController extends GetxController {
   }
 
   Future<void> _fetchCarousels() async {
-    carouselBanners.clear();
     print("Fetching banners");
-    carouselBanners.addAll(_dataService.allNearbyAdBanners);
+    // carouselBanners.addAll(_dataService.allNearbyAdBanners);
+    List<AdvertisementBanner?> bannersList =
+        await _dataService.getAllNearbyAdBanners();
+    print(bannersList.length);
+    print("Fetched all banners from the server: ${bannersList}");
+    carouselBanners.clear();
+    // carouselBanners.addAll(bannersList as Iterable<AdvertisementBanner>);
+    for (var bann in bannersList) {
+      print(bann!.id);
+      carouselBanners.add((bann!));
+    }
     print("length of banner ${carouselBanners.length}");
     ever(_dataService.allNearbyAdBanners, (List<AdvertisementBanner> _banners) {
       carouselBanners.clear();
@@ -102,7 +111,10 @@ class HomeController extends GetxController {
 
   Future<void> _fetchCategories() async {
     shopCategories.clear();
-    shopCategories.addAll(_dataService.allCategories);
+    // shopCategories.addAll(_dataService.allCategories);
+    print("Fetching All Categories");
+    List<ShopCategory?> cats = await _dataService.getAllShopCategories();
+    shopCategories.addAll(cats as Iterable<ShopCategory>);
     ever(_dataService.allCategories, (List<ShopCategory> _categories) {
       shopCategories.clear();
       shopCategories.addAll(_categories);
@@ -112,9 +124,9 @@ class HomeController extends GetxController {
 
   Future<void> _fetchNerbyShops() async {
     print("Fetch All Near Shop trigerred");
-    List<Shop?> nearbyShops = await _dataService.getAllNerbyShops();
+    List<Shop?> nShops = await _dataService.getAllNerbyShops();
     nerbyShops.clear();
-    nerbyShops.addAll(nearbyShops as Iterable<Shop>);
+    nerbyShops.addAll(nShops as Iterable<Shop>);
     // isNearbyShopsInit(false);
     // nerbyShops.clear();
     // nerbyShops.addAll(_dataService.allNearbyShops);

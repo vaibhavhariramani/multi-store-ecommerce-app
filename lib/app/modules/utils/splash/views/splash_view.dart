@@ -10,10 +10,10 @@ class SplashView extends GetView<SplashController> {
   Widget build(BuildContext context) {
     controller.onInit();
     return const Scaffold(
-        backgroundColor: Colors.green,
+        backgroundColor: Color(0xffF3AB0D),
         body: Center(
           child: Text(
-            "Vishal. Departmental. Store",
+            "Murlipura Market",
             style: TextStyle(
               fontSize: 40,
               color: Colors.white,

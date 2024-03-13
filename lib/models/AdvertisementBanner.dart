@@ -1,5 +1,5 @@
 class AdvertisementBanner {
-  String? _id = '';
+  String? id;
   String? _img_token;
   double? _lat;
   double? _lon;
@@ -11,14 +11,16 @@ class AdvertisementBanner {
   bool? _is_active;
   String? _area;
 
-  AdvertisementBanner({String? id, String? imgUrl}) {
-    _id = id;
+  AdvertisementBanner({this.id, String? imgUrl}) {
+    id = id;
     _link_url = imgUrl;
+    _discription = "This is a test description for the banner";
+    _img_token = imgUrl;
   }
 
   @override
   String? getId() {
-    return _id;
+    return id;
   }
 
   String? get img_token {
@@ -66,6 +68,9 @@ class AdvertisementBanner {
   }
 
   static AdvertisementBanner? fromJson(Map<String, dynamic> adBanner) {
-    return AdvertisementBanner(id: adBanner['id'], imgUrl: adBanner['image']);
+    print("Fetched banner data looks like this: ${adBanner}  ");
+    AdvertisementBanner tempBanner =
+        AdvertisementBanner(id: adBanner['id'], imgUrl: adBanner['image']);
+    return tempBanner;
   }
 }
