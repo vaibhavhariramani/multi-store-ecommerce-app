@@ -50,7 +50,7 @@ class ProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                flex: 4,
+                // flex: 4,
                 child: productItem.image != null && productItem.image != ''
                     ? SizedBox(
                         width: Get.width * 0.2,

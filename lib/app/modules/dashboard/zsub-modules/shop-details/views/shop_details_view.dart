@@ -521,8 +521,8 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
             controller.shopProducts.isNotEmpty,
         sliver: PaddingWrapper(
           isSliverItem: true,
-          topPadding: Get.height * 0.05,
-          bottomPadding: Get.height * 0.05,
+          topPadding: Get.height * 0.02,
+          bottomPadding: Get.height * 0.02,
           child: GridList(
             listType: ListType.ProductList,
             productItems: controller.shopProducts.toList(),

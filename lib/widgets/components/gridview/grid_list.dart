@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../app/modules/utils/wrapper_files/padding_wrapper.dart';
 import '../../../models/Magazines.dart';
@@ -7,6 +8,7 @@ import '../../../models/Shop.dart';
 import '../../../models/list_type.dart';
 import '../../../services/data_service.dart';
 import '../cards/magazine_card.dart';
+import '../cards/product_card copy.dart';
 import '../cards/product_card.dart';
 import '../cards/shop_card.dart';
 
@@ -97,7 +99,7 @@ class GridList extends StatelessWidget {
                     onPressed == null ? null : onPressed!(_product),
               )
             : (BuildContext context, int index) {
-                return ProductCard(
+                return ProductCard2(
                   productItem: productItems![index],
                   onPressed: (Product _product) =>
                       onPressed == null ? null : onPressed!(_product),
@@ -112,8 +114,8 @@ class GridList extends StatelessWidget {
       leftPadding: 0,
       child: isSliverItem
           ? SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: Get.height >= 200 ? 3 : 2,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
                 childAspectRatio: 0.7,
@@ -121,8 +123,8 @@ class GridList extends StatelessWidget {
               delegate: _child,
             )
           : GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: Get.height >= 200 ? 3 : 2,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
                 childAspectRatio: 0.7,
@@ -169,7 +171,7 @@ class GridList extends StatelessWidget {
       {required List<Product> items, required ValueChanged<Product> onTap}) {
     return SliverChildBuilderDelegate(
       (BuildContext context, int index) {
-        return ProductCard(
+        return ProductCard2(
           productItem: items[index],
           onPressed: onTap,
         );

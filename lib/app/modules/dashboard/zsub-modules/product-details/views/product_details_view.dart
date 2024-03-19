@@ -42,7 +42,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
       isSliverItem: true,
       child: SliverToBoxAdapter(
         child: SizedBox.square(
-          dimension: Get.width * 0.02,
+          dimension: Get.height * 0.5,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(Get.height * 0.01),
             child: Hero(
@@ -63,15 +63,16 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                   // onPageChanged: (index, reason) => selected_slider(index),
                 ),
                 items: [
-                  controller.selectedProduct.value?.img_token != null
-                      ? (controller.selectedProduct.value?.img_token ?? '')
+                  controller.selectedProduct.value?.image != null
+                      ? (controller.selectedProduct.value?.image ?? '')
                                   .contains('http') ||
                               (controller.selectedProduct.value?.img_token ??
                                       '')
                                   .contains('https')
                           ? CachedNetworkImage(
+                              height: Get.height * 0.04,
                               imageUrl:
-                                  controller.selectedProduct.value?.img_token ??
+                                  controller.selectedProduct.value?.image! ??
                                       '',
                               placeholder: (_, __) => Center(
                                 child: ShimmerHelper.buildBasicShimmer(
@@ -91,11 +92,13 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                               fit: BoxFit.fill,
                             )
                           : FadeInImage(
+                              height: Get.height * 0.02,
+                              width: Get.height * 0.02,
                               placeholder: AssetImage(
-                                  controller.selectedProduct.value?.img_token ??
+                                  controller.selectedProduct.value?.image![0] ??
                                       ''),
                               image: AssetImage(
-                                controller.selectedProduct.value?.img_token ??
+                                controller.selectedProduct.value?.image![0] ??
                                     '',
                               ),
                               fit: BoxFit.fill,
