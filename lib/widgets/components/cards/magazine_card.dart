@@ -93,7 +93,7 @@ class MagazineCard extends StatelessWidget {
                     Text(
                       magazineItem.title ?? '',
                       textScaleFactor: 1.0,
-                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           fontWeight: FontWeight.w400,
                           overflow: TextOverflow.ellipsis),
                     ),
@@ -103,7 +103,7 @@ class MagazineCard extends StatelessWidget {
                         "offer ends on ${dateFortter3(DateTime.tryParse(magazineItem.offer_ends_on.toString())!)}"
                             .tr,
                         textScaleFactor: 1.0,
-                        style: Theme.of(context).textTheme.caption?.copyWith(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ),

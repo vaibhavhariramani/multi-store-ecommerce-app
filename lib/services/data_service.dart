@@ -206,7 +206,7 @@ class DataService extends GetxService {
           Product? product =
               Product.fromJson(doc.data() as Map<String, dynamic>);
           listOfProducts.add(product);
-          print('Iteration $i: Product detail added: ${product?.barcode}');
+          print('Iteration $i: Product detail added: ${product.barcode}');
         } catch (e, stackTrace) {
           print(
               'Error in iteration $i - parsing product data for document ${doc.id}: $e\n$stackTrace');

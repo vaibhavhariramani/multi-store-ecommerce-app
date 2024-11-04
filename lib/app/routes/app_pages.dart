@@ -1,13 +1,10 @@
 import 'package:get/get.dart';
-import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
 import '../middlewares/auth_middleware.dart';
 import '../modules/authentication/bindings/authentication_binding.dart';
 import '../modules/authentication/views/authentication_view.dart';
 import '../modules/cart/bindings/cart_binding.dart';
-import '../modules/cart/bindings/cart_binding.dart';
-import '../modules/cart/views/cart_view.dart';
 import '../modules/cart/views/cart_view.dart';
 import '../modules/dashboard/bindings/dashboard_binding.dart';
 import '../modules/dashboard/dashboard_modules/favorites/bindings/favorites_binding.dart';

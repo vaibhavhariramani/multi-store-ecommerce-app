@@ -89,7 +89,7 @@ class FavoriteCard extends StatelessWidget {
                           TextSpan(
                             text: shopItem.name,
                             style:
-                                Theme.of(context).textTheme.bodyText1?.copyWith(
+                                Theme.of(context).textTheme.bodyLarge?.copyWith(
                                       fontWeight: FontWeight.w400,
                                       fontStyle: FontStyle.normal,
                                       letterSpacing: -0.28,
@@ -99,13 +99,15 @@ class FavoriteCard extends StatelessWidget {
                               text: shopItem.phy_address == null ? '' : '\n'),
                           TextSpan(
                             text: shopItem.phy_address ?? '',
-                            style:
-                                Theme.of(context).textTheme.subtitle1?.copyWith(
-                                      // fontSize: 12,
-                                      fontWeight: FontWeight.w400,
-                                      fontStyle: FontStyle.normal,
-                                      letterSpacing: -0.28,
-                                    ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  // fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  fontStyle: FontStyle.normal,
+                                  letterSpacing: -0.28,
+                                ),
                           ),
                         ],
                       ),

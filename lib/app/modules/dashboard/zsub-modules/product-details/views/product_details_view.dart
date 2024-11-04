@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
@@ -202,7 +200,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                     const TextSpan(text: "\n"),
                     TextSpan(
                       text: "Product Name: ".tr,
-                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontFamily: GoogleFonts.inter().fontFamily,
                             fontWeight: FontWeight.w700,
                           ),
@@ -210,7 +208,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                     const TextSpan(text: "\n"),
                     TextSpan(
                       text: controller.selectedProduct.value!.name,
-                      style: Theme.of(context).textTheme.bodyText2?.copyWith(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             fontFamily: GoogleFonts.inter().fontFamily,
                             fontWeight: FontWeight.w500,
                           ),
@@ -232,7 +230,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                       text: (controller.selectedProduct.value!.discount != null)
                           ? "${controller.formatteddiscount} "
                           : '',
-                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontSize: 30,
                             color: Colors.green,
                             fontWeight: FontWeight.w600,
@@ -240,7 +238,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                     ),
                     TextSpan(
                       text: "${controller.formattedprice} ",
-                      style: Theme.of(context).textTheme.caption?.copyWith(
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: controller.selectedProduct.value!.discount !=
                                     null
                                 ? Colors.grey
@@ -277,7 +275,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                     const TextSpan(text: "\n"),
                     TextSpan(
                       text: "You Save: ".tr,
-                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontFamily: GoogleFonts.inter().fontFamily,
                             fontWeight: FontWeight.w700,
                           ),
@@ -285,7 +283,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                     const TextSpan(text: "\n"),
                     TextSpan(
                       text: controller.formattedsaved.value,
-                      style: Theme.of(context).textTheme.bodyText2?.copyWith(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             fontFamily: GoogleFonts.inter().fontFamily,
                             fontWeight: FontWeight.w500,
                           ),
@@ -305,7 +303,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                     const TextSpan(text: "\n"),
                     TextSpan(
                       text: "Product's Description:".tr,
-                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontFamily: GoogleFonts.inter().fontFamily,
                             fontWeight: FontWeight.w700,
                           ),
@@ -314,7 +312,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
                     TextSpan(
                       text:
                           controller.selectedProduct.value?.productDescription,
-                      style: Theme.of(context).textTheme.bodyText2?.copyWith(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             fontFamily: GoogleFonts.inter().fontFamily,
                             fontWeight: FontWeight.w500,
                           ),

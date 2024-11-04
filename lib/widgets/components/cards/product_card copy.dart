@@ -5,9 +5,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/constants/constants.dart';
 import 'package:vds_ecom/models/Product.dart';
-import 'package:vds_ecom/models/ProductDealType.dart';
 import 'package:vds_ecom/services/user_service.dart';
 import 'package:vds_ecom/widgets/components/cards/common_card.dart';
 
@@ -113,7 +111,7 @@ class ProductCard2 extends StatelessWidget {
                               currencytype: productItem.currency_type ?? "",
                               value: productItem.discount ?? 0.0)
                           : '',
-                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontSize: 16,
                             color: Colors.green,
                             fontWeight: FontWeight.w600,
@@ -126,7 +124,7 @@ class ProductCard2 extends StatelessWidget {
                       text: UserService.to.getCurrency(
                           currencytype: productItem.currency_type ?? "",
                           value: productItem.price ?? 0.0),
-                      style: Theme.of(context).textTheme.caption?.copyWith(
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: productItem.discount != null
                                 ? Colors.grey[400]
                                 : Colors.green,
@@ -142,7 +140,7 @@ class ProductCard2 extends StatelessWidget {
                     ),
                     TextSpan(
                       text: (productItem.name ?? '').capitalize ?? '',
-                      style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontFamily: GoogleFonts.inter().fontFamily,
                             fontSize: 16,
                             fontWeight: FontWeight.w500,

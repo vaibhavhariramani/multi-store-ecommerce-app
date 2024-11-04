@@ -99,7 +99,7 @@ class HomeController extends GetxController {
     // carouselBanners.addAll(bannersList as Iterable<AdvertisementBanner>);
     for (var bann in bannersList) {
       print(bann!.id);
-      carouselBanners.add((bann!));
+      carouselBanners.add((bann));
     }
     print("length of banner ${carouselBanners.length}");
     ever(_dataService.allNearbyAdBanners, (List<AdvertisementBanner> _banners) {
