@@ -70,7 +70,7 @@ class AuthenticationView extends GetView<AuthenticationController> {
                                 textScaleFactor: 1.0,
                                 style: Theme.of(context)
                                     .textTheme
-                                    .button
+                                    .labelLarge
                                     ?.copyWith(
                                       color: Theme.of(context).disabledColor,
                                     ),
@@ -79,7 +79,7 @@ class AuthenticationView extends GetView<AuthenticationController> {
                                 IconlyLight.arrow_right_2,
                                 size: Theme.of(context)
                                     .textTheme
-                                    .button
+                                    .labelLarge
                                     ?.fontSize,
                                 color: Theme.of(context).disabledColor,
                               )
@@ -187,13 +187,15 @@ class AuthenticationView extends GetView<AuthenticationController> {
                       text: controller.currentTabIndex.value == 0
                           ? "Hello, Welcome".tr
                           : "Welcome to Ecom".tr,
-                      style:
-                          Theme.of(Get.context!).textTheme.subtitle1?.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                                fontStyle: FontStyle.normal,
-                                letterSpacing: -0.28,
-                              ),
+                      style: Theme.of(Get.context!)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            fontStyle: FontStyle.normal,
+                            letterSpacing: -0.28,
+                          ),
                     ),
                   ],
                 ),

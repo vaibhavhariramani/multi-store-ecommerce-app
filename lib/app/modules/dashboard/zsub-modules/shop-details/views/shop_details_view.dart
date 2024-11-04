@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:bot_toast/bot_toast.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -144,7 +142,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                             controller.selectedShop.value!.phy_address ?? '',
                             textScaleFactor: 1.0,
                             style:
-                                Theme.of(context).textTheme.bodyText1?.copyWith(
+                                Theme.of(context).textTheme.bodyLarge?.copyWith(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w400,
                                       fontStyle: FontStyle.normal,
@@ -218,12 +216,14 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                             Text(
                               controller.selectedShop.value!.rating.toString(),
                               textScaleFactor: 1.0,
-                              style:
-                                  Theme.of(context).textTheme.caption?.copyWith(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w400,
-                                        fontStyle: FontStyle.normal,
-                                      ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w400,
+                                    fontStyle: FontStyle.normal,
+                                  ),
                             ),
                             const Icon(
                               Icons.star,
@@ -258,7 +258,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                     children: [
                       TextSpan(
                         text: 'Timings - '.tr,
-                        style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
@@ -281,7 +281,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                                 ? controller.selectedShop.value!.opening_time
                                     .toString()
                                 : "",
-                        style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
@@ -289,7 +289,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                       ),
                       TextSpan(
                         text: ' to '.tr,
-                        style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
@@ -304,7 +304,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                                 ? controller.selectedShop.value!.closing_time
                                     .toString()
                                 : "",
-                        style: Theme.of(context).textTheme.bodyText1?.copyWith(
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
@@ -377,8 +377,8 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
               title.tr,
               textScaleFactor: 1.0,
               textAlign: TextAlign.left,
-              style: Theme.of(context).textTheme.button?.copyWith(
-                    color: Theme.of(context).textTheme.bodyText1?.color,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
             ),
           ],
@@ -450,7 +450,7 @@ class ShopDetailsView extends GetView<ShopDetailsController> {
                               : "Other Deals".tr,
                       textScaleFactor: 1.0,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headline6?.copyWith(
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: const Color(0xff4c795f),
                             fontSize: 20,
                             fontWeight: FontWeight.w600,

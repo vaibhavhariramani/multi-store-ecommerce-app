@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -168,7 +166,7 @@ class ShopCard extends StatelessWidget {
                           (shopItem.name?.capitalize ?? '').tr,
                           textScaleFactor: 1.0,
                           style:
-                              Theme.of(context).textTheme.bodyText1?.copyWith(
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
                                     fontWeight: FontWeight.w400,
                                     // color: Colors.green,
                                     fontSize: 16,
@@ -184,7 +182,7 @@ class ShopCard extends StatelessWidget {
                                 textScaleFactor: 1.0,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.caption,
+                                style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ),
                             Row(
@@ -197,7 +195,7 @@ class ShopCard extends StatelessWidget {
                                   textScaleFactor: 1.0,
                                   style: Theme.of(context)
                                       .textTheme
-                                      .caption
+                                      .bodySmall
                                       ?.copyWith(
                                         fontWeight: FontWeight.w400,
                                       ),
@@ -210,7 +208,7 @@ class ShopCard extends StatelessWidget {
                                   color: Colors.green,
                                   size: Theme.of(context)
                                       .textTheme
-                                      .caption
+                                      .bodySmall
                                       ?.fontSize,
                                 ),
                               ],

@@ -104,7 +104,7 @@ class RegisterWidget extends GetWidget<AuthenticationController> {
                     children: [
                       TextSpan(
                         text: "By Continue, Agree our ".tr,
-                        style: Theme.of(context).textTheme.caption?.copyWith(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
                               fontSize: 14,
@@ -113,7 +113,7 @@ class RegisterWidget extends GetWidget<AuthenticationController> {
                       ),
                       TextSpan(
                         text: "Terms & Conditions".tr,
-                        style: Theme.of(context).textTheme.caption?.copyWith(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
                               fontSize: 14,
@@ -123,7 +123,7 @@ class RegisterWidget extends GetWidget<AuthenticationController> {
                       ),
                       TextSpan(
                         text: " and Acknowledgement read our ".tr,
-                        style: Theme.of(context).textTheme.caption?.copyWith(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
                               fontSize: 14,
@@ -132,7 +132,7 @@ class RegisterWidget extends GetWidget<AuthenticationController> {
                       ),
                       TextSpan(
                         text: "Privacy policy".tr,
-                        style: Theme.of(context).textTheme.caption?.copyWith(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
                               fontSize: 14,
@@ -159,7 +159,7 @@ class RegisterWidget extends GetWidget<AuthenticationController> {
                   child: Center(
                     child: Text(
                       "Register".tr,
-                      style: Theme.of(context).textTheme.button?.copyWith(
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
                             color: Colors.green,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,

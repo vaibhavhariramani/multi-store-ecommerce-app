@@ -9,7 +9,6 @@ import '../../../models/list_type.dart';
 import '../../../services/data_service.dart';
 import '../cards/magazine_card.dart';
 import '../cards/product_card copy.dart';
-import '../cards/product_card.dart';
 import '../cards/shop_card.dart';
 
 class GridList extends StatelessWidget {

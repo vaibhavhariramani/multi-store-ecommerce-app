@@ -20,8 +20,10 @@ class AnimatedSubmitButton extends StatelessWidget {
         defaultWidget: Text(
           buttonText,
           textScaleFactor: 1.0,
-          style:
-              Theme.of(context).textTheme.button!.copyWith(color: Colors.white),
+          style: Theme.of(context)
+              .textTheme
+              .labelLarge!
+              .copyWith(color: Colors.white),
         ),
         loadingWidget: const Padding(
           padding: EdgeInsets.all(4.0),

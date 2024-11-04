@@ -72,7 +72,7 @@ class LoginWidget extends GetWidget<AuthenticationController> {
                     child: Center(
                       child: Text(
                         "Login".tr,
-                        style: Theme.of(context).textTheme.button?.copyWith(
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
                               color: Colors.green,
                               fontSize: 16,
                               fontWeight: FontWeight.w600,

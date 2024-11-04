@@ -114,7 +114,7 @@ class UserService extends GetxService {
       if (loginby == "login") {
         print("loginging user credentials");
         print("---> User email Id: ${credential!['email']} <----");
-        print("---> Password : ${credential!['password']} <----");
+        print("---> Password : ${credential['password']} <----");
         try {
           userCredential = await _auth.signInWithEmailAndPassword(
               email: credential['email'], password: credential["password"]!);

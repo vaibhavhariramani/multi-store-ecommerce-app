@@ -441,7 +441,7 @@ class GoogleMapPlacePicker extends StatelessWidget {
             child: Center(
               child: Text(
                 cardButtonText,
-                style: Theme.of(context).textTheme.button?.copyWith(
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: Colors.green,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -496,7 +496,7 @@ class GoogleMapPlacePicker extends StatelessWidget {
                       Icon(
                         cardLocationPinIcon ?? Icons.location_pin,
                         size: Theme.of(context).iconTheme.size,
-                        color: Theme.of(context).textTheme.bodyText2!.color,
+                        color: Theme.of(context).textTheme.bodyMedium!.color,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -505,7 +505,7 @@ class GoogleMapPlacePicker extends StatelessWidget {
                           textScaleFactor:
                               MediaQuery.of(context).textScaleFactor,
                           style:
-                              Theme.of(context).textTheme.bodyText2?.copyWith(
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     fontSize: 18,
                                   ),
                           overflow: TextOverflow.ellipsis,
@@ -521,11 +521,11 @@ class GoogleMapPlacePicker extends StatelessWidget {
                   child: Text(
                     result.formattedAddress ?? "",
                     textScaleFactor: MediaQuery.of(context).textScaleFactor,
-                    style: Theme.of(context).textTheme.bodyText2?.copyWith(
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontSize: 14,
                           color: Theme.of(context)
                               .textTheme
-                              .bodyText2
+                              .bodyMedium
                               ?.color
                               ?.withOpacity(0.7),
                         ),
@@ -553,7 +553,7 @@ class GoogleMapPlacePicker extends StatelessWidget {
                               Icons.my_location_rounded,
                               size: Theme.of(context).iconTheme.size,
                               color:
-                                  Theme.of(context).textTheme.bodyText2!.color,
+                                  Theme.of(context).textTheme.bodyMedium!.color,
                             ),
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.02,
@@ -564,11 +564,11 @@ class GoogleMapPlacePicker extends StatelessWidget {
                                   MediaQuery.of(context).textScaleFactor,
                               style: Theme.of(context)
                                   .textTheme
-                                  .bodyText2
+                                  .bodyMedium
                                   ?.copyWith(
                                     fontSize: Theme.of(context)
                                         .textTheme
-                                        .button
+                                        .labelLarge
                                         ?.fontSize,
                                     fontWeight: FontWeight.w400,
                                     fontStyle: FontStyle.normal,
@@ -593,7 +593,7 @@ class GoogleMapPlacePicker extends StatelessWidget {
                   height: MediaQuery.of(context).size.height * 0.06,
                   child: Text(
                     cardButtonText,
-                    style: Theme.of(context).textTheme.button,
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
                   onPressed: () {
                     onPlacePicked!(result);

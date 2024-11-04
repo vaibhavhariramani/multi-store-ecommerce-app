@@ -1,11 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import 'package:tap_debouncer/tap_debouncer.dart';
 import 'package:vds_ecom/constants/constants.dart';
-import 'package:vds_ecom/widgets/profile_image.dart';
 
 import '../app/modules/dashboard/controllers/dashboard_controller.dart';
 import '../app/modules/utils/pick_location/views/widgets/select_location_dialog.dart';
@@ -316,8 +313,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                             ? "Pick address".tr
                             : LocationService.to.selectedAddress.value),
                     textScaleFactor: 1.0,
-                    style: Theme.of(context).textTheme.subtitle2?.copyWith(
-                          color: Theme.of(context).textTheme.bodyText1?.color,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
                         ),
                   ),
                 ),
@@ -363,7 +360,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               textAlign: TextAlign.left,
               maxLines: 1,
               overflow: TextOverflow.visible,
-              style: Theme.of(context).textTheme.subtitle2,
+              style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
         ],

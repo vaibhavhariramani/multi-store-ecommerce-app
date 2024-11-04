@@ -32,5 +32,7 @@ class Magazines {
     return _img_tokens;
   }
 
-  static Magazines? fromJson(magazine) {}
+  static Magazines? fromJson(magazine) {
+    return null;
+  }
 }

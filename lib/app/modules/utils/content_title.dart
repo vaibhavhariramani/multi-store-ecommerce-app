@@ -46,7 +46,7 @@ class ContentTitle extends StatelessWidget {
                         textScaleFactor: 1.0 * 0.8,
                         textAlign: TextAlign.left,
                         style: titleStyle ??
-                            Theme.of(context).textTheme.bodyText1?.copyWith(
+                            Theme.of(context).textTheme.bodyLarge?.copyWith(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w500,
                                   fontStyle: FontStyle.normal,
@@ -59,10 +59,13 @@ class ContentTitle extends StatelessWidget {
                           child: Text(
                             'View All'.tr,
                             textScaleFactor: 1.0,
-                            style: Theme.of(context).textTheme.button?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
                                   color: Theme.of(context)
                                       .textTheme
-                                      .caption
+                                      .bodySmall
                                       ?.color,
                                 ),
                           ),
@@ -96,7 +99,7 @@ class ContentTitle extends StatelessWidget {
                       textScaleFactor: 1.0,
                       textAlign: TextAlign.left,
                       style: titleStyle ??
-                          Theme.of(context).textTheme.bodyText1?.copyWith(
+                          Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w500,
                                 fontStyle: FontStyle.normal,
@@ -109,9 +112,10 @@ class ContentTitle extends StatelessWidget {
                         child: Text(
                           'View All'.tr,
                           textScaleFactor: 1.0,
-                          style: Theme.of(context).textTheme.button?.copyWith(
-                                color: Theme.of(context).disabledColor,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: Theme.of(context).disabledColor,
+                                  ),
                         ),
                       ),
                     ),

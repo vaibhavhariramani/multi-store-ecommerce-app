@@ -40,7 +40,7 @@ class SelectLocationDialog extends StatelessWidget {
                   child: Text(
                     'Select your Location',
                     textScaleFactor: 1.0,
-                    style: Theme.of(context).textTheme.headline6!.copyWith(
+                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
                           fontFamily: GoogleFonts.roboto().fontFamily,
                           fontWeight: FontWeight.normal,
                         ),
@@ -52,7 +52,7 @@ class SelectLocationDialog extends StatelessWidget {
                     'Please select preferred location picker mode',
                     textScaleFactor: 1.0,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headline6!.copyWith(
+                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
                           fontFamily: GoogleFonts.roboto().fontFamily,
                           // color: AppTheme.light_text,
                           fontSize: 14,
@@ -112,7 +112,7 @@ class SelectLocationDialog extends StatelessWidget {
           text,
           textScaleFactor: 1.0,
           textAlign: TextAlign.center,
-          style: Theme.of(Get.context!).textTheme.headline6!.copyWith(
+          style: Theme.of(Get.context!).textTheme.titleLarge!.copyWith(
                 fontFamily: GoogleFonts.roboto().fontFamily,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,

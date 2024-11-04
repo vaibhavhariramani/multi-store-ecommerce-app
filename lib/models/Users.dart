@@ -114,5 +114,7 @@ class Users {
     );
   }
 
-  static Users? fromJson(versionResopnseMap) {}
+  static Users? fromJson(versionResopnseMap) {
+    return null;
+  }
 }

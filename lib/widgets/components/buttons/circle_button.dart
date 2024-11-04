@@ -74,8 +74,8 @@ class CircleButton extends StatelessWidget {
                 child: Text(
                   title,
                   textScaleFactor: 1.0,
-                  style: Theme.of(context).textTheme.button?.copyWith(
-                        color: Theme.of(context).textTheme.bodyText1?.color,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                         fontWeight: FontWeight.w400,
                         fontStyle: FontStyle.normal,
                       ),

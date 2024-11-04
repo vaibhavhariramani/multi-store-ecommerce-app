@@ -117,7 +117,7 @@ class ProductCard extends StatelessWidget {
                                   value: productItem.discount ?? 0.0)
                               : '',
                           style:
-                              Theme.of(context).textTheme.bodyText1?.copyWith(
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
                                     fontSize: 16,
                                     color: Colors.green,
                                     fontWeight: FontWeight.w600,
@@ -130,16 +130,17 @@ class ProductCard extends StatelessWidget {
                           text: UserService.to.getCurrency(
                               currencytype: productItem.currency_type ?? "",
                               value: productItem.price ?? 0.0),
-                          style: Theme.of(context).textTheme.caption?.copyWith(
-                                color: productItem.discount != null
-                                    ? Colors.grey[400]
-                                    : Colors.green,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                decoration: productItem.discount != null
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: productItem.discount != null
+                                        ? Colors.grey[400]
+                                        : Colors.green,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    decoration: productItem.discount != null
+                                        ? TextDecoration.lineThrough
+                                        : TextDecoration.none,
+                                  ),
                         ),
                         const TextSpan(
                           text: "\n",
@@ -147,7 +148,7 @@ class ProductCard extends StatelessWidget {
                         TextSpan(
                           text: (productItem.name ?? '').capitalize ?? '',
                           style:
-                              Theme.of(context).textTheme.bodyText1?.copyWith(
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
                                     fontFamily: GoogleFonts.inter().fontFamily,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
@@ -164,7 +165,7 @@ class ProductCard extends StatelessWidget {
                                         .format(productItem.expires_on!))),
                                 style: Theme.of(context)
                                     .textTheme
-                                    .bodyText1
+                                    .bodyLarge
                                     ?.copyWith(
                                       fontFamily:
                                           GoogleFonts.inter().fontFamily,
@@ -184,7 +185,7 @@ class ProductCard extends StatelessWidget {
                                             .toString(),
                                     style: Theme.of(context)
                                         .textTheme
-                                        .bodyText1
+                                        .bodyLarge
                                         ?.copyWith(
                                           fontFamily:
                                               GoogleFonts.inter().fontFamily,

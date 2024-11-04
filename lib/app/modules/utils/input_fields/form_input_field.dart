@@ -49,7 +49,7 @@ class FormTextInputField extends StatelessWidget {
           hintText.toLowerCase().contains('password') ? obscureValue : false,
       cursorColor: Theme.of(context).textSelectionTheme.cursorColor,
       style: Theme.of(context).inputDecorationTheme.hintStyle?.copyWith(
-            color: Theme.of(context).textTheme.bodyText1?.color,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
       showErrors: (control) =>
           control.invalid && (control.touched || control.dirty),
