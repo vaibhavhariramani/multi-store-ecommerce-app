@@ -26,7 +26,7 @@ class UserService extends GetxService {
   final GetStorage _storage = GetStorage();
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
   final FacebookAuth _facebookAuth = FacebookAuth.instance;
   Rx<Users?> amplifyUser = Rx<Users?>(null);
   final Rx<User?> firebaseUser = Rx<User?>(null);
@@ -183,17 +183,17 @@ class UserService extends GetxService {
             print(e);
           }
         } else {
-          final GoogleSignIn googleSignIn = GoogleSignIn();
+          final GoogleSignIn googleSignIn = GoogleSignIn.instance;;
 
           final GoogleSignInAccount? googleSignInAccount =
-              await googleSignIn.signIn();
+              await googleSignIn.authenticate();
 
           if (googleSignInAccount != null) {
             final GoogleSignInAuthentication googleSignInAuthentication =
                 await googleSignInAccount.authentication;
 
             final AuthCredential credential = GoogleAuthProvider.credential(
-              accessToken: googleSignInAuthentication.accessToken,
+              accessToken: googleSignInAuthentication.idToken,
               idToken: googleSignInAuthentication.idToken,
             );
 
