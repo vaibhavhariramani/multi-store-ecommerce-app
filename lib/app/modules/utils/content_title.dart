@@ -23,109 +23,59 @@ class ContentTitle extends StatelessWidget {
     this.titleStyle,
   }) : super(key: key);
 
-  @override
-  Widget build(BuildContext context) {
-    return isSliverItem
-        ? PaddingWrapper(
-            isSliverItem: isSliverItem,
-            child: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: centerTitle
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
+  Widget _buildRow(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title.tr,
+          textAlign: TextAlign.left,
+          style: titleStyle ?? Theme.of(context).textTheme.headlineSmall,
+        ),
+        if (onPressed != null)
+          InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(999),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
-                    height: topSpacing,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        title.tr,
-                        textScaleFactor: 1.0 * 0.8,
-                        textAlign: TextAlign.left,
-                        style: titleStyle ??
-                            Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
-                                  fontStyle: FontStyle.normal,
-                                ),
-                      ),
-                      Visibility(
-                        visible: onPressed != null,
-                        child: GestureDetector(
-                          onTap: onPressed,
-                          child: Text(
-                            'View All'.tr,
-                            textScaleFactor: 1.0,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.color,
-                                ),
-                          ),
+                  Text(
+                    'View All'.tr,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
                         ),
-                      ),
-                    ],
                   ),
-                  SizedBox(
-                    height: bottomSpacing,
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 12,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ],
               ),
             ),
-          )
-        : PaddingWrapper(
-            isSliverItem: isSliverItem,
-            child: Column(
-              crossAxisAlignment: centerTitle
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: topSpacing,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      title,
-                      textScaleFactor: 1.0,
-                      textAlign: TextAlign.left,
-                      style: titleStyle ??
-                          Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w500,
-                                fontStyle: FontStyle.normal,
-                              ),
-                    ),
-                    Visibility(
-                      visible: onPressed != null,
-                      child: GestureDetector(
-                        onTap: onPressed,
-                        child: Text(
-                          'View All'.tr,
-                          textScaleFactor: 1.0,
-                          style:
-                              Theme.of(context).textTheme.labelLarge?.copyWith(
-                                    color: Theme.of(context).disabledColor,
-                                  ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(
-                  height: bottomSpacing,
-                ),
-              ],
-            ),
-          );
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget column = Column(
+      crossAxisAlignment:
+          centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(height: topSpacing),
+        _buildRow(context),
+        SizedBox(height: bottomSpacing),
+      ],
+    );
+
+    return PaddingWrapper(
+      isSliverItem: isSliverItem,
+      child: isSliverItem ? SliverToBoxAdapter(child: column) : column,
+    );
   }
 }

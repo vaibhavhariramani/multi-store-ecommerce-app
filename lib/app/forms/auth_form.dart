@@ -11,12 +11,10 @@ class AuthForm {
       ],
     ),
     'password': FormControl<String>(
-        // validators: [
-        //   Validators.required,
-        //   Validators.minLength(6),
-        //   Validators.pattern(passwordPattern),
-        // ],
-        ),
+      validators: [
+        Validators.required,
+      ],
+    ),
   });
 
   static final FormGroup register = FormGroup(
@@ -45,13 +43,13 @@ class AuthForm {
         ],
       ),
       'confirm_password': FormControl<String>(
-          // validators: [
-          //   Validators.required,
-          // ],
-          ),
+        validators: [
+          Validators.required,
+        ],
+      ),
     },
-    // validators: [
-    //   Validators.mustMatch('password', 'confirm_password'),
-    // ],
+    validators: [
+      Validators.mustMatch('password', 'confirm_password'),
+    ],
   );
 }

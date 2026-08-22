@@ -17,7 +17,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool automaticallyImplyLeading;
   final bool showNotificationButton;
   final bool showFavoriteButton;
-  final bool showShareButton;
   final bool showSearchButton;
   final bool showFilterButton;
   final VoidCallback? onSearchButtonPressed;
@@ -37,7 +36,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showNotificationButton = false,
     this.showFavoriteButton = false,
     this.isFavoriteItemValue = false,
-    this.showShareButton = false,
     this.showSearchButton = false,
     this.showFilterButton = false,
     this.onSearchButtonPressed,
@@ -209,22 +207,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 highlightColor: Colors.transparent,
               );
             },
-          ),
-        ),
-        Visibility(
-          visible: showShareButton,
-          child: IconButton(
-            icon: Icon(
-              Icons.logout,
-              color: Theme.of(context).appBarTheme.iconTheme?.color,
-            ),
-            onPressed: () => UserService.to.logout(),
-            color: Theme.of(context).appBarTheme.iconTheme?.color,
-            focusColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            splashColor: Colors.transparent,
-            disabledColor: Colors.transparent,
-            highlightColor: Colors.transparent,
           ),
         ),
         Visibility(

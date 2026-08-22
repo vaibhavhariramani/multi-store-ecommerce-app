@@ -1,16 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../../../../themes/app_theme.dart';
 import '../../../../../../widgets/custom_appbar.dart';
+import '../../../../../../widgets/detail_page_bottom_bar.dart';
 import '../../../../../routes/app_pages.dart';
+import '../../../../utils/responsive.dart';
 import '../../../../utils/shimmer_files/shimmer_helper.dart';
-import '../../../../utils/wrapper_files/padding_wrapper.dart';
 import '../../../../utils/wrapper_files/scroll_wrapper.dart';
 import '../controllers/product_details_controller.dart';
 
@@ -19,311 +16,291 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
 
   @override
   Widget build(BuildContext context) {
-    // if (Platform.isAndroid) WebView.platform = AndroidWebView();
-    print(controller.selectedProduct.value?.img_token);
-    return ScrollWrapper(
-      appBar: CustomAppBar(
-        titleColor: Colors.green,
-        currentPage: Routes.PRODUCT_DETAILS,
-        title: controller.selectedProduct.value?.name ?? '',
-        showShareButton: true,
+    return Obx(
+      () => ScrollWrapper(
+        appBar: CustomAppBar(
+          currentPage: Routes.PRODUCT_DETAILS,
+          title: controller.selectedProduct.value?.name ?? '',
+        ),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildStickyAddToCartBar(context),
+            const DetailPageBottomBar(),
+          ],
+        ),
+        slivers: [
+          SliverMaxWidthBox(
+            maxWidth: 900,
+            sliver: SliverToBoxAdapter(
+              child: Responsive.isDesktop(context)
+                  ? _buildWideLayout(context)
+                  : _buildNarrowLayout(context),
+            ),
+          ),
+        ],
       ),
-      slivers: [
-        _buildProductImage(context),
-        _buildProductDetails(context),
+    );
+  }
+
+  Widget _buildNarrowLayout(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: _buildImage(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: _buildDetails(context),
+        ),
       ],
     );
   }
 
-  _buildProductImage(BuildContext context) {
-    return PaddingWrapper(
-      isSliverItem: true,
-      child: SliverToBoxAdapter(
-        child: SizedBox.square(
-          dimension: Get.height * 0.5,
+  Widget _buildWideLayout(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _buildImage(context)),
+          const SizedBox(width: 32),
+          Expanded(child: _buildDetails(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildImage(BuildContext context) {
+    final String imageUrl = (controller.selectedProduct.value?.image ?? '').toString();
+    return Stack(
+      children: [
+        Hero(
+          tag: 'productImage${controller.selectedProduct.value?.id ?? ""}',
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(Get.height * 0.01),
-            child: Hero(
-              tag: 'productImage${controller.selectedProduct.value?.id ?? ""}',
-              child: CarouselSlider(
-                options: CarouselOptions(
-                  aspectRatio: 1,
-                  viewportFraction: 1,
-                  initialPage: 0,
-                  enableInfiniteScroll: false,
-                  reverse: false,
-                  autoPlay: true,
-                  autoPlayInterval: 5.seconds,
-                  autoPlayAnimationDuration: 1000.milliseconds,
-                  autoPlayCurve: Curves.easeInOut,
-                  enlargeCenterPage: true,
-                  scrollDirection: Axis.horizontal,
-                  // onPageChanged: (index, reason) => selected_slider(index),
-                ),
-                items: [
-                  controller.selectedProduct.value?.image != null
-                      ? (controller.selectedProduct.value?.image ?? '')
-                                  .contains('http') ||
-                              (controller.selectedProduct.value?.img_token ??
-                                      '')
-                                  .contains('https')
-                          ? CachedNetworkImage(
-                              height: Get.height * 0.04,
-                              imageUrl:
-                                  controller.selectedProduct.value?.image! ??
-                                      '',
-                              placeholder: (_, __) => Center(
-                                child: ShimmerHelper.buildBasicShimmer(
-                                  showIcon: true,
-                                  horizontalPadding: 0,
-                                  verticalPadding: 0,
-                                  height: double.maxFinite,
-                                  width: double.maxFinite,
-                                ),
-                              ),
-                              errorWidget: (_, __, ___) => Center(
-                                child: Icon(
-                                  Icons.error,
-                                  color: Theme.of(context).iconTheme.color,
-                                ),
-                              ),
-                              fit: BoxFit.fill,
-                            )
-                          : FadeInImage(
-                              height: Get.height * 0.02,
-                              width: Get.height * 0.02,
-                              placeholder: AssetImage(
-                                  controller.selectedProduct.value?.image![0] ??
-                                      ''),
-                              image: AssetImage(
-                                controller.selectedProduct.value?.image![0] ??
-                                    '',
-                              ),
-                              fit: BoxFit.fill,
-                            )
-                      : const Center(
-                          child: Text('No Image'),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: imageUrl.isEmpty
+                  ? Container(
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        color: Theme.of(context).disabledColor,
+                        size: 48,
+                      ),
+                    )
+                  : CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => Center(
+                        child: ShimmerHelper.buildBasicShimmer(
+                          showIcon: true,
+                          horizontalPadding: 0,
+                          verticalPadding: 0,
+                          height: double.maxFinite,
+                          width: double.maxFinite,
                         ),
-                  // ...controller.selectedProduct.value?.ProductImages != null
-                  //     ? controller.selectedProduct.value!.ProductImages!
-                  //         .map((ProductImg i) {
-                  //         return Builder(builder: (BuildContext context) {
-                  //           return Stack(
-                  //             fit: StackFit.expand,
-                  //             children: <Widget>[
-                  //               Container(
-                  //                 width: double.infinity,
-                  //                 margin: const EdgeInsets.symmetric(
-                  //                   horizontal: 5.0,
-                  //                 ),
-                  //                 decoration: BoxDecoration(
-                  //                     border: Border.all(
-                  //                         color: Colors.black, width: 1.5),
-                  //                     borderRadius: BorderRadius.circular(9)),
-                  //                 child: ClipRRect(
-                  //                   borderRadius: const BorderRadius.all(
-                  //                     Radius.circular(8),
-                  //                   ),
-                  //                   clipBehavior: Clip.hardEdge,
-                  //                   child: FadeInImage(
-                  //                     placeholder: NetworkImage(i.img_token!),
-                  //                     image: NetworkImage(i.img_token!),
-                  //                     fit: BoxFit.fill,
-                  //                   ),
-                  //                 ),
-                  //               ),
-                  //             ],
-                  //           );
-                  //         });
-                  //       }).toList()
-                  //     : [],
-                ],
-              ),
-              // child: controller.selectedProduct.value?.img_token != null
-              //     ? (controller.selectedProduct.value?.img_token ?? '')
-              //                 .contains('http') ||
-              //             (controller.selectedProduct.value?.img_token ?? '')
-              //                 .contains('https')
-              //         ? CachedNetworkImage(
-              //             imageUrl:
-              //                 controller.selectedProduct.value?.img_token ?? '',
-              //             placeholder: (_, __) => Center(
-              //               child: ShimmerHelper.buildBasicShimmer(
-              //                 showIcon: true,
-              //                 horizontalPadding: 0,
-              //                 verticalPadding: 0,
-              //                 height: double.maxFinite,
-              //                 width: double.maxFinite,
-              //               ),
-              //             ),
-              //             errorWidget: (_, __, ___) => Center(
-              //               child: Icon(
-              //                 Icons.error,
-              //                 color: Theme.of(context).iconTheme.color,
-              //               ),
-              //             ),
-              //             fit: BoxFit.fill,
-              //           )
-              //         : FadeInImage(
-              //             placeholder: AssetImage(
-              //                 controller.selectedProduct.value?.img_token ??
-              //                     ''),
-              //             image: AssetImage(
-              //               controller.selectedProduct.value?.img_token ?? '',
-              //             ),
-              //             fit: BoxFit.fill,
-              //           )
-              //     : const Center(
-              //         child: Text('No Image'),
-              //       ),
+                      ),
+                      errorWidget: (_, __, ___) => Center(
+                        child:
+                            Icon(Icons.error_outline, color: Theme.of(context).disabledColor),
+                      ),
+                    ),
             ),
+          ),
+        ),
+        if (controller.onSale)
+          Positioned(
+            top: 12,
+            left: 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.error,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Text(
+                'SALE'.tr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildDetails(BuildContext context) {
+    final product = controller.selectedProduct.value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          (product?.name ?? '').tr,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              controller.onSale ? controller.formattedDiscount : controller.formattedPrice,
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+            ),
+            if (controller.onSale) ...[
+              const SizedBox(width: 10),
+              Text(
+                controller.formattedPrice,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).disabledColor,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+              ),
+            ],
+          ],
+        ),
+        if (controller.onSale) ...[
+          const SizedBox(height: 4),
+          Text(
+            "${'You save'.tr} ${controller.formattedSaved}",
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        if ((product?.productDescription ?? '').isNotEmpty) ...[
+          Text("Description".tr, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 6),
+          Text(
+            product!.productDescription!,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 24),
+        ],
+        _buildQuantityRow(context),
+        if (controller.quantityInCart > 0) ...[
+          const SizedBox(height: 12),
+          Text(
+            "${controller.quantityInCart} ${'in your cart'.tr}",
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+          ),
+        ],
+        // Bottom padding so the last content isn't tucked under the sticky
+        // add-to-cart bar in bottomNavigationBar.
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  Widget _buildStickyAddToCartBar(BuildContext context) {
+    final product = controller.selectedProduct.value;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+      ),
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  border: Border.all(color: Theme.of(context).dividerColor),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: controller.decrement,
+                      icon: const Icon(Icons.remove, size: 16),
+                    ),
+                    SizedBox(
+                      width: 22,
+                      child: Text(
+                        '${controller.quantity.value}',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: controller.increment,
+                      icon: const Icon(Icons.add, size: 16),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: product == null ? null : controller.addToCart,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      '${'Add to Cart'.tr} · ${controller.onSale ? controller.formattedDiscount : controller.formattedPrice}',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: Colors.white,
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  _buildProductDetails(BuildContext context) {
-    return PaddingWrapper(
-      isSliverItem: true,
-      child: SliverToBoxAdapter(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: RichText(
-                textScaleFactor: 1.0,
-                textAlign: TextAlign.left,
-                maxLines: 10,
-                text: TextSpan(
-                  children: [
-                    const TextSpan(text: "\n"),
-                    TextSpan(
-                      text: "Product Name: ".tr,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontFamily: GoogleFonts.inter().fontFamily,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    const TextSpan(text: "\n"),
-                    TextSpan(
-                      text: controller.selectedProduct.value!.name,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontFamily: GoogleFonts.inter().fontFamily,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                  ],
+  Widget _buildQuantityRow(BuildContext context) {
+    return Row(
+      children: [
+        Text('Quantity'.tr, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(width: 16),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: Theme.of(context).dividerColor),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                onPressed: controller.decrement,
+                icon: const Icon(Icons.remove, size: 18),
+              ),
+              SizedBox(
+                width: 28,
+                child: Text(
+                  '${controller.quantity.value}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: RichText(
-                textScaleFactor: 1.0,
-                textAlign: TextAlign.left,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: (controller.selectedProduct.value!.discount != null)
-                          ? "${controller.formatteddiscount} "
-                          : '',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontSize: 30,
-                            color: Colors.green,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    TextSpan(
-                      text: "${controller.formattedprice} ",
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: controller.selectedProduct.value!.discount !=
-                                    null
-                                ? Colors.grey
-                                : Colors.green,
-                            fontSize:
-                                controller.selectedProduct.value!.discount !=
-                                        null
-                                    ? 20
-                                    : 10,
-                            fontWeight:
-                                controller.selectedProduct.value!.discount !=
-                                        null
-                                    ? FontWeight.w500
-                                    : FontWeight.w200,
-                            decoration:
-                                controller.selectedProduct.value!.discount !=
-                                        null
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-                          ),
-                    ),
-                  ],
-                ),
+              IconButton(
+                onPressed: controller.increment,
+                icon: const Icon(Icons.add, size: 18),
               ),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: RichText(
-                textScaleFactor: 1.0,
-                textAlign: TextAlign.left,
-                maxLines: 10,
-                text: TextSpan(
-                  children: [
-                    const TextSpan(text: "\n"),
-                    TextSpan(
-                      text: "You Save: ".tr,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontFamily: GoogleFonts.inter().fontFamily,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    const TextSpan(text: "\n"),
-                    TextSpan(
-                      text: controller.formattedsaved.value,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontFamily: GoogleFonts.inter().fontFamily,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: RichText(
-                textScaleFactor: 1.0,
-                textAlign: TextAlign.left,
-                maxLines: 10,
-                text: TextSpan(
-                  children: [
-                    const TextSpan(text: "\n"),
-                    TextSpan(
-                      text: "Product's Description:".tr,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontFamily: GoogleFonts.inter().fontFamily,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    const TextSpan(text: "\n"),
-                    TextSpan(
-                      text:
-                          controller.selectedProduct.value?.productDescription,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontFamily: GoogleFonts.inter().fontFamily,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

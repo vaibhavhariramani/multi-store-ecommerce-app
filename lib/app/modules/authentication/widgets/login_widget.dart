@@ -88,22 +88,22 @@ class LoginWidget extends GetWidget<AuthenticationController> {
                   //   buttonText: "Login".tr,
                   // ),
                   Divider(
-                    height: Get.height * 0.08,
+                    height: Get.height * 0.02,
                   ),
-                  // MaterialButton(
-                  //   onPressed: controller.forgetPassword,
-                  //   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  //   child: Text(
-                  //     'Forgot Password'.tr,
-                  //     style: Theme.of(context).textTheme.button?.copyWith(
-                  //           color: Theme.of(context).textTheme.bodyText1?.color,
-                  //           fontSize: 16,
-                  //           fontWeight: FontWeight.bold,
-                  //           fontStyle: FontStyle.normal,
-                  //           letterSpacing: -0.28,
-                  //         ),
-                  //   ),
-                  // ),
+                  MaterialButton(
+                    onPressed: controller.forgetPassword,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    child: Text(
+                      'Forgot Password?'.tr,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: Theme.of(context).textTheme.bodyMedium?.color,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            fontStyle: FontStyle.normal,
+                            letterSpacing: -0.28,
+                          ),
+                    ),
+                  ),
                 ],
               ),
             ),

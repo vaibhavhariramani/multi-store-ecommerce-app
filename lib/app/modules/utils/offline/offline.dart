@@ -36,7 +36,7 @@ class ConnectionLostScreen extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(50)),
                 onPressed: () {
-                  controller.updateConnectionStatus();
+                  controller.initConnectivity();
                 },
                 child: Text(
                   "retry".toUpperCase(),

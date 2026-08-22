@@ -23,6 +23,21 @@ abstract class Routes {
   static const SHOP_DETAILS = _Paths.SHOP_DETAILS;
   static const PRODUCT_DETAILS = _Paths.PRODUCT_DETAILS;
   static const CART = _Paths.CART;
+  static const PRODUCTS = _Paths.PRODUCTS;
+  static const CATEGORIES = _Paths.CATEGORIES;
+  static const ORDER_DETAILS = _Paths.ORDER_DETAILS;
+
+  // Multi-tenant merchant storefronts - see lib/app/modules/storefront/.
+  // SHOP_DETAILS above renders the exact same storefront home as STORE_HOME
+  // (StorefrontBinding accepts either a `storeCode` or `shopId` path param) -
+  // one implementation, reached by two URLs (marketplace deep link vs a
+  // merchant's own branded /store/:storeCode once slugs exist).
+  static const STORE_HOME = _Paths.STORE_HOME;
+  static const STORE_PRODUCTS = _Paths.STORE_PRODUCTS;
+  static const STORE_PRODUCT_DETAILS = _Paths.STORE_PRODUCT_DETAILS;
+  static const STORE_CATEGORY = _Paths.STORE_CATEGORY;
+  static const STORE_CART = _Paths.STORE_CART;
+  static const STORE_PAGE = _Paths.STORE_PAGE;
 }
 
 abstract class _Paths {
@@ -42,7 +57,18 @@ abstract class _Paths {
   static const CHANGE_PASSWORD = '/change-password';
   static const NOTIFICATIONS = '/notifications';
   static const WEB_VIEW = '/web-view';
-  static const SHOP_DETAILS = '/shop-details';
+  static const SHOP_DETAILS = '/shop-details/:shopId';
   static const PRODUCT_DETAILS = '/product-details';
   static const CART = '/cart';
+  static const PRODUCTS = '/products';
+  static const CATEGORIES = '/categories';
+  static const ORDER_DETAILS = '/order-details/:orderId';
+
+  // Multi-tenant merchant storefronts - see lib/app/modules/storefront/.
+  static const STORE_HOME = '/store/:storeCode';
+  static const STORE_PRODUCTS = '/store/:storeCode/products';
+  static const STORE_PRODUCT_DETAILS = '/store/:storeCode/product/:productId';
+  static const STORE_CATEGORY = '/store/:storeCode/category/:categoryId';
+  static const STORE_CART = '/store/:storeCode/cart';
+  static const STORE_PAGE = '/store/:storeCode/page/:slug';
 }

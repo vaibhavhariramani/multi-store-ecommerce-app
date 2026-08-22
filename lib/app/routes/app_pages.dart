@@ -13,15 +13,29 @@ import '../modules/dashboard/dashboard_modules/home/bindings/home_binding.dart';
 import '../modules/dashboard/dashboard_modules/home/views/home_view.dart';
 import '../modules/dashboard/dashboard_modules/profile/bindings/profile_binding.dart';
 import '../modules/dashboard/dashboard_modules/profile/views/profile_view.dart';
+import '../modules/dashboard/dashboard_modules/profile/profile_sub_modules/change-password/bindings/change_password_binding.dart';
+import '../modules/dashboard/dashboard_modules/profile/profile_sub_modules/change-password/views/change_password_view.dart';
+import '../modules/dashboard/dashboard_modules/profile/profile_sub_modules/my-profile/bindings/my_profile_binding.dart';
+import '../modules/dashboard/dashboard_modules/profile/profile_sub_modules/my-profile/views/my_profile_view.dart';
 import '../modules/dashboard/views/dashboard_view.dart';
+import '../modules/dashboard/zsub-modules/all-products/bindings/all_products_binding.dart';
+import '../modules/dashboard/zsub-modules/all-products/views/all_products_view.dart';
+import '../modules/dashboard/zsub-modules/categories/bindings/categories_binding.dart';
+import '../modules/dashboard/zsub-modules/categories/views/categories_view.dart';
 import '../modules/dashboard/zsub-modules/magazine-details/bindings/magazine_details_binding.dart';
 import '../modules/dashboard/zsub-modules/magazine-details/views/magazine_details_view.dart';
-import '../modules/dashboard/zsub-modules/shop-details/bindings/shop_details_binding.dart';
-import '../modules/dashboard/zsub-modules/shop-details/views/shop_details_view.dart';
 import '../modules/dashboard/zsub-modules/sub-menu/bindings/sub_menu_binding.dart';
 import '../modules/dashboard/zsub-modules/sub-menu/views/sub_menu_view.dart';
 import '../modules/dashboard/zsub-modules/product-details/bindings/product_details_binding.dart';
 import '../modules/dashboard/zsub-modules/product-details/views/product_details_view.dart';
+import '../modules/orders/views/order_details_view.dart';
+import '../modules/storefront/bindings/storefront_binding.dart';
+import '../modules/storefront/views/storefront_cart_view.dart';
+import '../modules/storefront/views/storefront_category_view.dart';
+import '../modules/storefront/views/storefront_home_view.dart';
+import '../modules/storefront/views/storefront_page_view.dart';
+import '../modules/storefront/views/storefront_product_details_view.dart';
+import '../modules/storefront/views/storefront_products_view.dart';
 import '../modules/utils/error/bindings/error_binding.dart';
 import '../modules/utils/error/views/error_view.dart';
 import '../modules/utils/navigator/model/nested_nav_model.dart';
@@ -94,10 +108,14 @@ class AppPages {
       page: () => const WebViewView(),
       binding: WebViewBinding(),
     ),
+    // Marketplace deep link into a shop's page - renders the exact same
+    // storefront home as /store/:storeCode (StorefrontBinding resolves
+    // either a storeCode or a raw shopId), so there's one "view a shop"
+    // implementation, not two.
     GetPage(
       name: _Paths.SHOP_DETAILS,
-      page: () => const ShopDetailsView(),
-      binding: ShopDetailsBinding(),
+      page: () => const StorefrontHomeView(),
+      binding: StorefrontBinding(),
     ),
     GetPage(
       name: _Paths.CART,
@@ -108,6 +126,78 @@ class AppPages {
       name: _Paths.PRODUCT_DETAILS,
       page: () => const ProductDetailsView(),
       binding: ProductDetailsBinding(),
+    ),
+    GetPage(
+      name: _Paths.MY_PROFILE,
+      page: () => const MyProfileView(),
+      binding: MyProfileBinding(),
+      middlewares: [
+        EnsureAuthenticated(),
+      ],
+    ),
+    GetPage(
+      name: _Paths.CHANGE_PASSWORD,
+      page: () => const ChangePasswordView(),
+      binding: ChangePasswordBinding(),
+      middlewares: [
+        EnsureAuthenticated(),
+      ],
+    ),
+    GetPage(
+      name: _Paths.PRODUCTS,
+      page: () => const AllProductsView(),
+      binding: AllProductsBinding(),
+    ),
+    GetPage(
+      name: _Paths.CATEGORIES,
+      page: () => const CategoriesView(),
+      binding: CategoriesBinding(),
+    ),
+
+    // Multi-tenant merchant storefronts - see lib/app/modules/storefront/.
+    // StorefrontBinding is shared by all of these: it tags one StoreContext
+    // per storeCode so sub-pages reuse the same resolved shop/config.
+    GetPage(
+      name: _Paths.STORE_HOME,
+      page: () => const StorefrontHomeView(),
+      binding: StorefrontBinding(),
+    ),
+    GetPage(
+      name: _Paths.STORE_PRODUCTS,
+      page: () => const StorefrontProductsView(),
+      binding: StorefrontBinding(),
+    ),
+    GetPage(
+      name: _Paths.STORE_PRODUCT_DETAILS,
+      page: () => const StorefrontProductDetailsView(),
+      binding: StorefrontBinding(),
+    ),
+    GetPage(
+      name: _Paths.STORE_CATEGORY,
+      page: () => const StorefrontCategoryView(),
+      binding: StorefrontBinding(),
+    ),
+    GetPage(
+      name: _Paths.STORE_CART,
+      page: () => const StorefrontCartView(),
+      binding: StorefrontBinding(),
+    ),
+    GetPage(
+      name: _Paths.STORE_PAGE,
+      page: () => const StorefrontPageView(),
+      binding: StorefrontBinding(),
+    ),
+
+    // Account management and order history are unified under the
+    // marketplace's own My Profile page (reachable from both the
+    // marketplace and any storefront) rather than a separate storefront
+    // account page - see MyProfileView.
+    GetPage(
+      name: _Paths.ORDER_DETAILS,
+      page: () => const OrderDetailsView(),
+      middlewares: [
+        EnsureAuthenticated(),
+      ],
     ),
   ];
 }
@@ -133,7 +223,7 @@ class NestedNavPages {
       ),
     ),
     NestedNavModel(
-      icon: IconlyLight.activity,
+      icon: IconlyLight.bag_2,
       page: GetPage(
         title: "Cart",
         name: _Paths.CART,

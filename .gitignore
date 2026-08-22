@@ -85,4 +85,6 @@ upkeystore.jks
 .dart_tool
 .firebase
 .env
-plugins
+
+# Contains real account passwords in plaintext - never track this.
+credentials.txt

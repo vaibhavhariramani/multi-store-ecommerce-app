@@ -13,7 +13,7 @@ class CommonCard extends StatelessWidget {
 
   const CommonCard({
     Key? key,
-    this.elevation = 4,
+    this.elevation = 0,
     this.radius = 15.0,
     required this.child,
     this.padding,
@@ -40,8 +40,11 @@ class CommonCard extends StatelessWidget {
       margin: margin ?? EdgeInsets.zero,
       elevation: elevation,
       shape: shape ??
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
-      clipBehavior: clipBehavior ?? Clip.hardEdge,
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radius),
+            side: BorderSide(color: Theme.of(context).dividerColor),
+          ),
+      clipBehavior: clipBehavior ?? Clip.antiAlias,
       child: onTap == null
           ? _buildChild()
           : InkWell(

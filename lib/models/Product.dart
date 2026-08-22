@@ -1,5 +1,13 @@
-import 'package:get_storage/get_storage.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:vds_ecom/models/ProductDealType.dart';
+
+ProductDealType? _dealTypeFromName(String? name) {
+  if (name == null) return null;
+  for (final ProductDealType type in ProductDealType.values) {
+    if (type.name == name) return type;
+  }
+  return null;
+}
 
 class Product {
   String? id;
@@ -19,6 +27,8 @@ class Product {
   ProductDealType? _deal_type;
   DateTime? _expires_on;
   DateTime? _available_from;
+  DateTime? _created_on;
+  bool _isPublished = true;
 
   Product({
     this.id,
@@ -38,6 +48,8 @@ class Product {
     ProductDealType? deal_type,
     DateTime? expires_on,
     DateTime? available_from,
+    DateTime? created_on,
+    bool isPublished = true,
   }) {
     _barcode = barcode;
     _image = image;
@@ -54,7 +66,9 @@ class Product {
     _deal_type = deal_type;
     _expires_on = expires_on;
     _available_from = available_from;
+    _created_on = created_on;
     _shop_id = shop_id;
+    _isPublished = isPublished;
   }
 
   double? get price {
@@ -98,12 +112,31 @@ class Product {
     return _img_token;
   }
 
+  String? get shop_id {
+    return _shop_id;
+  }
+
   String? get currency_type {
     return _currency_type;
   }
 
+  String? get category {
+    return _category;
+  }
+
+  DateTime? get created_on {
+    return _created_on;
+  }
+
   double? get discount {
     return _discount;
+  }
+
+  /// Mirrors the admin panel's `isPublished` flag. Defaults to true (most
+  /// existing products predate this field and have never set it - treating
+  /// a missing flag as "hidden" would wipe out the entire live catalog).
+  bool get isPublished {
+    return _isPublished;
   }
 
 //fetching product index wise
@@ -142,18 +175,26 @@ class Product {
     });
     String barcode1 =
         data['barcode'] is int ? data['barcode'].toString() : data['barcode'];
-    String quantity1 =
-        data['quantity'] is int ? data['quantity'].toString() : data['barcode'];
+    String quantity1 = data['quantity'] is int
+        ? data['quantity'].toString()
+        : (data['quantity']?.toString() ?? '');
     try {
       tempProduct = Product(
-          price: data['price'],
-          mrp: data['mrp'],
+          price: (data['price'] as num?)?.toDouble() ?? 0.0,
+          mrp: (data['mrp'] as num?)?.toDouble() ?? 0.0,
+          discount: (data['discount'] as num?)?.toDouble(),
           barcode: barcode1,
-          shop_id: data['shop_id'],
+          shop_id: data['shopId'],
           description: data['description'],
-          category: 'category',
+          category: data['category'],
+          currency_type: data['currencyType'],
+          deal_type: _dealTypeFromName(data['dealType'] as String?),
+          available_from: (data['availableFrom'] as Timestamp?)?.toDate(),
+          expires_on: (data['expiresOn'] as Timestamp?)?.toDate(),
+          created_on: (data['createdOn'] as Timestamp?)?.toDate(),
+          isPublished: data['isPublished'] != false,
           quantity: quantity1,
-          count: data['quantity'],
+          count: quantity1,
           image: data['image'],
           name: data['name'],
           id: data['barcode'].toString());

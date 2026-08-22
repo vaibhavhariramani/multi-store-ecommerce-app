@@ -17,7 +17,6 @@ import '../models/Magazines.dart';
 import '../models/Product.dart';
 import '../models/Shop.dart';
 import '../models/ShopCategory.dart';
-import '../models/UserShopFavourite.dart';
 import '../models/Users.dart';
 import 'location_service.dart';
 import 'user_service.dart';
@@ -41,21 +40,20 @@ class DataService extends GetxService {
       RxList<AdvertisementBanner>();
   final RxList<Magazines> allOfferMagazines = RxList<Magazines>();
   final RxList<Product> allProducts = RxList<Product>();
-  final RxList<UserShopFavourite> allFavoriteShops =
-      RxList<UserShopFavourite>();
+  final RxList<Shop> allFavoriteShops = RxList<Shop>();
 
   final RxBool isDataLoaded = false.obs;
 
   Future<void> fetchAllData() async {
-    print("Fetch All Data Function Trigreed");
-    // if (_amplifyServices.isAmlifyConfigured.value) {
-    await getAllNearbyAdBanners();
-    await getAllShopCategories();
-    await getAllNerbyShops();
-    await _getAllOfferMagazines();
-    await getAllProducts();
-    // await getFavorites(user!.id);
-    // }
+    // These are independent reads, so fetch them concurrently instead of
+    // waiting on each one in turn.
+    await Future.wait([
+      getAllNearbyAdBanners(),
+      getAllShopCategories(),
+      getAllNerbyShops(),
+      _getAllOfferMagazines(),
+      getAllProducts(),
+    ]);
   }
 
   void resetAllData() {
@@ -77,7 +75,7 @@ class DataService extends GetxService {
       final CollectionReference bannerCollection =
           FirebaseFirestore.instance.collection('Banners');
       print(bannerCollection);
-      QuerySnapshot querySnapshot = await bannerCollection.get();
+      QuerySnapshot querySnapshot = await bannerCollection.limit(20).get();
       print(querySnapshot.docs.toString());
       List<AdvertisementBanner?> listOfbanners = querySnapshot.docs
           .map((doc) =>
@@ -104,7 +102,7 @@ class DataService extends GetxService {
       final CollectionReference shopsCategoryCollection =
           FirebaseFirestore.instance.collection('ShopCategories');
       print(shopsCategoryCollection);
-      QuerySnapshot querySnapshot = await shopsCategoryCollection.get();
+      QuerySnapshot querySnapshot = await shopsCategoryCollection.limit(30).get();
       print(querySnapshot.docs.toString());
       List<ShopCategory?> listOfShopsCategory = querySnapshot.docs
           .map((doc) =>
@@ -132,7 +130,7 @@ class DataService extends GetxService {
       final CollectionReference shopsCollection =
           FirebaseFirestore.instance.collection('Shops');
       print(shopsCollection);
-      QuerySnapshot querySnapshot = await shopsCollection.get();
+      QuerySnapshot querySnapshot = await shopsCollection.limit(50).get();
       print(querySnapshot.docs.toString());
       List<Shop?> listOfShops = querySnapshot.docs
           .map((doc) => Shop.fromJson(doc.data() as Map<String, dynamic>))
@@ -193,7 +191,7 @@ class DataService extends GetxService {
       final CollectionReference productsCollection =
           FirebaseFirestore.instance.collection('Products');
       print(productsCollection);
-      QuerySnapshot querySnapshot = await productsCollection.get();
+      QuerySnapshot querySnapshot = await productsCollection.limit(50).get();
       print(querySnapshot.docs.toString());
       // List<Product?> listOfProducts = querySnapshot.docs
       //     .map((doc) => Product.fromJson(doc.data() as Map<String, dynamic>))
@@ -205,6 +203,7 @@ class DataService extends GetxService {
         try {
           Product? product =
               Product.fromJson(doc.data() as Map<String, dynamic>);
+          if (!product.isPublished) continue;
           listOfProducts.add(product);
           print('Iteration $i: Product detail added: ${product.barcode}');
         } catch (e, stackTrace) {
@@ -251,156 +250,121 @@ class DataService extends GetxService {
     return _allShops;
   }
 
+  /// Favorites live at `Users/{uid}/Favorites/{shopId}`, written with the
+  /// same field names as the real `Shops` collection so `Shop.fromJson` can
+  /// read them straight back without a separate model.
+  CollectionReference<Map<String, dynamic>>? get _favoritesCollection {
+    final String? uid = UserService.to.amplifyUser.value?.id;
+    if (uid == null) return null;
+    return FirebaseFirestore.instance
+        .collection('Users')
+        .doc(uid)
+        .collection('Favorites');
+  }
+
   RxBool isShopFavorite({required String shopId}) {
-    return (allFavoriteShops.where((UserShopFavourite element) {
-      return element.shopID == shopId;
-    }).isNotEmpty)
-        .obs;
+    return allFavoriteShops.any((Shop shop) => shop.id == shopId).obs;
   }
 
   Future<void> toggleFavorite({
     required bool isFavValue,
     required Shop favShopItem,
   }) async {
-    if (UserService.to.amplifyUser.value != null) {
-      if (isFavValue) {
-        print(allFavoriteShops
-            .where((element) => element.shopID == favShopItem.id)
-            .isNotEmpty);
-        final UserShopFavourite _favoriteItem = allFavoriteShops
-            .singleWhere((element) => element.shopID == favShopItem.id);
-        try {
-          // await _amplifyServices.api
-          //     .mutate(
-          //         request: GraphQLRequest(
-          //       document: CustomMutations.removeFavorite,
-          //       variables: {
-          //         "id": _favoriteItem.id,
-          //       },
-          //     ))
-          //     .response
-          //     .then(
-          //   (_response) {
-          //     final _responseData = jsonDecode(_response.data);
-          //     if (_responseData['deleteUserShopFavourite']['_deleted'] ==
-          //             true &&
-          //         _responseData['deleteUserShopFavourite']['_version'] == 2) {
-          //       BotToast.showText(text: 'Favourites removed'.tr);
-          //       final UserShopFavourite _favoriteItem =
-          //           UserShopFavourite.fromJson(
-          //               _responseData['deleteUserShopFavourite']);
-          //       if (allFavoriteShops.contains(_favoriteItem)) {
-          //         allFavoriteShops.remove(_favoriteItem);
-          //       }
-          //     }
-          //   },
-          // );
-        } on Exception catch (e) {
-          print('Amplify api error : $e');
-        } catch (e) {
-          print('error : $e');
-        }
-      } else {
-        UserShopFavourite _favoriteItem = UserShopFavourite(
-          usersID: UserService.to.amplifyUser.value!.id,
-          shopID: favShopItem.id,
-        );
-        try {
-          // _amplifyServices.api
-          //     .mutate(
-          //         request: GraphQLRequest(
-          //       document: CustomMutations.addFavorite,
-          //       variables: _favoriteItem.toJson(),
-          //     ))
-          //     .response
-          //     .then(
-          //   (_response) {
-          //     final _responseData = jsonDecode(_response.data);
-          //     if (_responseData['createUserShopFavourite']['_deleted'] ==
-          //             null &&
-          //         _responseData['createUserShopFavourite']['_version'] == 1) {
-          //       BotToast.showText(text: 'Favourites added'.tr);
-          //       final UserShopFavourite _favoriteItem =
-          //           UserShopFavourite.fromJson(
-          //               _responseData['createUserShopFavourite']);
-          //       if (!allFavoriteShops.contains(_favoriteItem)) {
-          //         allFavoriteShops.add(_favoriteItem);
-          //       }
-          //     }
-          //   },
-          // );
-        } on Exception catch (e) {
-          print('Amplify api error : $e');
-        } catch (e) {
-          print('error : $e');
-        }
-      }
-    } else {
+    final CollectionReference<Map<String, dynamic>>? favorites =
+        _favoritesCollection;
+    if (favorites == null || favShopItem.id == null) {
       Get.toNamed(Routes.AUTH_THEN(Get.currentRoute));
+      return;
+    }
+
+    try {
+      if (isFavValue) {
+        await favorites.doc(favShopItem.id).delete();
+        allFavoriteShops.removeWhere((Shop shop) => shop.id == favShopItem.id);
+        BotToast.showText(text: 'Favourites removed'.tr, duration: 2.seconds);
+      } else {
+        await favorites.doc(favShopItem.id).set({
+          'ShopId': favShopItem.id,
+          'name': favShopItem.name,
+          'image': (favShopItem.img_token ?? []).isNotEmpty
+              ? favShopItem.img_token!.first
+              : null,
+          'phone_number': favShopItem.phn_number,
+          'address': favShopItem.phy_address,
+          'rating': favShopItem.rating,
+          'opening_time': favShopItem.opening_time,
+          'closing_time': favShopItem.closing_time,
+          'url': favShopItem.url,
+        });
+        if (allFavoriteShops.every((Shop shop) => shop.id != favShopItem.id)) {
+          allFavoriteShops.add(favShopItem);
+        }
+        BotToast.showText(text: 'Favourites added'.tr, duration: 2.seconds);
+      }
+    } catch (e) {
+      Get.log('toggleFavorite error: $e');
+      BotToast.showText(
+        text: 'Could not update favourites. Try again.'.tr,
+        duration: 2.seconds,
+      );
     }
   }
 
   Future<void> getFavorites(String userId) async {
     allFavoriteShops.clear();
+    final CollectionReference<Map<String, dynamic>>? favorites =
+        _favoritesCollection;
+    if (favorites == null) return;
     try {
-      // await _amplifyServices.api
-      //     .query(
-      //       request: GraphQLRequest(
-      //         document: CustomQueries.getAllFavoriteShops,
-      //         variables: {
-      //           "userID": userId,
-      //         },
-      //       ),
-      //     )
-      //     .response
-      //     .then(
-      //   (_response) async {
-      //     final _responseData = jsonDecode(_response.data);
-      //     Get.log("65" + _responseData.toString());
-      //     if (_responseData['syncUserShopFavourites']['items'].isNotEmpty) {
-      //       for (var _favoriteShop in _responseData['syncUserShopFavourites']
-      //           ['items']) {
-      //         if (_favoriteShop['_deleted'] == null) {
-      //           final UserShopFavourite _favoriteItem =
-      //               UserShopFavourite.fromJson(_favoriteShop);
-      //           if (!allFavoriteShops.contains(_favoriteItem)) {
-      //             allFavoriteShops.add(_favoriteItem);
-      //           }
-      //         }
-      //       }
-      //       Get.log("845" + allFavoriteShops.toString());
-      //     }
-      //   },
-      // );
-    } on Exception catch (e) {
-      print('Failed to establish subscription: $e');
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await favorites.get();
+      allFavoriteShops.assignAll(
+        snapshot.docs.map((doc) => Shop.fromJson(doc.data())),
+      );
     } catch (e) {
-      print('error : $e');
+      Get.log('getFavorites error: $e');
     }
   }
 
+  /// Parses each product document independently so one malformed document
+  /// (e.g. a field with an unexpected type) can't wipe out an entire
+  /// listing - it's skipped and logged instead.
+  List<Product> _parseProductDocs(List<QueryDocumentSnapshot> docs) {
+    final List<Product> products = [];
+    for (final QueryDocumentSnapshot doc in docs) {
+      try {
+        final Product product =
+            Product.fromJson(doc.data() as Map<String, dynamic>);
+        if (product.isPublished) products.add(product);
+      } catch (e) {
+        Get.log('Skipping malformed product ${doc.id}: $e');
+      }
+    }
+    return products;
+  }
+
   Future<List<Product>> getProductsByShopID({required String shopId}) async {
-    List<Product> _allProducts = [];
-
-    // return _allProducts;
-    print("Getting Products List");
     try {
-      final CollectionReference productsCollection =
-          FirebaseFirestore.instance.collection('Products');
-      print(productsCollection);
-      QuerySnapshot querySnapshot = await productsCollection.get();
-      print(querySnapshot.docs.toString());
-      List<Product> listOfProducts = querySnapshot.docs
-          .map((doc) => Product.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
-
-      Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
-
-      print("List of Products fetched from firebase ${listOfProducts}");
-      return listOfProducts;
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('Products')
+          .where('shopId', isEqualTo: shopId)
+          .get();
+      return _parseProductDocs(querySnapshot.docs);
     } catch (e) {
       Get.log(e.toString());
-      return _allProducts;
+      return [];
+    }
+  }
+
+  Future<List<Product>> getProductsByCategory({required String category}) async {
+    try {
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('Products')
+          .where('category', isEqualTo: category)
+          .get();
+      return _parseProductDocs(querySnapshot.docs);
+    } catch (e) {
+      Get.log(e.toString());
+      return [];
     }
   }
 

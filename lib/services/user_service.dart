@@ -1,56 +1,36 @@
-import 'dart:convert';
-import 'dart:js';
-// import 'package:amplify_api/amplify_api.dart' as amplify;
 import 'package:bot_toast/bot_toast.dart';
-// import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
+
 import '../app/routes/app_pages.dart';
 import '../models/Users.dart';
-import '../widgets/authentication.dart';
 import 'data_service.dart';
 
 class UserService extends GetxService {
   static UserService get to => Get.find<UserService>();
 
-  // static final AmplifyServices _amplifyService = Get.find<AmplifyServices>();
-
-  final GetStorage _storage = GetStorage();
-
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
   final FacebookAuth _facebookAuth = FacebookAuth.instance;
+  bool _googleSignInInitialized = false;
+
   Rx<Users?> amplifyUser = Rx<Users?>(null);
   final Rx<User?> firebaseUser = Rx<User?>(null);
-  // authResult
-  bool get isLoggedIn {
-    if (amplifyUser != null) {
-      return true;
-    } else {
-      return false;
-    }
-  }
 
-  String? get token {
-    final _token = _storage.read('token');
-    if (_token != null) {
-      return _token;
-    } else {
-      return null;
-    }
-  }
+  CollectionReference<Map<String, dynamic>> get _usersCollection =>
+      _firestore.collection('Users');
 
-  void removeToken() {
-    _storage.remove('token');
-  }
+  /// Firebase Auth is the single source of truth for session state - a user
+  /// is logged in the moment Firebase says so, independent of whether their
+  /// Firestore profile (`amplifyUser`) has finished loading yet.
+  bool get isLoggedIn => _auth.currentUser != null;
+
+  String _errorText = "";
 
   @override
   void onInit() {
@@ -58,176 +38,108 @@ class UserService extends GetxService {
     super.onInit();
   }
 
-  String _errorText = "";
+  /// Resolves once Firebase Auth has restored (or confirmed there is no)
+  /// existing session - more reliable than `_auth.currentUser` right at
+  /// startup, especially on web where restoration is asynchronous.
+  Future<User?> _resolveCurrentUser() => _auth.authStateChanges().first;
 
   Future<bool> globalLogin({
     required String loginby,
     Map<String, dynamic>? credential,
   }) async {
     _errorText = 'User not found'.tr;
-    return await getUserCredentials(
-      loginby,
-      credential,
-    ).then(
-      (_userCreds) async {
-        print(_userCreds.toString());
-        Get.log(_userCreds.toString());
-        if (_userCreds != null) {
-          firebaseUser(_userCreds.user!);
-          print("User added to User profile in app");
-          return await _checkUser(
-            loginProvider: loginby,
-            email: firebaseUser.value?.providerData[0].email ??
-                "${firebaseUser.value!.phoneNumber}@gmail.com",
-          ).then((userExists) async {
-            if (userExists) {
-              BotToast.showText(
-                text: 'Login Success'.tr,
-                duration: 2.seconds,
-              );
-              refreshUserDetails(user: firebaseUser.value);
-              return userExists;
-            } else {
-              return await createUserInDatabase(
-                loginProvider: loginby,
-                credentials: credential,
-              );
-            }
-          });
-        } else {
-          BotToast.showText(
-            text: _errorText,
-            duration: 2.seconds,
-          );
-          return false;
-        }
-      },
-    );
+    final UserCredential? userCreds =
+        await getUserCredentials(loginby, credential);
+    final User? user = userCreds?.user;
+
+    if (user == null) {
+      BotToast.showText(text: _errorText, duration: 2.seconds);
+      return false;
+    }
+
+    firebaseUser(user);
+    final bool userExists = await _checkUser(uid: user.uid);
+    if (userExists) {
+      await refreshUserDetails(user: user);
+      BotToast.showText(text: 'Login Success'.tr, duration: 2.seconds);
+      return true;
+    }
+    return createUserInDatabase(loginProvider: loginby, credentials: credential);
+  }
+
+  Future<void> _ensureGoogleSignInInitialized() async {
+    if (_googleSignInInitialized || kIsWeb) return;
+    await _googleSignIn.initialize();
+    _googleSignInInitialized = true;
   }
 
   Future<UserCredential?> getUserCredentials(
       String loginby, Map<String, dynamic>? credential) async {
-    // FirebaseAuth auth = FirebaseAuth.instance;
     UserCredential? userCredential;
-    User? user;
     try {
       if (loginby == "login") {
-        print("loginging user credentials");
-        print("---> User email Id: ${credential!['email']} <----");
-        print("---> Password : ${credential['password']} <----");
         try {
           userCredential = await _auth.signInWithEmailAndPassword(
-              email: credential['email'], password: credential["password"]!);
-        } on FirebaseAuthException catch (e) {
-          print(e);
-          if (e.code == 'account-exists-with-different-credential') {
-            ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-              Authentication.customSnackBar(
-                content:
-                    'The account already exists with a different credential',
-              ),
-            );
-          } else if (e.code == 'invalid-credential') {
-            ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-              Authentication.customSnackBar(
-                content:
-                    'Error occurred while accessing credentials. Try again.',
-              ),
-            );
-          }
-        } catch (e) {
-          ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-            Authentication.customSnackBar(
-              content: 'Error occurred using Google Sign In. Try again.',
-            ),
+            email: credential!['email'],
+            password: credential["password"]!,
           );
+        } on FirebaseAuthException catch (e) {
+          _errorText = _messageForAuthError(e);
         }
         return userCredential;
       }
 
       if (loginby == "phone") {
-        AuthCredential Usercredential = PhoneAuthProvider.credential(
-            verificationId: credential!['verificationId'],
-            smsCode: credential['smsCode']);
-        return await _auth.signInWithCredential(Usercredential);
+        final AuthCredential phoneCredential = PhoneAuthProvider.credential(
+          verificationId: credential!['verificationId'],
+          smsCode: credential['smsCode'],
+        );
+        return await _auth.signInWithCredential(phoneCredential);
       }
 
       if (loginby == "register") {
-        print("creating user on Google");
-        return await _auth.createUserWithEmailAndPassword(
-            email: credential!['email'], password: credential["password"]);
+        try {
+          return await _auth.createUserWithEmailAndPassword(
+            email: credential!['email'],
+            password: credential["password"],
+          );
+        } on FirebaseAuthException catch (e) {
+          _errorText = _messageForAuthError(e);
+        }
+        return null;
       }
 
       if (loginby == "google") {
-        // final GoogleSignInAccount? googleSignInAccount =
-        //     await _googleSignIn.signIn();
-        // if (googleSignInAccount != null) {
-        //   final GoogleSignInAuthentication googleSignInAuthentication =
-        //       await googleSignInAccount.authentication;
-        //   final firebase_auth.AuthCredential googleAuthCredential =
-        //       firebase_auth.GoogleAuthProvider.credential(
-        //     idToken: googleSignInAuthentication.idToken,
-        //     accessToken: googleSignInAuthentication.accessToken,
-        //   );
-        //   return await firebase_auth.FirebaseAuth.instance
-        //       .signInWithCredential(googleAuthCredential);
-        // }
         if (kIsWeb) {
-          GoogleAuthProvider authProvider = GoogleAuthProvider();
-
+          final GoogleAuthProvider authProvider = GoogleAuthProvider();
           try {
             userCredential = await _auth.signInWithPopup(authProvider);
-
-            user = userCredential.user;
-          } catch (e) {
-            print(e);
+          } on FirebaseAuthException catch (e) {
+            _errorText = _messageForAuthError(e);
           }
-        } else {
-          final GoogleSignIn googleSignIn = GoogleSignIn.instance;;
-
-          final GoogleSignInAccount? googleSignInAccount =
-              await googleSignIn.authenticate();
-
-          if (googleSignInAccount != null) {
-            final GoogleSignInAuthentication googleSignInAuthentication =
-                await googleSignInAccount.authentication;
-
-            final AuthCredential credential = GoogleAuthProvider.credential(
-              accessToken: googleSignInAuthentication.idToken,
-              idToken: googleSignInAuthentication.idToken,
-            );
-
-            try {
-              userCredential = await _auth.signInWithCredential(credential);
-
-              user = userCredential.user;
-            } on FirebaseAuthException catch (e) {
-              if (e.code == 'account-exists-with-different-credential') {
-                ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-                  Authentication.customSnackBar(
-                    content:
-                        'The account already exists with a different credential',
-                  ),
-                );
-              } else if (e.code == 'invalid-credential') {
-                ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-                  Authentication.customSnackBar(
-                    content:
-                        'Error occurred while accessing credentials. Try again.',
-                  ),
-                );
-              }
-            } catch (e) {
-              ScaffoldMessenger.of(context as BuildContext).showSnackBar(
-                Authentication.customSnackBar(
-                  content: 'Error occurred using Google Sign In. Try again.',
-                ),
-              );
-            }
-          }
+          return userCredential;
         }
 
-        // return user;
+        await _ensureGoogleSignInInitialized();
+        GoogleSignInAccount? googleSignInAccount;
+        try {
+          googleSignInAccount = await _googleSignIn.authenticate();
+        } on GoogleSignInException catch (e) {
+          if (e.code != GoogleSignInExceptionCode.canceled) {
+            _errorText = e.description ?? 'Google sign-in failed.'.tr;
+          }
+          return null;
+        }
+
+        final AuthCredential authCredential = GoogleAuthProvider.credential(
+          idToken: googleSignInAccount.authentication.idToken,
+        );
+
+        try {
+          userCredential = await _auth.signInWithCredential(authCredential);
+        } on FirebaseAuthException catch (e) {
+          _errorText = _messageForAuthError(e);
+        }
         return userCredential;
       }
 
@@ -235,277 +147,184 @@ class UserService extends GetxService {
         final LoginResult loginResult =
             await _facebookAuth.login(loginBehavior: LoginBehavior.webOnly);
         if (loginResult.accessToken != null) {
-          Get.log(loginResult.accessToken.toString());
           final OAuthCredential facebookAuthCredential =
               FacebookAuthProvider.credential(loginResult.accessToken!.token);
-          return await FirebaseAuth.instance
-              .signInWithCredential(facebookAuthCredential);
+          return await _auth.signInWithCredential(facebookAuthCredential);
         }
       }
     } on FirebaseAuthException catch (e) {
-      _errorText = e.message ?? '';
-      print(_errorText);
+      _errorText = _messageForAuthError(e);
     } catch (e) {
       _errorText = e.toString();
-      print(_errorText);
     }
+    return null;
+  }
+
+  String _messageForAuthError(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'account-exists-with-different-credential':
+        return 'An account already exists with a different sign-in method.'.tr;
+      case 'invalid-credential':
+      case 'wrong-password':
+        return 'Incorrect email or password.'.tr;
+      case 'user-not-found':
+        return 'No account found for that email.'.tr;
+      case 'email-already-in-use':
+        return 'An account already exists for that email.'.tr;
+      case 'weak-password':
+        return 'That password is too weak.'.tr;
+      default:
+        return e.message ?? 'Something went wrong. Please try again.'.tr;
+    }
+  }
+
+  Future<bool> _checkUser({required String uid}) async {
+    final doc = await _usersCollection.doc(uid).get();
+    return doc.exists;
   }
 
   Future<bool> createUserInDatabase({
     required String loginProvider,
     Map<String, dynamic>? credentials,
   }) async {
-    late String _mutationDoc;
+    final User? fbUser = firebaseUser.value ?? _auth.currentUser;
+    if (fbUser == null) return false;
 
-    switch (loginProvider) {
-      case "register":
-        print("creating account with: ${loginProvider}");
-        print("with credentials : ${credentials}");
-        // _mutationDoc = CustomMutations.createAndUpdateUserByEmail;
-        break;
-      case "google":
-        // _mutationDoc = CustomMutations.createAndUpdateUserByGmailId;
-        break;
-      case "facebook":
-        // _mutationDoc = CustomMutations.createAndUpdateuserByFacebookId;
-        break;
-      case "apple":
-        // _mutationDoc = CustomMutations.createAndUpdateUserByAppleId;
-        break;
-    }
-    Get.log("saving user");
-    return await _saveUser(
-      payload: Users(
-        fullname: credentials?["name"] ??
-            firebaseUser.value?.providerData[0].displayName,
-        email: firebaseUser.value?.providerData[0].email,
-        phn_number: credentials?['phone'] ??
-            firebaseUser.value?.providerData[0].phoneNumber,
-      ),
-      // mutationDocument: _mutationDoc,
+    final Users newUser = Users(
+      id: fbUser.uid,
+      fullName: (credentials?['name'] as String?) ?? fbUser.displayName,
+      email: (credentials?['email'] as String?) ?? fbUser.email,
+      phone: (credentials?['phone'] as String?) ?? fbUser.phoneNumber,
+      photoUrl: fbUser.photoURL,
+      provider: loginProvider,
+      createdAt: DateTime.now(),
     );
+
+    try {
+      await _usersCollection.doc(newUser.id).set(newUser.toJson());
+      amplifyUser(newUser);
+      BotToast.showText(text: 'Registration Successful'.tr, duration: 2.seconds);
+      return true;
+    } catch (e) {
+      Get.log('createUserInDatabase error: $e');
+      BotToast.showText(
+        text: 'Could not save your profile. Please try again.'.tr,
+        duration: 2.seconds,
+      );
+      return false;
+    }
   }
 
+  /// Restores the signed-in session on app start: waits for Firebase Auth to
+  /// resolve, then loads the matching Firestore profile.
   Future<Users?> getLogedInUserDetails() async {
-    if (
-        // amplifyService.isAmlifyConfigured.value &&
-        token != null && amplifyUser.value == null) {
-      try {} catch (e) {
-        print(e);
-      }
-      return null;
-    }
-    return null;
+    final User? user = await _resolveCurrentUser();
+    if (user == null) return null;
+    return refreshUserDetails(user: user);
   }
 
   Future<Users?> refreshUserDetails({required User? user}) async {
-    if (
-        // _amplifyService.isAmlifyConfigured.value &&
-        token != null) {
-      try {
-        amplifyUser = Users(fullname: user?.displayName).obs;
-      } catch (e) {
-        print(e);
+    if (user == null) return null;
+    try {
+      final doc = await _usersCollection.doc(user.uid).get();
+      if (doc.exists) {
+        amplifyUser(Users.fromJson(doc.data()!, id: user.uid));
       }
-      return amplifyUser.value;
+    } catch (e) {
+      Get.log('refreshUserDetails error: $e');
     }
     return amplifyUser.value;
   }
 
-  Future<bool> _checkUser({
-    required String loginProvider,
-    required String email,
-  }) async {
-    return true;
+  Future<bool> sendPasswordResetEmail({required String email}) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+      BotToast.showText(
+        text: 'Password reset email sent. Check your inbox.'.tr,
+        duration: 3.seconds,
+      );
+      return true;
+    } on FirebaseAuthException catch (e) {
+      BotToast.showText(text: _messageForAuthError(e), duration: 3.seconds);
+      return false;
+    }
   }
 
-  Future<bool> _saveUser({
-    required Users payload,
-    //  String mutationDocument,
-  }) async {
-    // if (
-    //   // _amplifyService.isAmlifyConfigured.value
-    //   ) {
-    //   try {
-    //     final amplify.GraphQLOperation _operation = _amplifyService.api.mutate(
-    //       request: amplify.GraphQLRequest(
-    //         document: mutationDocument,
-    //         variables: payload.toJson(),
-    //       ),
-    //     );
-    //     return await _operation.response.then(
-    //       (_response) {
-    //         final _responseData = jsonDecode(_response.data);
-    //         final Users _userData =
-    //             Users.fromJson(_responseData['createUsers']);
-    //         amplifyUser(_userData);
-    //         _storage.write('token', _userData.id);
-    //         print(_userData);
-    //         BotToast.showText(
-    //           text: 'Registration Successful'.tr,
-    //           duration: 2.seconds,
-    //         );
-    //         refreshUserDetails();
-    //         return true;
-    //       },
-    //     );
-    //   } on amplify.ApiException catch (e) {
-    //     print('Query failed: $e');
-    //   } catch (e) {
-    //     print(e);
-    //   }
-    // } else {
-    //   return false;
-    // }
-    return false;
-  }
-
-  Future<void> logout() async {
-    removeToken();
+  Future<void> logout({String? redirectTo}) async {
     amplifyUser(null);
-    await _googleSignIn.signOut();
-    await _facebookAuth.logOut();
+    try {
+      if (!kIsWeb) {
+        await _googleSignIn.signOut();
+      }
+    } catch (_) {}
+    try {
+      await _facebookAuth.logOut();
+    } catch (_) {}
     await _auth.signOut();
     DataService.to.resetAllData();
     DataService.to.resetFavoritesData();
-    Get.offAllNamed(Routes.AUTHENTICATION);
+    Get.offAllNamed(redirectTo ?? Routes.AUTHENTICATION);
   }
 
   Future<bool> updateData({
     required String id,
-    required String fullname,
-    required String img_token,
+    required String fullName,
+    String? photoUrl,
+    String? phone,
+    String? address,
   }) async {
-    // if (_amplifyService.isAmlifyConfigured.value) {
-    print(id);
-    print(img_token);
-    print(fullname);
-    // try {
-    //   var url = Uri.parse(
-    //       'https://YOUR_APPSYNC_ID.appsync-api.us-east-2.amazonaws.com/graphql');
-    //   String latestVersionNo =
-    //       """query MyQuery {
-    //     getUsers(id: "$id") {
-    //       _version
-    //     }
-    //   }""";
-
-    //   var versionresponse = await http.post(url,
-    //       headers: {'x-api-key': 'YOUR_APPSYNC_API_KEY'},
-    //       body: json.encode({'query': latestVersionNo}));
-    //   print('Response status: ${versionresponse.statusCode}');
-    //   print('Response body: ${versionresponse.body}');
-    //   Map versionResopnseMap = jsonDecode(versionresponse.body);
-    //   int versionNo = versionResopnseMap["data"]["getUsers"]["_version"];
-    //   print(versionNo);
-    //   String updateMutation =
-    //       """mutation MyMutation {
-    //     updateUsers(input: {id: "$id", fullname: "$fullname", img_token: "$img_token", _version: $versionNo}) {
-    //       id
-    //       fullname
-    //       _version
-    //       img_token
-    //     }
-    //   }
-    //   """;
-
-    //   var response = await http.post(url,
-    //       headers: {'x-api-key': 'YOUR_APPSYNC_API_KEY'},
-    //       body: json.encode({'query': updateMutation}));
-    //   print('Response status: ${response.statusCode}');
-    //   print('Response body: ${response.body}');
-    // } on amplify.ApiException catch (e) {
-    //   print('Query failed: $e');
-    // } catch (e) {
-    //   print(e);
-    // }
-    //   try {
-    //     final amplify.GraphQLOperation _operation = _amplifyService.api.mutate(
-    //       request: amplify.GraphQLRequest(
-    //         document: CustomMutations.updateUserData,
-    //         variables: {
-    //           "id": id,
-    //           "fullname": fullname,
-    //           "img_token": img_token,
-    //         },
-    //       ),
-    //     );
-    //     return await _operation.response.then(
-    //       (_response) {
-    //         // final _responseData = jsonDecode(_response.data);
-    //         // final Users _userData =
-    //         //     Users.fromJson(_responseData['createUsers']);
-    //         // amplifyUser(_userData);
-    //         // _storage.write('token', _userData.id);
-    //         // print(_responseData);
-    //         BotToast.showText(
-    //           text: 'Update Successful'.tr,
-    //           duration: 2.seconds,
-    //         );
-    //         return true;
-    //       },
-    //     );
-    //   } on amplify.ApiException catch (e) {
-    //     print('Query failed: $e');
-    //   } catch (e) {
-    //     print(e);
-    //   }
-    // } else {
-    //   return false;
-    // }
-    return false;
+    try {
+      await _usersCollection.doc(id).update({
+        'fullName': fullName,
+        if (photoUrl != null) 'photoUrl': photoUrl,
+        if (phone != null) 'phone': phone,
+        if (address != null) 'address': address,
+      });
+      amplifyUser(
+        amplifyUser.value?.copyWith(
+          fullName: fullName,
+          photoUrl: photoUrl,
+          phone: phone,
+          address: address,
+        ),
+      );
+      BotToast.showText(text: 'Update Successful'.tr, duration: 2.seconds);
+      return true;
+    } catch (e) {
+      Get.log('updateData error: $e');
+      BotToast.showText(text: 'Update failed. Please try again.'.tr, duration: 2.seconds);
+      return false;
+    }
   }
 
   String getCurrency({required String currencytype, required double value}) {
-    if (currencytype == "DKK") {
-      var newvalue = value.toInt().toString().replaceAll(".", ",");
-      return newvalue + " DKK";
+    switch (currencytype) {
+      case "DKK":
+        return "${value.toInt().toString().replaceAll(".", ",")} DKK";
+      case "NOK":
+        return "${value.toInt().toString().replaceAll(".", ",")} NOK";
+      case "SEK":
+        return "${value.toInt().toString().replaceAll(".", ",")} SEK";
+      case "AED":
+        return "$value AED";
+      case "GBP":
+        return "$value GBP";
+      case "ZAR":
+        return "$value ZAR";
+      case "KWD":
+        return "$value KWD";
+      case "EUR":
+        return "$value EUR";
+      case "ISK":
+        return "$value ISK";
+      case "SAR":
+        return "$value SAR";
+      case "QAR":
+        return "$value QAR";
+      case "CHF":
+        return "$value CHF";
+      default:
+        return "$value ₹";
     }
-    if (currencytype == "NOK") {
-      var newvalue = value.toInt().toString().replaceAll(".", ",");
-      return newvalue + " NOK";
-    }
-    if (currencytype == "SEK") {
-      var newvalue = value.toInt().toString().replaceAll(".", ",");
-      return newvalue + " SEK";
-    }
-    if (currencytype == "AED") {
-      var newvalue = value.toString();
-      return newvalue + " AED";
-    }
-    if (currencytype == "GBP") {
-      var newvalue = value.toString();
-      return newvalue + " GBP";
-    }
-    if (currencytype == "ZAR") {
-      var newvalue = value.toString();
-      return newvalue + " ZAR";
-    }
-    if (currencytype == "KWD") {
-      var newvalue = value.toString();
-      return newvalue + " KWD";
-    }
-    if (currencytype == "EUR") {
-      var newvalue = value.toString();
-      return newvalue + " EUR";
-    }
-    if (currencytype == "ISK") {
-      var newvalue = value.toString();
-      return newvalue + " ISK";
-    }
-    if (currencytype == "SAR") {
-      var newvalue = value.toString();
-      return newvalue + " SAR";
-    }
-    if (currencytype == "QAR") {
-      var newvalue = value.toString();
-      return newvalue + " QAR";
-    }
-    if (currencytype == "CHF") {
-      var newvalue = value.toString();
-      return newvalue + " CHF";
-    }
-    // return value.toInt().toString().replaceAll(".", ",");
-    return value.toString() + " ₹";
   }
 }

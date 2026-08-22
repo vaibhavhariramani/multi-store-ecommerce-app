@@ -10,6 +10,7 @@ import '../../../../services/location_service.dart';
 import '../../../../services/user_service.dart';
 import '../../../forms/auth_form.dart';
 import '../../../routes/app_pages.dart';
+import '../../dashboard/controllers/dashboard_controller.dart';
 
 class AuthenticationController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -35,9 +36,11 @@ class AuthenticationController extends GetxController
 
   Country? get selectedCountry => _locationService.selectedCountry.value;
   String _countryCode = "+91";
-  String _smsCode = "";
   String? _verificationId;
   final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  final RxBool isOtpSent = false.obs;
+  final RxBool isSendingOtp = false.obs;
   @override
   void onInit() {
     tabController = TabController(
@@ -62,7 +65,19 @@ class AuthenticationController extends GetxController
         afterLoginRoute = Get.parameters['then']!;
       }
 
-      if (afterLoginRoute != null) {
+      if (afterLoginRoute == "2" || afterLoginRoute == "3") {
+        // These come from DashboardController.changeTab() redirecting here
+        // for an auth-gated tab (Cart/Favorites) - "then" is a tab index,
+        // not a route path, so switch tabs on the existing Dashboard
+        // instead of treating it as Get.offNamed's argument (which would
+        // 404, since "2"/"3" aren't real route names).
+        if (Get.isRegistered<DashboardController>()) {
+          Get.find<DashboardController>().changeTab(int.parse(afterLoginRoute!));
+          Get.back();
+        } else {
+          Get.offNamed(Routes.DASHBOARD, arguments: {'tab': int.parse(afterLoginRoute!)});
+        }
+      } else if (afterLoginRoute != null) {
         Get.offNamed(afterLoginRoute);
       } else {
         Get.offNamed(Routes.DASHBOARD);
@@ -140,27 +155,54 @@ class AuthenticationController extends GetxController
   }
 
   void forgetPassword() {
-    print('Forget password');
+    final String email = (loginForm.control('email').value as String?) ?? '';
+    if (email.isEmpty || loginForm.control('email').hasErrors) {
+      BotToast.showText(
+        text: 'Enter your email above first, then tap "Forgot Password".'.tr,
+        duration: 3.seconds,
+      );
+      return;
+    }
+    _userService.sendPasswordResetEmail(email: email);
   }
 
-  Future<void> verifyPhone() async {
+  Future<void> sendOtp() async {
+    if (phone.text.trim().length < 6) {
+      BotToast.showText(
+        text: 'Enter a valid phone number.'.tr,
+        duration: 2.seconds,
+      );
+      return;
+    }
+    isSendingOtp(true);
     try {
       final PhoneCodeAutoRetrievalTimeout autoRetrieve = (String verId) {
-        this._verificationId = verId;
+        _verificationId = verId;
       };
       final void Function(String verId, int? forceCodeResend) smsCodeSent =
           (String verId, int? forceCodeResend) {
-        this._verificationId = verId;
+        _verificationId = verId;
+        isSendingOtp(false);
+        isOtpSent(true);
+        BotToast.showText(text: 'OTP sent.'.tr, duration: 2.seconds);
       };
       final PhoneVerificationCompleted verifiedSuccess = (credential) async {
-        print(credential.providerId + "    --------      AUTO VERIFY");
+        // Some devices can auto-resolve the SMS without the user typing it
+        // in; codeAutoRetrievalTimeout/codeSent above still fire either way,
+        // so the manual entry path below remains the primary flow.
+        Get.log('Phone auto-verification completed');
+      };
+      final PhoneVerificationFailed verificationFailed =
+          (FirebaseAuthException exception) {
+        isSendingOtp(false);
+        BotToast.showText(
+          text: exception.message ?? 'Could not send OTP. Try again.'.tr,
+          duration: 3.seconds,
+        );
       };
 
-      final PhoneVerificationFailed verificationFailed =
-          (Exception exception) {};
-
       await _auth.verifyPhoneNumber(
-        phoneNumber: this._countryCode + this.phone.text.trim(),
+        phoneNumber: _countryCode + phone.text.trim(),
         codeAutoRetrievalTimeout: autoRetrieve,
         codeSent: smsCodeSent,
         timeout: const Duration(seconds: 120),
@@ -168,19 +210,28 @@ class AuthenticationController extends GetxController
         verificationFailed: verificationFailed,
       );
     } catch (e) {
-      print("What Was the problem" + e.toString());
+      isSendingOtp(false);
+      BotToast.showText(
+        text: 'Could not send OTP. Try again.'.tr,
+        duration: 3.seconds,
+      );
     }
   }
 
   Future<void> loginByPhone(String smsCode) async {
+    if (_verificationId == null) {
+      BotToast.showText(
+        text: 'Request an OTP first.'.tr,
+        duration: 2.seconds,
+      );
+      return;
+    }
     isAuthProcessing(true);
     await _userService.globalLogin(loginby: "phone", credential: {
-      'verificationId': loginForm.value['email'],
-      'smsCode': loginForm.value['password'],
-      // 'password': "P@ssw0rd!",
+      'verificationId': _verificationId,
+      'smsCode': smsCode,
     }).then(
       (_loginResponse) {
-        print(_loginResponse);
         isAuthProcessing(_loginResponse);
         if (_loginResponse) {
           _checkUserAndNavigate();

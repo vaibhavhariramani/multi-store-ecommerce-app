@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:country_pickers/country.dart';
 import 'package:country_pickers/country_pickers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sim_country_code/flutter_sim_country_code.dart';
 import 'package:geocoding/geocoding.dart' as geo_coding;
@@ -10,6 +11,7 @@ import 'package:geolocator/geolocator.dart' as geo_locator;
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_place_picker/google_maps_place_picker.dart';
+import 'package:http/http.dart' as http;
 import 'package:location/location.dart';
 
 import '../app/routes/app_pages.dart';
@@ -82,7 +84,16 @@ class LocationService extends GetxService {
       }
     });
 
-    currentCountryCode(await FlutterSimCountryCode.simCountryCode);
+    if (!kIsWeb) {
+      // No SIM to read on web - this plugin only has native implementations,
+      // and would otherwise throw a MissingPluginException that aborts the
+      // rest of this method (skipping getCurrentLocation() etc. below).
+      try {
+        currentCountryCode(await FlutterSimCountryCode.simCountryCode);
+      } catch (e) {
+        Get.log('simCountryCode unavailable: $e');
+      }
+    }
 
     ever(selectedCountry, (Country? _country) {
       if (_country != null) {
@@ -240,23 +251,75 @@ class LocationService extends GetxService {
 
   Future<void> _getAddressDetailsFromCoordinate() async {
     try {
-      await geo_coding
-          .placemarkFromCoordinates(currentLocation.value!.latitude!,
-              currentLocation.value!.longitude!)
-          .then((List<geo_coding.Placemark> _result) {
+      if (kIsWeb) {
+        // The `geocoding` package has no web platform implementation - it
+        // throws on web instead of resolving, so reverse-geocoding here has
+        // to go through the Geocoding REST API directly.
+        final String? address = await reverseGeocodeWeb(
+          currentLocation.value!.latitude!,
+          currentLocation.value!.longitude!,
+        );
+        if (address != null) {
+          selectedAddress(address);
+        }
+      } else {
+        final List<geo_coding.Placemark> _result =
+            await geo_coding.placemarkFromCoordinates(
+          currentLocation.value!.latitude!,
+          currentLocation.value!.longitude!,
+        );
         selectedAddress(
             '${_result[0].name == null || _result[0].name == '' ? "" : "${_result[0].name}, "}${_result[0].street == null || _result[0].street == '' ? "" : _result[0].name == _result[0].street ? "" : "${_result[0].street}, "}${_result[0].subLocality == null || _result[0].subLocality == '' ? "" : "${_result[0].subLocality}, "}${_result[0].locality == null || _result[0].locality == '' ? "" : "${_result[0].locality}, "}${_result[0].subAdministrativeArea == null || _result[0].subAdministrativeArea == '' ? "" : "${_result[0].subAdministrativeArea}, "}${_result[0].administrativeArea == null || _result[0].administrativeArea == '' ? "" : "${_result[0].administrativeArea}, "}${_result[0].postalCode == null || _result[0].postalCode == '' ? "" : "${_result[0].postalCode}"}');
+      }
 
-        // print(_result[0]);
-        String currentLanguageCode =
-            _getStorage.read("currentLanguageCode") ?? "GB";
-        selectedCountry(
-          // CountryPickerUtils.getCountryByIsoCode(_result[0].isoCountryCode!));
-          CountryPickerUtils.getCountryByIsoCode(currentLanguageCode),
-        );
-      });
+      String currentLanguageCode =
+          _getStorage.read("currentLanguageCode") ?? "GB";
+      selectedCountry(
+        CountryPickerUtils.getCountryByIsoCode(currentLanguageCode),
+      );
     } catch (e) {
       print(e);
     }
+  }
+
+  // The project's Google Maps API key's billing account isn't active, so
+  // the Geocoding REST API rejects requests with "must enable billing" -
+  // that's an external Google Cloud console fix, not something the app can
+  // work around. Nominatim (OpenStreetMap) needs no key/billing and covers
+  // this feature (manual location search on web) in the meantime. Browsers
+  // forbid scripts from overriding the User-Agent header, so the request
+  // just goes out with the browser's own default one.
+  /// Forward geocoding (address text -> coordinates) via Nominatim. Used on
+  /// web, where the `geocoding` package has no implementation.
+  Future<Map<String, dynamic>?> forwardGeocodeWeb(String address) async {
+    final Uri uri = Uri.https('nominatim.openstreetmap.org', '/search', {
+      'q': address,
+      'format': 'json',
+      'limit': '1',
+    });
+    final http.Response response = await http.get(uri);
+    final List<dynamic> results = jsonDecode(response.body) as List<dynamic>;
+    if (results.isEmpty) return null;
+
+    final Map<String, dynamic> result = results.first as Map<String, dynamic>;
+    return {
+      'latitude': double.parse(result['lat'] as String),
+      'longitude': double.parse(result['lon'] as String),
+      'formattedAddress': result['display_name'] as String,
+    };
+  }
+
+  /// Reverse geocoding (coordinates -> address text) via Nominatim. Used on
+  /// web, where the `geocoding` package has no implementation.
+  Future<String?> reverseGeocodeWeb(double latitude, double longitude) async {
+    final Uri uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+      'lat': '$latitude',
+      'lon': '$longitude',
+      'format': 'json',
+    });
+    final http.Response response = await http.get(uri);
+    final Map<String, dynamic> body =
+        jsonDecode(response.body) as Map<String, dynamic>;
+    return body['display_name'] as String?;
   }
 }

@@ -77,15 +77,21 @@ class HomeController extends GetxController {
 
   void _fetchData() async {
     if (_userService.isLoggedIn && _userService.amplifyUser.value != null) {
-      _dataService.getFavorites(_userService.amplifyUser.value!.id!);
+      _dataService.getFavorites(_userService.amplifyUser.value!.id);
     }
     _initDataLoading();
-    await _fetchCarousels();
-    await _fetchCategories();
-    await _fetchNerbyShops();
-    await _fetchOfferMagazines();
-    await _todaysOfferProducts();
-    await _dataService.fetchAllData();
+    // Each of these already fetches its own data and populates its own list,
+    // so they're independent and safe to run concurrently instead of one
+    // after another (this alone used to roughly double home-screen load time,
+    // since `DataService.fetchAllData()` was redundantly re-fetching the same
+    // collections again after these had already loaded them).
+    await Future.wait([
+      _fetchCarousels(),
+      _fetchCategories(),
+      _fetchNerbyShops(),
+      _fetchOfferMagazines(),
+      _todaysOfferProducts(),
+    ]);
   }
 
   Future<void> _fetchCarousels() async {
