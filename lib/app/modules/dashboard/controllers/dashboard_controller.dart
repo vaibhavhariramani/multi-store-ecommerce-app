@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:connectivity/connectivity.dart';
 
 import 'package:flutter/material.dart';
@@ -36,57 +35,39 @@ class DashboardController extends GetxController {
     ever(currentNavIndex, (int _currentPageIndex) {
       currentNavTitle(navItems[_currentPageIndex].page.title);
     });
+    final dynamic requestedTab =
+        Get.arguments is Map ? Get.arguments['tab'] : null;
+    if (requestedTab is int &&
+        requestedTab >= 0 &&
+        requestedTab < navItems.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        changeTab(requestedTab);
+      });
+    }
     super.onInit();
   }
 
   void startMonitoring() async {
     await initConnectivity();
-    _connectivity.reactive;
-    _connectivity.onConnectivityChanged.listen((
-      ConnectivityResult result,
-    ) async {
-      if (result == ConnectivityResult.none) {
-        isOnline(false);
-      } else {
-        await updateConnectionStatus().then((bool isConnected) {
-          isOnline(isConnected);
-          if (isConnected) {
-            currentNavIndex.value = 0;
-          }
-        });
+    _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+      final bool connected = result != ConnectivityResult.none;
+      isOnline(connected);
+      if (connected) {
+        currentNavIndex.value = 0;
       }
     });
   }
 
   Future<void> initConnectivity() async {
     try {
-      var status = await _connectivity.checkConnectivity();
-      // print("Status: $status");
-      if (status == ConnectivityResult.none) {
-        isOnline(false);
-      } else {
-        await updateConnectionStatus().then((bool isConnected) {
-          isOnline(isConnected);
-        });
-      }
+      final ConnectivityResult status = await _connectivity.checkConnectivity();
+      isOnline(status != ConnectivityResult.none);
     } on Exception catch (e) {
+      // Fail open rather than stranding the user on the offline screen just
+      // because the connectivity check itself errored out.
+      isOnline(true);
       print("PlatformException: " + e.toString());
     }
-  }
-
-  Future<bool> updateConnectionStatus() async {
-    bool isConnected = false;
-    try {
-      final List<InternetAddress> result =
-          await InternetAddress.lookup('google.com');
-      if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
-        isConnected = true;
-      }
-    } on SocketException catch (_) {
-      isConnected = false;
-      //return false;
-    }
-    return isConnected;
   }
 
   // @override

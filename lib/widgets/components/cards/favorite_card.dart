@@ -24,12 +24,7 @@ class FavoriteCard extends StatelessWidget {
 
     return CommonCard(
       onTap: () {
-        Get.toNamed(
-          Routes.SHOP_DETAILS,
-          arguments: {
-            'shop': shopItem,
-          },
-        );
+        Get.toNamed(Routes.SHOP_DETAILS.replaceFirst(':shopId', shopItem.id ?? ''));
       },
       elevation: 4,
       padding: EdgeInsets.zero,

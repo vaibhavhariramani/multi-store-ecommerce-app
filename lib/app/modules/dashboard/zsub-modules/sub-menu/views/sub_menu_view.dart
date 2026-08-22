@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vds_ecom/app/modules/utils/input_fields/search_input_field.dart';
 
-import '../../../../../../models/ProductDealType.dart';
 import '../../../../../../models/list_type.dart';
 import '../../../../../../widgets/components/gridview/grid_list.dart';
 import '../../../../../../widgets/custom_appbar.dart';
@@ -118,13 +117,7 @@ class SubMenuView extends GetView<SubMenuController> {
                           .toList(),
                   listType: ListType.ShopList,
                   onPressed: (_shop) {
-                    Get.toNamed(
-                      Routes.SHOP_DETAILS,
-                      arguments: {
-                        'shop': _shop,
-                        "deal_type": controller.deal_type.value
-                      },
-                    );
+                    Get.toNamed(Routes.SHOP_DETAILS.replaceFirst(':shopId', _shop.id ?? ''));
                   },
                 ),
               ),
@@ -165,13 +158,7 @@ class SubMenuView extends GetView<SubMenuController> {
                                 .toList(),
                         listType: ListType.ShopList,
                         onPressed: (_shop) {
-                          Get.toNamed(
-                            Routes.SHOP_DETAILS,
-                            arguments: {
-                              'shop': _shop,
-                              'deal_type': ProductDealType.GREENDEALS,
-                            },
-                          );
+                          Get.toNamed(Routes.SHOP_DETAILS.replaceFirst(':shopId', _shop.id ?? ''));
                         },
                       ),
               ),

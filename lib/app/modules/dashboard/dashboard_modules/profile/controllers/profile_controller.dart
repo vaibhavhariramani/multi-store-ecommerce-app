@@ -1,23 +1,14 @@
 import 'package:get/get.dart';
 
+import '../../../../../../models/Users.dart';
+import '../../../../../../services/user_service.dart';
+
 class ProfileController extends GetxController {
-  //TODO: Implement ProfileController
+  final UserService _userService = UserService.to;
 
-  final count = 0.obs;
-  @override
-  void onInit() {
-    super.onInit();
-  }
+  Users? get user => _userService.amplifyUser.value;
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
+  bool get isLoggedIn => _userService.isLoggedIn;
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  void increment() => count.value++;
+  Future<void> logout() => _userService.logout();
 }

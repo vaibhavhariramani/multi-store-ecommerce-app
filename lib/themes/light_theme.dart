@@ -1,157 +1,172 @@
 part of 'app_theme.dart';
 
 class LightColors {
-  static const Color primary_color = Color(0xff121212);
-  static const Color light_text1 = Color(0xff79747e);
-  static const Color light_text2 = Color(0xffe5e5e5);
-  static const Color disabled1 = Color(0xffe5e5e5);
-  static const Color disabled2 = Color(0xffc9c5ca);
-
-  static const Color ice_blue_two = Color(0xfffafdff);
+  // Legacy names still referenced directly by a couple of older widgets
+  // (social_media_auth_button.dart) - kept so those don't need touching yet.
+  static const Color primary_color = Color(0xFF14171A);
+  static const Color light_text1 = Color(0xFF6B7280);
+  static const Color light_text2 = Color(0xFFE5E7EB);
+  static const Color disabled1 = Color(0xFFE5E7EB);
+  static const Color disabled2 = Color(0xFFC9C5CA);
+  static const Color ice_blue_two = Color(0xFFF1F6F4);
   static const Color steel_grey_50 = Color(0x80798288);
-  static const Color white_57 = Color(0x91ffffff);
-  static const Color white_15 = Color(0x26ffffff);
+  static const Color white_57 = Color(0x91FFFFFF);
+  static const Color white_15 = Color(0x26FFFFFF);
+
+  static const Color background = Color(0xFFF6F7F9);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color border = Color(0xFFEBEDF0);
 }
 
 class LightAppTheme {
-  static TextTheme get _textTheme =>
-      AppTheme.globalThemeData.textTheme.copyWith(
-        displayLarge: AppTheme.globalTextTheme.displayLarge?.copyWith(
-          color: LightColors.primary_color,
-        ),
-        displayMedium: AppTheme.globalTextTheme.displayMedium?.copyWith(
-          color: LightColors.primary_color,
-        ),
-        displaySmall: AppTheme.globalTextTheme.displaySmall?.copyWith(
-          color: LightColors.primary_color,
-        ),
-        headlineMedium: AppTheme.globalTextTheme.headlineMedium?.copyWith(
-          color: LightColors.primary_color,
-        ),
-        headlineSmall: AppTheme.globalTextTheme.headlineSmall?.copyWith(
-          color: LightColors.primary_color,
-        ),
-        titleLarge: AppTheme.globalTextTheme.titleLarge?.copyWith(
-          color: LightColors.primary_color,
-        ),
-        bodyLarge: AppTheme.globalTextTheme.bodyLarge?.copyWith(
-          color: LightColors.primary_color,
-        ),
-        bodyMedium: AppTheme.globalTextTheme.bodyMedium?.copyWith(
-          color: LightColors.primary_color,
-        ),
-        titleMedium: AppTheme.globalTextTheme.titleMedium?.copyWith(
+  static final ColorScheme colorScheme = ColorScheme.fromSeed(
+    seedColor: AppTheme.brandSeed,
+    brightness: Brightness.light,
+  ).copyWith(
+    primary: AppTheme.brandSeed,
+    secondary: AppTheme.amber,
+    error: AppTheme.error,
+    surface: LightColors.surface,
+  );
+
+  static TextTheme get _textTheme => AppTheme.buildTextTheme(
+        LightColors.primary_color,
+        LightColors.light_text1,
+      );
+
+  static const TextSelectionThemeData _textSelectionTheme =
+      TextSelectionThemeData(
+    cursorColor: AppTheme.brandSeed,
+    selectionHandleColor: AppTheme.brandSeed,
+  );
+
+  static InputDecorationTheme get _inputTheme => InputDecorationTheme(
+        filled: true,
+        fillColor: LightColors.surface,
+        hintStyle: _textTheme.bodyMedium?.copyWith(
           color: LightColors.light_text1,
         ),
-        titleSmall: AppTheme.globalTextTheme.titleSmall?.copyWith(
-          color: LightColors.light_text1,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
         ),
-        bodySmall: AppTheme.globalTextTheme.bodySmall?.copyWith(
-          color: LightColors.light_text1,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: LightColors.border),
         ),
-        labelLarge: AppTheme.globalTextTheme.labelLarge?.copyWith(
-          color: LightColors.light_text2,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: LightColors.border),
         ),
-        labelSmall: AppTheme.globalTextTheme.labelSmall?.copyWith(
-          color: LightColors.light_text1,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppTheme.brandSeed, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppTheme.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: AppTheme.error, width: 1.5),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: const BorderSide(color: LightColors.border),
         ),
       );
 
-  static TextSelectionThemeData get _textSelectionTheme =>
-      const TextSelectionThemeData(
-        cursorColor: LightColors.primary_color,
+  static AppBarTheme get _appBarTheme => AppBarTheme(
+        backgroundColor: LightColors.background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: const IconThemeData(color: LightColors.primary_color),
+        toolbarTextStyle: _textTheme.headlineSmall,
+        titleTextStyle: _textTheme.headlineSmall,
       );
 
-  static InputDecorationTheme get _inputTheme => AppTheme.globalThemeData
-      .copyWith(
-        textSelectionTheme: _textSelectionTheme,
-      )
-      .inputDecorationTheme
-      .copyWith(
-        hintStyle: AppTheme.globalFontStyle.copyWith(
-          color: LightColors.light_text1,
-          fontSize: 16,
-        ),
-        border: const UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: Colors.transparent,
-          ),
-        ),
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: Colors.transparent,
-          ),
-        ),
-        errorBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: Colors.transparent,
-          ),
-        ),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: Colors.transparent,
-          ),
-        ),
-        focusedErrorBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: Colors.transparent,
-          ),
-        ),
-        disabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: Colors.transparent,
-          ),
+  static CardTheme get _cardTheme => CardTheme(
+        color: LightColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: const BorderSide(color: LightColors.border),
         ),
       );
 
-  static AppBarTheme get _appBarTheme =>
-      AppTheme.globalThemeData.appBarTheme.copyWith(
-        backgroundColor: Colors.transparent,
-        iconTheme: const IconThemeData(
-          color: LightColors.primary_color,
-        ),
-        toolbarTextStyle: _textTheme.headlineMedium?.copyWith(
-          color: LightColors.primary_color,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
-        titleTextStyle: _textTheme.headlineMedium?.copyWith(
-          color: LightColors.primary_color,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
+  static ElevatedButtonThemeData get _elevatedButtonTheme =>
+      ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppTheme.brandSeed,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: LightColors.disabled1,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          textStyle: _textTheme.labelLarge?.copyWith(color: Colors.white),
         ),
       );
 
-  static ThemeData get themeData => ThemeData.light().copyWith(
-        primaryColor: LightColors.primary_color,
-        appBarTheme: _appBarTheme,
-        inputDecorationTheme: _inputTheme,
-        textTheme: _textTheme,
+  static OutlinedButtonThemeData get _outlinedButtonTheme =>
+      OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppTheme.brandSeed,
+          side: const BorderSide(color: AppTheme.brandSeed),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          textStyle: _textTheme.labelLarge?.copyWith(color: AppTheme.brandSeed),
+        ),
+      );
+
+  static ChipThemeData get _chipTheme => ChipThemeData(
+        backgroundColor: AppTheme.brandSeed.withOpacity(0.08),
+        selectedColor: AppTheme.brandSeed,
+        labelStyle: _textTheme.labelSmall?.copyWith(color: AppTheme.brandSeed),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        side: BorderSide.none,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      );
+
+  static ThemeData get themeData => ThemeData(
+        useMaterial3: true,
+        colorScheme: colorScheme,
         brightness: Brightness.light,
-        iconTheme: const IconThemeData(
-          color: LightColors.primary_color,
-        ),
-        disabledColor: LightColors.steel_grey_50,
-        indicatorColor: LightColors.primary_color,
-        dividerColor: AppTheme.globalThemeData.dividerColor,
-        cardColor: AppTheme.globalThemeData.cardColor,
-        canvasColor: AppTheme.globalThemeData.canvasColor,
-        scaffoldBackgroundColor:
-            AppTheme.globalThemeData.scaffoldBackgroundColor,
+        primaryColor: AppTheme.brandSeed,
+        scaffoldBackgroundColor: LightColors.background,
+        canvasColor: LightColors.background,
+        cardColor: LightColors.surface,
+        dividerColor: LightColors.border,
+        disabledColor: LightColors.disabled2,
+        indicatorColor: AppTheme.brandSeed,
+        splashColor: AppTheme.brandSeed.withOpacity(0.08),
+        highlightColor: Colors.transparent,
+        hoverColor: AppTheme.brandSeed.withOpacity(0.04),
+        appBarTheme: _appBarTheme,
+        textTheme: _textTheme,
+        cardTheme: _cardTheme,
+        chipTheme: _chipTheme,
+        elevatedButtonTheme: _elevatedButtonTheme,
+        outlinedButtonTheme: _outlinedButtonTheme,
+        inputDecorationTheme: _inputTheme,
         textSelectionTheme: _textSelectionTheme,
+        iconTheme: const IconThemeData(color: LightColors.primary_color),
         tabBarTheme: TabBarTheme(
-          labelStyle: _textTheme.labelLarge?.copyWith(
-            color: LightColors.primary_color,
-            fontWeight: FontWeight.w600,
-            fontStyle: FontStyle.normal,
-          ),
-          labelColor: LightColors.primary_color,
+          labelStyle: _textTheme.labelLarge,
+          labelColor: AppTheme.brandSeed,
           unselectedLabelColor: LightColors.light_text1,
           unselectedLabelStyle: _textTheme.labelLarge?.copyWith(
-            color: LightColors.light_text1,
             fontWeight: FontWeight.w500,
-            fontStyle: FontStyle.normal,
           ),
+          indicatorColor: AppTheme.brandSeed,
           indicatorSize: TabBarIndicatorSize.label,
         ),
       );

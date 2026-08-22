@@ -70,7 +70,10 @@ class AuthSocialMediaButtons extends GetWidget<UserService> {
           ),
         ),
         Visibility(
-          visible: true,
+          // Facebook login isn't configured in this project yet - hidden so
+          // there's no dead tap target. Re-enable once Facebook app
+          // credentials are set up in the Firebase console.
+          visible: false,
           child: _buildButton(
             context,
             onPressed: () async {
@@ -87,9 +90,6 @@ class AuthSocialMediaButtons extends GetWidget<UserService> {
             icon: 'assets/icons/facebook.png',
           ),
         ),
-        // SizedBox(
-        //   width: Get.width * 0.15,
-        // ),
         Visibility(
           visible: true,
           child: _buildButton(
@@ -115,6 +115,7 @@ class AuthSocialMediaButtons extends GetWidget<UserService> {
             icon: !authController.mobileloginbool.value
                 ? 'assets/icons/ic_call.png'
                 : 'assets/icons/ic_email.png',
+            tintForDarkMode: true,
             onPressed: () async {
               print("mobile login button is pressed");
               // isProcessing(true);
@@ -143,6 +144,7 @@ Widget _buildButton(
   BuildContext context, {
   required VoidCallback onPressed,
   required String icon,
+  bool tintForDarkMode = false,
 }) {
   return GestureDetector(
     onTap: onPressed,
@@ -185,11 +187,20 @@ Widget _buildButton(
         child: Center(
           child: Padding(
             padding: EdgeInsets.all(Get.width * 0.02),
-            child: Image.asset(
-              icon,
-              scale: 1,
-              width: 30,
-              height: 30,
+            child: ColorFiltered(
+              // The call/email icon assets are plain black glyphs with no
+              // theme-aware tint of their own, so they disappear against a
+              // dark card background unless recolored here. Brand logos
+              // (Google) must stay untouched, hence tintForDarkMode.
+              colorFilter: tintForDarkMode && Get.isDarkMode
+                  ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
+                  : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
+              child: Image.asset(
+                icon,
+                scale: 1,
+                width: 30,
+                height: 30,
+              ),
             ),
           ),
         ),

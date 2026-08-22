@@ -55,7 +55,6 @@ class MagazineDetailsView extends GetView<MagazineDetailsController> {
           title: controller.selectedMagazine.value?.title ?? '',
           webViewUrl: controller.webViewUrl.value,
           currentPage: Routes.MAGAZINE_DETAILS,
-          showShareButton: true,
           onBackPressed: () async {
             await controller.handleMagazineViewBack().then((bool _canBack) {
               if (_canBack) {
@@ -90,7 +89,6 @@ class MagazineDetailsView extends GetView<MagazineDetailsController> {
         titleColor: Colors.green,
         title: controller.selectedMagazine.value?.title ?? '',
         currentPage: Routes.MAGAZINE_DETAILS,
-        showShareButton: true,
       ),
       body: SafeArea(
         child: ImageSlideshow(

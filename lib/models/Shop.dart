@@ -20,6 +20,15 @@ class Shop {
   String? _url;
   String? _rating;
   String? _manager;
+  // URL-safe storefront slug (Firestore field `storeCode`, reserved via the
+  // `StoreCodes` collection by the Admin App) - null until a merchant
+  // claims one, so StoreResolver falls back to treating the raw shop
+  // document id as the slug.
+  String? _store_code;
+  // Firebase Auth uid of the shop's owner (Firestore field `shopAdmin`) -
+  // used to stamp `merchantId` on orders placed through this shop's
+  // storefront.
+  String? _shop_admin;
   DateTime? _license_renewed_on;
   DateTime? _license_expiry_date;
   String? _currency_type;
@@ -48,6 +57,8 @@ class Shop {
     String? url,
     String? rating,
     String? manager,
+    String? storeCode,
+    String? shopAdmin,
     DateTime? license_renewed_on,
     DateTime? license_expiry_date,
     String? currency_type,
@@ -74,6 +85,8 @@ class Shop {
     _url = url;
     _rating = rating;
     _manager = manager;
+    _store_code = storeCode;
+    _shop_admin = shopAdmin;
     _license_renewed_on = license_renewed_on;
     _license_expiry_date = license_expiry_date;
     _currency_type = currency_type;
@@ -157,6 +170,20 @@ class Shop {
     return _manager;
   }
 
+  String? get storeCode {
+    return _store_code;
+  }
+
+  String? get shopAdmin {
+    return _shop_admin;
+  }
+
+  /// Defaults to true when the field is absent - an unrecognized/missing
+  /// status should never block a storefront that would otherwise work.
+  bool get isActive {
+    return _is_active ?? true;
+  }
+
   //fetching Shop Details index wise
   static Shop IndexData(i) {
     //code to iterator Product index wise
@@ -187,6 +214,8 @@ class Shop {
       url: data['url'],
       rating: data['rating'],
       manager: data['Manager'],
+      storeCode: data['storeCode'],
+      shopAdmin: data['shopAdmin'],
       license_renewed_on: DateTime(2023),
       license_expiry_date: DateTime(2023),
       currency_type: data['currencyType'],

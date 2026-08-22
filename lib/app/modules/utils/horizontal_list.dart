@@ -89,13 +89,12 @@ Widget buildCategoryList(
     {required List<ShopCategory> items,
     required ValueChanged<ShopCategory> onTap}) {
   return SizedBox(
-    height: Get.height * 0.15,
+    height: 108,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: items.length,
-      separatorBuilder: (_, __) => SizedBox(
-        width: Get.width * 0.05,
-      ),
+      separatorBuilder: (_, __) => const SizedBox(width: 12),
       itemBuilder: (BuildContext context, int index) {
         return CircleButton(
           title: "${items[index].category_name}".tr,
@@ -112,29 +111,22 @@ Widget buildCategoryList(
 Widget buildShopsList(
     {required List<Shop> items, required ValueChanged<Shop> onTap}) {
   return SizedBox(
-    height: Get.height * 0.30,
+    height: 292,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: items.length,
-      separatorBuilder: (_, __) => SizedBox(
-        width: Get.width * 0.03,
-      ),
+      separatorBuilder: (_, __) => const SizedBox(width: 12),
       itemBuilder: (BuildContext context, int index) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: index == 0 ? Get.width * 0.05 : 0,
-            right: items.length - 1 == index ? Get.width * 0.05 : 0,
-          ),
-          child: ShopCard(
-            shopItem: items[index],
-            onPressed: onTap,
-            onFavoritePressed: (bool _isFavShop) async {
-              await DataService.to.toggleFavorite(
-                isFavValue: _isFavShop,
-                favShopItem: items[index],
-              );
-            },
-          ),
+        return ShopCard(
+          shopItem: items[index],
+          onPressed: onTap,
+          onFavoritePressed: (bool _isFavShop) async {
+            await DataService.to.toggleFavorite(
+              isFavValue: _isFavShop,
+              favShopItem: items[index],
+            );
+          },
         );
       },
     ),
@@ -170,23 +162,16 @@ Widget buildMagazineList(
 Widget buildProductList(
     {required List<Product> items, required ValueChanged<Product> onTap}) {
   return SizedBox(
-    height: Get.height * 0.25,
+    height: 346,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: items.length,
-      separatorBuilder: (_, __) => SizedBox(
-        width: Get.width * 0.03,
-      ),
+      separatorBuilder: (_, __) => const SizedBox(width: 12),
       itemBuilder: (BuildContext context, int index) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: index == 0 ? Get.width * 0.05 : 0,
-            right: items.length - 1 == index ? Get.width * 0.05 : 0,
-          ),
-          child: ProductCard(
-            productItem: items[index],
-            onPressed: onTap,
-          ),
+        return ProductCard(
+          productItem: items[index],
+          onPressed: onTap,
         );
       },
     ),

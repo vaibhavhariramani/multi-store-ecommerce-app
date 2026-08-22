@@ -1,6 +1,8 @@
-import 'package:floating_bottom_nav/floating_bottom_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconly/iconly.dart';
+import '../../../routes/app_pages.dart';
+import '../../cart/controllers/cart_controller.dart';
 import '../../utils/navigator/model/nested_nav_model.dart';
 import '../../utils/offline/offline.dart';
 import '../controllers/dashboard_controller.dart';
@@ -26,40 +28,48 @@ class DashboardView extends GetView<DashboardController> {
                     key: controller.scaffoldKey,
                     // appBar: const CustomAppBar(),
                     drawer: Drawer(
-                      child: Column(
-                        children: const [
-                          SizedBox(
-                            height: 50,
-                          ),
-                          ListTile(
-                            title: Text(
-                              'Green Deals',
-                              style: TextStyle(color: Colors.green),
+                      child: SafeArea(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 20),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              child: Text(
+                                'Browse'.tr,
+                                style: Theme.of(context).textTheme.headlineSmall,
+                              ),
                             ),
-                            trailing: Icon(Icons.forward_rounded),
-                          ),
-                          ListTile(
-                            title: Text(
-                              "Red Deals",
-                              style: TextStyle(color: Colors.red),
+                            const SizedBox(height: 12),
+                            ListTile(
+                              leading: const Icon(IconlyLight.home),
+                              title: Text('Home'.tr),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                controller.changeTab(0);
+                              },
                             ),
-                            trailing: Icon(Icons.forward_rounded),
-                          ),
-                          ListTile(
-                            title: Text(
-                              "Blue Deals",
-                              style: TextStyle(color: Colors.blue),
+                            ListTile(
+                              leading: const Icon(IconlyLight.bag_2),
+                              title: Text('Products'.tr),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                Get.toNamed(Routes.PRODUCTS);
+                              },
                             ),
-                            trailing: Icon(Icons.forward_rounded),
-                          ),
-                          ListTile(
-                            title: Text(
-                              "Golden Deals",
-                              style: TextStyle(color: Colors.amber),
+                            ListTile(
+                              leading: const Icon(IconlyLight.category),
+                              title: Text('Categories'.tr),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                Get.toNamed(Routes.CATEGORIES);
+                              },
                             ),
-                            trailing: Icon(Icons.forward_rounded),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     body: Navigator(
@@ -70,26 +80,102 @@ class DashboardView extends GetView<DashboardController> {
                       ],
                       onGenerateRoute: controller.onGenerateRoute,
                     ),
-                    floatingActionButtonLocation:
-                        FloatingActionButtonLocation.centerDocked,
-                    floatingActionButton: Visibility(
+                    bottomNavigationBar: Visibility(
                       visible: MediaQuery.of(context).viewInsets.bottom == 0.0,
-                      child: FloatingBottomNavBar(
-                        width: Get.width * 0.9,
-                        backgroundColor:
-                            Theme.of(context).scaffoldBackgroundColor,
-                        selectedItemColor: Colors.green,
-                        unselectedItemColor: Theme.of(context).disabledColor,
-                        currentIndex: controller.currentNavIndex.value,
-                        onTap: controller.changeTab,
-                        items: controller.navItems
-                            .map((NestedNavModel _navItem) => _navItem.icon!)
-                            .toList(),
-                      ),
+                      child: _DashboardBottomNavBar(controller: controller),
                     ),
                   ),
                 ))
           : const ConnectionLostScreen(),
+    );
+  }
+}
+
+class _DashboardBottomNavBar extends StatelessWidget {
+  final DashboardController controller;
+
+  const _DashboardBottomNavBar({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Obx(
+          () => Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: List.generate(controller.navItems.length, (int index) {
+              final NestedNavModel navItem = controller.navItems[index];
+              final bool selected = controller.currentNavIndex.value == index;
+              final bool isCartTab = navItem.page.name == Routes.CART;
+              return InkWell(
+                onTap: () => controller.changeTab(index),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Icon(
+                            navItem.icon,
+                            size: 22,
+                            color: selected
+                                ? Theme.of(context).colorScheme.primary
+                                : Theme.of(context).disabledColor,
+                          ),
+                          if (isCartTab)
+                            Positioned(
+                              right: -6,
+                              top: -4,
+                              child: Obx(() {
+                                final int count = CartController.to.itemCount;
+                                if (count == 0) return const SizedBox.shrink();
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 1,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).colorScheme.error,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    '$count',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        (navItem.page.title ?? '').tr,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: selected
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(context).disabledColor,
+                              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
     );
   }
 }

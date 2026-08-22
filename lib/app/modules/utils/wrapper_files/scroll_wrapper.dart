@@ -9,6 +9,8 @@ class ScrollWrapper extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final ScrollController? scrollController;
   final Color? color;
+  final Widget? bottomSheet;
+  final Widget? bottomNavigationBar;
 
   const ScrollWrapper({
     Key? key,
@@ -19,6 +21,8 @@ class ScrollWrapper extends StatelessWidget {
     this.onRefresh,
     this.scrollController,
     this.color,
+    this.bottomSheet,
+    this.bottomNavigationBar,
   }) : super(key: key);
 
   @override
@@ -30,6 +34,8 @@ class ScrollWrapper extends StatelessWidget {
         appBar: appBar,
         floatingActionButtonLocation: floatingActionButtonLocation,
         floatingActionButton: floatingActionButton,
+        bottomSheet: bottomSheet,
+        bottomNavigationBar: bottomNavigationBar,
         body: NotificationListener<OverscrollIndicatorNotification>(
           onNotification: (overscroll) {
             overscroll.disallowIndicator();

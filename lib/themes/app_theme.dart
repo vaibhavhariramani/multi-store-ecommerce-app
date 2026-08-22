@@ -4,69 +4,112 @@ import 'package:google_fonts/google_fonts.dart';
 part 'light_theme.dart';
 part 'dark_theme.dart';
 
+/// Shared brand palette + type scale that both the light and dark themes
+/// are built from, so the two stay visually consistent.
 class AppTheme {
-  static TextStyle globalFontStyle = GoogleFonts.poppins();
+  /// Rich emerald - a deeper, more premium take on the "green" accent that
+  /// was already used ad hoc across the app (buttons, favorite hearts, tab
+  /// indicators), now formalized as the single brand seed color.
+  static const Color brandSeed = Color(0xFF0F9D6C);
+  static const Color brandSeedDark = Color(0xFF34C98E);
 
-  static final TextTheme globalTextTheme =
-      GoogleFonts.poppinsTextTheme().copyWith(
-    headlineLarge: globalFontStyle.copyWith(
-      fontSize: 30,
-    ),
-    headlineMedium: globalFontStyle.copyWith(
-      fontSize: 28,
-    ),
-    headlineSmall: globalFontStyle.copyWith(
-      fontSize: 26,
-    ),
-    // headlineMedium: globalFontStyle.copyWith(
-    //   fontSize: 24,
-    // ),
-    // headlineSmall: globalFontStyle.copyWith(
-    //   fontSize: 22,
-    // ),
-    titleLarge: globalFontStyle.copyWith(
-      fontSize: 20,
-    ),
-    titleMedium: globalFontStyle.copyWith(
-      fontSize: 14,
-    ),
-    titleSmall: globalFontStyle.copyWith(
-      fontSize: 12,
-    ),
-    bodyLarge: globalFontStyle.copyWith(
-      fontSize: 16,
-    ),
-    bodyMedium: globalFontStyle.copyWith(
-      fontSize: 14,
-    ),
-    bodySmall: globalFontStyle.copyWith(
-      fontSize: 12,
-    ),
-    labelLarge: globalFontStyle.copyWith(
-      fontSize: 16,
-    ),
-    labelSmall: globalFontStyle.copyWith(
-      fontSize: 12,
-    ),
-  );
+  /// Warm amber for ratings/deals badges - kept separate from the brand
+  /// green so "4.8 ★" and "20% off" pills read as distinct accents.
+  static const Color amber = Color(0xFFF5A623);
+  static const Color error = Color(0xFFE5484D);
 
-  static AppBarTheme get _appBarTheme => ThemeData().appBarTheme.copyWith(
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        centerTitle: true,
-        toolbarTextStyle: globalTextTheme.headlineMedium?.copyWith(
-          fontSize: 20,
-        ),
-        titleTextStyle: globalTextTheme.headlineMedium?.copyWith(
-          fontSize: 20,
-        ),
-      );
+  static TextStyle get _headingFontStyle => GoogleFonts.poppins();
+  static TextStyle get _bodyFontStyle => GoogleFonts.inter();
 
-  static ThemeData get globalThemeData => ThemeData(
-        appBarTheme: _appBarTheme,
-        fontFamily: globalFontStyle.fontFamily,
-        dividerColor: Colors.transparent,
-        textTheme: globalTextTheme,
-        platform: TargetPlatform.iOS,
-      );
+  static TextTheme buildTextTheme(Color heading, Color body) {
+    return TextTheme(
+      displayLarge: _headingFontStyle.copyWith(
+        fontSize: 34,
+        fontWeight: FontWeight.w700,
+        color: heading,
+        letterSpacing: -0.5,
+      ),
+      displayMedium: _headingFontStyle.copyWith(
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
+        color: heading,
+        letterSpacing: -0.4,
+      ),
+      displaySmall: _headingFontStyle.copyWith(
+        fontSize: 24,
+        fontWeight: FontWeight.w600,
+        color: heading,
+      ),
+      headlineMedium: _headingFontStyle.copyWith(
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        color: heading,
+      ),
+      headlineSmall: _headingFontStyle.copyWith(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        color: heading,
+      ),
+      titleLarge: _headingFontStyle.copyWith(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        color: heading,
+      ),
+      titleMedium: _bodyFontStyle.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: heading,
+      ),
+      titleSmall: _bodyFontStyle.copyWith(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: body,
+      ),
+      bodyLarge: _bodyFontStyle.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
+        color: heading,
+      ),
+      bodyMedium: _bodyFontStyle.copyWith(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        color: body,
+      ),
+      bodySmall: _bodyFontStyle.copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.w400,
+        color: body,
+      ),
+      labelLarge: _bodyFontStyle.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: heading,
+      ),
+      labelSmall: _bodyFontStyle.copyWith(
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+        color: body,
+      ),
+    );
+  }
+}
+
+/// Consistent corner-radius and spacing scale used by the redesigned
+/// components (cards, chips, sections) so the whole app reads as one system
+/// instead of every widget picking its own numbers.
+class AppRadius {
+  AppRadius._();
+  static const double sm = 10;
+  static const double md = 16;
+  static const double lg = 22;
+  static const double pill = 999;
+}
+
+class AppSpacing {
+  AppSpacing._();
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 16;
+  static const double lg = 24;
+  static const double xl = 32;
 }

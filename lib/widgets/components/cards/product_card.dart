@@ -1,14 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
-// import 'package:ecom_customer/dummy/models/product_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+import 'package:vds_ecom/app/modules/cart/controllers/cart_controller.dart';
 import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
 import 'package:vds_ecom/constants/constants.dart';
 import 'package:vds_ecom/models/Product.dart';
 import 'package:vds_ecom/models/ProductDealType.dart';
 import 'package:vds_ecom/services/user_service.dart';
+import 'package:vds_ecom/themes/app_theme.dart';
 import 'package:vds_ecom/widgets/components/cards/common_card.dart';
 
 class ProductCard extends StatelessWidget {
@@ -21,187 +20,245 @@ class ProductCard extends StatelessWidget {
     required this.onPressed,
   }) : super(key: key);
 
+  String? _dateCaption() {
+    if (productItem.deal_type == ProductDealType.GREENDEALS &&
+        productItem.expires_on != null) {
+      return "Fresh until".tr + " " + dateFortter3(productItem.expires_on!);
+    }
+    if (productItem.deal_type == ProductDealType.HOTDEALS &&
+        productItem.available_from != null &&
+        productItem.expires_on != null) {
+      return "${dateFortter3(productItem.available_from!)} - "
+          "${dateFortter3(productItem.expires_on!)}";
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final DateTime date = DateTime.now();
-    var newDate = DateTime(date.year, date.month, date.day + 3);
-    final DateFormat formatter = DateFormat('MMMd');
-    Get.log(productItem.currency_type.toString());
+    // Grid and carousel parents control the card width. This prevents a
+    // fixed desktop card from overflowing or looking oversized on a phone.
+    final double cardWidth = MediaQuery.sizeOf(context).width;
+    final bool onSale = productItem.discount != null;
+    final String? caption = _dateCaption();
+    final String imageUrl = (productItem.image ?? '').toString();
 
     return CommonCard(
-      onTap: () {
-        onPressed(productItem);
-      },
-      margin: EdgeInsets.symmetric(
-        vertical: Get.height * 0.000,
-      ),
-      color: Theme.of(context).cardColor,
-      elevation: 3,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10.0),
-      ),
-      clipBehavior: Clip.antiAliasWithSaveLayer,
-      child: SizedBox(
-        width: Get.width * 0.2,
-        height: Get.height * 0.2,
-        child: Padding(
-          padding: EdgeInsets.all(Get.height * 0.008),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                // flex: 4,
-                child: productItem.image != null && productItem.image != ''
-                    ? SizedBox(
-                        width: Get.width * 0.2,
-                        height: Get.height * 0.2,
-                        child: Hero(
-                          tag: 'productImage${productItem.id}',
-                          child: productItem.image!.contains('http') ||
-                                  productItem.image!.contains('https')
-                              ? CachedNetworkImage(
-                                  height: Get.height * 0.2,
-                                  imageUrl: productItem.image!,
-                                  placeholder: (_, __) => Center(
-                                    child: ShimmerHelper.buildBasicShimmer(
-                                      showIcon: true,
-                                      horizontalPadding: 0,
-                                      verticalPadding: 0,
-                                      height: double.maxFinite,
-                                      width: double.maxFinite,
-                                    ),
-                                  ),
-                                  errorWidget: (_, __, ___) => Center(
-                                    child: Icon(
-                                      Icons.error,
-                                      color: Theme.of(context).iconTheme.color,
-                                    ),
-                                  ),
-                                  fit: BoxFit.fill,
-                                )
-                              : Center(
-                                  child: FadeInImage(
-                                    placeholder:
-                                        AssetImage(productItem.image![0]),
-                                    image: AssetImage(productItem.image![0]),
-                                    fit: BoxFit.values[0],
-                                  ),
-                                ),
+      onTap: () => onPressed(productItem),
+      radius: AppRadius.lg,
+      padding: EdgeInsets.zero,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AspectRatio(
+              // A landscape crop keeps the image-led card compact without
+              // squeezing the product name, price, and cart control.
+              aspectRatio: 1.25,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _buildImage(context, imageUrl, cardWidth),
+                  if (onSale)
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
                         ),
-                      )
-                    : Center(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.error,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
                         child: Text(
-                          'No image'.tr,
+                          'SALE'.tr,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
-              ),
-              Expanded(
-                flex: 2,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: RichText(
-                    textScaleFactor: 1.0,
-                    textAlign: TextAlign.left,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    text: TextSpan(
-                      style: const TextStyle(
-                          fontSize: 14.0,
-                          height: 1.5 //You can set your custom height here
-                          ),
-                      children: [
-                        TextSpan(
-                          text: (productItem.discount != null)
-                              ? UserService.to.getCurrency(
-                                  currencytype: productItem.currency_type ?? "",
-                                  value: productItem.discount ?? 0.0)
-                              : '',
-                          style:
-                              Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    fontSize: 16,
-                                    color: Colors.green,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                        ),
-                        const TextSpan(
-                          text: " ",
-                        ),
-                        TextSpan(
-                          text: UserService.to.getCurrency(
-                              currencytype: productItem.currency_type ?? "",
-                              value: productItem.price ?? 0.0),
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: productItem.discount != null
-                                        ? Colors.grey[400]
-                                        : Colors.green,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    decoration: productItem.discount != null
-                                        ? TextDecoration.lineThrough
-                                        : TextDecoration.none,
-                                  ),
-                        ),
-                        const TextSpan(
-                          text: "\n",
-                        ),
-                        TextSpan(
-                          text: (productItem.name ?? '').capitalize ?? '',
-                          style:
-                              Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    fontFamily: GoogleFonts.inter().fontFamily,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                        ),
-                        const TextSpan(
-                          text: "\n",
-                        ),
-                        productItem.deal_type == ProductDealType.GREENDEALS
-                            ? TextSpan(
-                                text: ("Fresh Until".tr +
-                                    " " +
-                                    (formatter
-                                        .format(productItem.expires_on!))),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
-                                    ?.copyWith(
-                                      fontFamily:
-                                          GoogleFonts.inter().fontFamily,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                              )
-                            : productItem.deal_type == ProductDealType.HOTDEALS
-                                ? TextSpan(
-                                    text: "From".tr +
-                                        " " +
-                                        dateFortter3(
-                                                productItem.available_from!)
-                                            .toString() +
-                                        " to " +
-                                        dateFortter3(productItem.expires_on!)
-                                            .toString(),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.copyWith(
-                                          fontFamily:
-                                              GoogleFonts.inter().fontFamily,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                  )
-                                : const TextSpan(),
-                      ],
                     ),
-                  ),
-                ),
+                ],
               ),
-            ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    (productItem.name ?? '').capitalize ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        UserService.to.getCurrency(
+                          currencytype: productItem.currency_type ?? "",
+                          value: onSale
+                              ? (productItem.discount ?? 0.0)
+                              : (productItem.price ?? 0.0),
+                        ),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                      ),
+                      if (onSale) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          UserService.to.getCurrency(
+                            currencytype: productItem.currency_type ?? "",
+                            value: productItem.price ?? 0.0,
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (caption != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      caption,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: _AddToCartControl(productItem: productItem),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+    );
+  }
+
+  Widget _buildImage(BuildContext context, String imageUrl, double width) {
+    if (imageUrl.isEmpty) {
+      return Container(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: Center(
+          child: Icon(
+            Icons.image_not_supported_outlined,
+            color: Theme.of(context).disabledColor,
           ),
         ),
+      );
+    }
+    if (!imageUrl.contains('http')) {
+      return Image.asset(imageUrl, fit: BoxFit.cover);
+    }
+    return Hero(
+      tag: 'productImage${productItem.id}',
+      child: CachedNetworkImage(
+        imageUrl: imageUrl,
+        memCacheWidth: (width * 2).round(),
+        fit: BoxFit.cover,
+        placeholder: (_, __) => Center(
+          child: ShimmerHelper.buildBasicShimmer(
+            showIcon: true,
+            horizontalPadding: 0,
+            verticalPadding: 0,
+            height: double.maxFinite,
+            width: double.maxFinite,
+          ),
+        ),
+        errorWidget: (_, __, ___) => Center(
+          child: Icon(Icons.error_outline, color: Theme.of(context).disabledColor),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddToCartControl extends StatelessWidget {
+  final Product productItem;
+
+  const _AddToCartControl({required this.productItem});
+
+  String get _productId => productItem.id ?? productItem.barcode ?? '';
+
+  @override
+  Widget build(BuildContext context) {
+    final CartController cart = CartController.to;
+    return Obx(() {
+      final int qty = cart.quantityInCart(_productId);
+      if (qty <= 0) {
+        return Material(
+          color: Theme.of(context).colorScheme.primary,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => cart.addToCart(productItem),
+            child: const Padding(
+              padding: EdgeInsets.all(7),
+              child: Icon(Icons.add_shopping_cart, size: 16, color: Colors.white),
+            ),
+          ),
+        );
+      }
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primary,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _stepperButton(
+              context,
+              icon: Icons.remove,
+              onTap: () => cart.decrementQuantity(_productId),
+            ),
+            SizedBox(
+              width: 20,
+              child: Text(
+                '$qty',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            _stepperButton(
+              context,
+              icon: Icons.add,
+              onTap: () => cart.incrementQuantity(_productId),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _stepperButton(
+    BuildContext context, {
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      customBorder: const CircleBorder(),
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: Icon(icon, size: 13, color: Colors.white),
       ),
     );
   }

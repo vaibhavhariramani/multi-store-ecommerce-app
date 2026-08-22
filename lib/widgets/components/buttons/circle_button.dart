@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
+import 'package:vds_ecom/themes/app_theme.dart';
 
 class CircleButton extends StatelessWidget {
   final String title;
@@ -14,72 +14,67 @@ class CircleButton extends StatelessWidget {
     required this.onPressed,
   }) : super(key: key);
 
+  static const double _diameter = 68;
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return InkWell(
       onTap: onPressed,
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: Padding(
-        padding: const EdgeInsets.all(2.0),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Expanded(
-              flex: 4,
-              child: Center(
-                child: SizedBox.square(
-                  dimension: Get.width * 0.15,
-                  child: Material(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    type: MaterialType.button,
-                    shape: const CircleBorder(),
-                    elevation: 5,
-                    clipBehavior: Clip.antiAliasWithSaveLayer,
-                    child: buttonImage == null || buttonImage == ''
-                        ? const Center(
-                            child: Text(
-                              'No image',
-                            ),
-                          )
-                        : buttonImage!.contains('http') ||
-                                buttonImage!.contains('https')
-                            ? CachedNetworkImage(
-                                imageUrl: buttonImage!,
-                                placeholder: (_, __) => Center(
-                                  child: ShimmerHelper.buildCircleShimmer(
-                                    showIcon: true,
-                                    radius: double.maxFinite,
-                                  ),
+            Container(
+              width: _diameter,
+              height: _diameter,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: scheme.primary.withOpacity(0.08),
+              ),
+              child: ClipOval(
+                child: Container(
+                  color: Theme.of(context).cardColor,
+                  child: buttonImage == null || buttonImage == ''
+                      ? Icon(
+                          Icons.storefront_outlined,
+                          color: scheme.primary,
+                        )
+                      : buttonImage!.contains('http')
+                          ? CachedNetworkImage(
+                              imageUrl: buttonImage!,
+                              memCacheWidth: (_diameter * 2).round(),
+                              fit: BoxFit.cover,
+                              placeholder: (_, __) => Center(
+                                child: ShimmerHelper.buildCircleShimmer(
+                                  showIcon: true,
+                                  radius: double.maxFinite,
                                 ),
-                                errorWidget: (_, __, ___) => Center(
-                                  child: Icon(
-                                    Icons.error,
-                                    color: Theme.of(context).iconTheme.color,
-                                  ),
-                                ),
-                                fit: BoxFit.fill,
-                              )
-                            : FadeInImage(
-                                placeholder: AssetImage(buttonImage!),
-                                image: AssetImage(buttonImage!),
-                                fit: BoxFit.fill,
                               ),
-                  ),
+                              errorWidget: (_, __, ___) => Icon(
+                                Icons.storefront_outlined,
+                                color: scheme.primary,
+                              ),
+                            )
+                          : Image.asset(buttonImage!, fit: BoxFit.cover),
                 ),
               ),
             ),
-            Expanded(
-              // padding: const EdgeInsets.all(2.0),
-              flex: 2,
-              child: Center(
-                child: Text(
-                  title,
-                  textScaleFactor: 1.0,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontWeight: FontWeight.w400,
-                        fontStyle: FontStyle.normal,
-                      ),
-                ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: _diameter + 12,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
               ),
             ),
           ],

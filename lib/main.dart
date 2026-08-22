@@ -1,10 +1,13 @@
 import 'package:bot_toast/bot_toast.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:vds_ecom/services/location_service.dart';
 
+import 'app/modules/cart/controllers/cart_controller.dart';
 import 'app/routes/app_pages.dart';
 import 'firebase_options.dart';
 import 'services/data_service.dart';
@@ -18,6 +21,15 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  if (kIsWeb) {
+    // Mobile/desktop already cache Firestore reads on-disk by default; web
+    // needs this turned on explicitly so returning visitors get instant
+    // repeat loads instead of waiting on the network every time.
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: true,
+    );
+  }
 
   runApp(MyApp());
 }
@@ -60,5 +72,6 @@ class RootBinding implements Bindings {
     Get.put(LocationService(), permanent: true);
     Get.put(UserService(), permanent: true);
     Get.put(DataService(), permanent: true);
+    Get.put(CartController(), permanent: true);
   }
 }
