@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vds_ecom/app/modules/cart/controllers/cart_controller.dart';
+import 'package:vds_ecom/app/modules/utils/responsive.dart';
 import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
 import 'package:vds_ecom/constants/constants.dart';
 import 'package:vds_ecom/models/Product.dart';
@@ -36,14 +37,19 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Grid and carousel parents control the card width. This prevents a
-    // fixed desktop card from overflowing or looking oversized on a phone.
-    final double cardWidth = MediaQuery.sizeOf(context).width;
+    // A tight parent (a grid cell, or an explicit SizedBox some callers
+    // wrap this in) overrides this regardless - but a plain horizontal
+    // ListView (e.g. Home's "Hot Deals" row) gives each child unbounded
+    // width, and without a self-declared size here the card collapsed to
+    // zero width and rendered as an empty row.
+    final double cardWidth = Responsive.value(context, mobile: 158.0, tablet: 184.0, desktop: 200.0);
     final bool onSale = productItem.discount != null;
     final String? caption = _dateCaption();
     final String imageUrl = (productItem.image ?? '').toString();
 
-    return CommonCard(
+    return SizedBox(
+      width: cardWidth,
+      child: CommonCard(
       onTap: () => onPressed(productItem),
       radius: AppRadius.lg,
       padding: EdgeInsets.zero,
@@ -145,6 +151,7 @@ class ProductCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
     );
   }
 
