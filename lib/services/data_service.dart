@@ -65,28 +65,46 @@ class DataService extends GetxService {
     allNearbyAdBanners.clear();
     isDataLoaded(false);
     _bannersCache = null;
+    _bannersCachedAt = null;
     _categoriesCache = null;
+    _categoriesCachedAt = null;
     _nearbyShopsCache = null;
+    _nearbyShopsCachedAt = null;
     _productsCache = null;
+    _productsCachedAt = null;
   }
 
-  // Session-lifetime caches for the handful of collections that were being
+  // Short-lived caches for the handful of collections that were being
   // independently re-fetched by multiple screens (Home, Categories,
   // All-Products all asked for the same ~50-doc `Products`/`ShopCategories`
   // reads on every visit). Each getter below skips the network round-trip
-  // when a cached copy already exists, unless the caller explicitly asks
-  // for `forceRefresh` (pull-to-refresh).
+  // when a cached copy still exists AND is fresh, unless the caller
+  // explicitly asks for `forceRefresh` (pull-to-refresh).
+  //
+  // A TTL (rather than caching for the whole session) matters here because
+  // merchants add/edit products from a *separate* admin app - a customer's
+  // session has no way to know that happened, so an uncapped cache could
+  // hide new products/shops for as long as the app stayed open.
+  static const Duration _cacheTtl = Duration(minutes: 3);
+
   List<AdvertisementBanner?>? _bannersCache;
+  DateTime? _bannersCachedAt;
   List<ShopCategory?>? _categoriesCache;
+  DateTime? _categoriesCachedAt;
   List<Shop?>? _nearbyShopsCache;
+  DateTime? _nearbyShopsCachedAt;
   List<Product?>? _productsCache;
+  DateTime? _productsCachedAt;
+
+  bool _isFresh(DateTime? cachedAt) =>
+      cachedAt != null && DateTime.now().difference(cachedAt) < _cacheTtl;
 
   void resetFavoritesData() {
     allFavoriteShops.clear();
   }
 
   Future<List<AdvertisementBanner?>> getAllNearbyAdBanners({bool forceRefresh = false}) async {
-    if (!forceRefresh && _bannersCache != null) return _bannersCache!;
+    if (!forceRefresh && _bannersCache != null && _isFresh(_bannersCachedAt)) return _bannersCache!;
     // print(_locationServices.currentLocation.value?.longitude);
     try {
       final CollectionReference bannerCollection =
@@ -101,6 +119,7 @@ class DataService extends GetxService {
       // allNearbyAdBanners.addAll(listOfbanners as Iterable<AdvertisementBanner>);
       print("List of Banners fetched from firebase ${listOfbanners}");
       _bannersCache = listOfbanners;
+      _bannersCachedAt = DateTime.now();
       return listOfbanners;
     } on Exception catch (e) {
       print('Firebase api error : $e');
@@ -112,7 +131,9 @@ class DataService extends GetxService {
   }
 
   Future<List<ShopCategory?>> getAllShopCategories({bool forceRefresh = false}) async {
-    if (!forceRefresh && _categoriesCache != null) return _categoriesCache!;
+    if (!forceRefresh && _categoriesCache != null && _isFresh(_categoriesCachedAt)) {
+      return _categoriesCache!;
+    }
     print("-------------------------------------------------");
     print("Fetching List of ShopsCategories");
     print("***************************");
@@ -132,6 +153,7 @@ class DataService extends GetxService {
 
       print("List of Shops fetched from firebase ${listOfShopsCategory}");
       _categoriesCache = listOfShopsCategory;
+      _categoriesCachedAt = DateTime.now();
       return listOfShopsCategory;
     } on Exception catch (e) {
       print('Amplify api error : $e');
@@ -143,7 +165,9 @@ class DataService extends GetxService {
   }
 
   Future<List<Shop?>> getAllNerbyShops({bool forceRefresh = false}) async {
-    if (!forceRefresh && _nearbyShopsCache != null) return _nearbyShopsCache!;
+    if (!forceRefresh && _nearbyShopsCache != null && _isFresh(_nearbyShopsCachedAt)) {
+      return _nearbyShopsCache!;
+    }
     print("-------------------------------------------------");
     print("Fetching List of Shops Request triggered");
     print("***************************");
@@ -161,6 +185,7 @@ class DataService extends GetxService {
 
       print("List of Shops fetched from firebase ${listOfShops}");
       _nearbyShopsCache = listOfShops;
+      _nearbyShopsCachedAt = DateTime.now();
       return listOfShops;
     } on Exception catch (e) {
       print('firebase API error: $e');
@@ -225,7 +250,9 @@ class DataService extends GetxService {
   }
 
   Future<List<Product?>> getAllProducts({bool forceRefresh = false}) async {
-    if (!forceRefresh && _productsCache != null) return _productsCache!;
+    if (!forceRefresh && _productsCache != null && _isFresh(_productsCachedAt)) {
+      return _productsCache!;
+    }
     print("-------------------------------------------------");
     print("Fetching List of Products Request triggered");
     print("***************************");
@@ -261,6 +288,7 @@ class DataService extends GetxService {
       print("length of list of products: " + listOfProducts.length.toString());
       // print("List of Products fetched from firebase ${listOfProducts}");
       _productsCache = listOfProducts;
+      _productsCachedAt = DateTime.now();
       return listOfProducts;
     } on Exception catch (e) {
       print('Amplify api error : $e');
