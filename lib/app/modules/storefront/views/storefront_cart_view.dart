@@ -7,6 +7,7 @@ import '../../../../models/CartItem.dart';
 import '../../../../services/user_service.dart';
 import '../../../../themes/app_theme.dart';
 import '../../cart/controllers/cart_controller.dart';
+import '../../cart/widgets/delivery_details_card.dart';
 import '../../utils/responsive.dart';
 import '../bindings/storefront_binding.dart';
 import '../state/store_context.dart';
@@ -30,9 +31,7 @@ class StorefrontCartView extends StatelessWidget {
         return Scaffold(body: StorefrontUnavailableView(storeContext: storeContext));
       }
       final String shopId = storeContext.shop.value!.id!;
-      final ThemeData theme = MediaQuery.platformBrightnessOf(context) == Brightness.dark
-          ? storeContext.darkTheme.value!
-          : storeContext.lightTheme.value!;
+      final ThemeData theme = storeContext.theme.value!;
 
       final List<CartItem> storeItems =
           cart.items.where((CartItem i) => i.shopId == shopId).toList();
@@ -42,7 +41,12 @@ class StorefrontCartView extends StatelessWidget {
 
       return Theme(
         data: theme,
-        child: Scaffold(
+        // Builder gives a fresh context inside this Theme - the many
+        // Theme.of(context) calls below (same parameter name, so they
+        // shadow the outer build() context) would otherwise resolve to the
+        // app's own ambient theme instead of this merchant's.
+        child: Builder(
+          builder: (BuildContext context) => Scaffold(
           appBar: AppBar(title: Text('Cart'.tr)),
           body: storeItems.isEmpty
               ? _buildEmptyState(context)
@@ -50,6 +54,8 @@ class StorefrontCartView extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 140),
                   children: [
+                    const DeliveryDetailsCard(),
+                    const SizedBox(height: 12),
                     if (otherStoresCount > 0)
                       Container(
                         margin: const EdgeInsets.only(bottom: 12),
@@ -129,7 +135,12 @@ class StorefrontCartView extends StatelessWidget {
                           ElevatedButton(
                             onPressed: cart.isPlacingOrder.value
                                 ? null
-                                : () => cart.placeOrder(),
+                                : () async {
+                                    final bool confirmed =
+                                        await confirmDeliveryAddressForOrder(context);
+                                    if (!confirmed) return;
+                                    cart.placeOrder();
+                                  },
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                               child: Text('Place Order (COD)'.tr),
@@ -140,6 +151,7 @@ class StorefrontCartView extends StatelessWidget {
                     ),
                   ),
                 ),
+          ),
         ),
       );
     });

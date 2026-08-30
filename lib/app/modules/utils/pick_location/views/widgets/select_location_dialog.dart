@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_maps_place_picker/google_maps_place_picker.dart';
 import 'package:iconly/iconly.dart';
 
 import '../../../../../routes/app_pages.dart';
+import '../../controllers/pick_location_controller.dart';
 
 class SelectLocationDialog extends StatelessWidget {
   const SelectLocationDialog({Key? key}) : super(key: key);
@@ -74,6 +74,12 @@ class SelectLocationDialog extends StatelessWidget {
                     _pickLocation(mode: LocationPickerType.Manual);
                   },
                   text: 'Enter Location Manually',
+                ),
+                _buildButton(
+                  onPressed: () {
+                    _pickLocation(mode: LocationPickerType.Map);
+                  },
+                  text: 'Pick on Map',
                 ),
               ],
             ),

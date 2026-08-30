@@ -4,13 +4,16 @@ import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import 'package:tap_debouncer/tap_debouncer.dart';
 import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/app/modules/utils/wrapper_files/padding_wrapper.dart';
 import 'package:vds_ecom/app/routes/app_pages.dart';
 import 'package:vds_ecom/models/Shop.dart';
 import 'package:vds_ecom/services/data_service.dart';
+import 'package:vds_ecom/themes/app_theme.dart';
 
 import 'common_card.dart';
 
+/// A saved shop, as a compact row - same visual language as [ShopCard]
+/// (image treatment, rating pill, theme tokens) rather than the bespoke,
+/// hardcoded-sizing layout this widget used to have.
 class FavoriteCard extends StatelessWidget {
   final Shop shopItem;
   const FavoriteCard({
@@ -20,117 +23,148 @@ class FavoriteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final RxBool isFavPressed = false.obs;
+    final List<String> images = shopItem.img_token ?? [];
+    final String? imageUrl = images.isNotEmpty ? images.first : null;
 
     return CommonCard(
-      onTap: () {
-        Get.toNamed(Routes.SHOP_DETAILS.replaceFirst(':shopId', shopItem.id ?? ''));
-      },
-      elevation: 4,
+      onTap: () =>
+          Get.toNamed(Routes.SHOP_DETAILS.replaceFirst(':shopId', shopItem.id ?? '')),
+      radius: AppRadius.md,
       padding: EdgeInsets.zero,
-      child: SizedBox(
-        height: Get.height * 0.13,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              height: double.maxFinite,
-              width: Get.width * 0.3,
-              child: Hero(
-                tag: 'shopImage${shopItem.id}',
-                child: (shopItem.img_token ?? []).isEmpty
-                    ? const Center(
-                        child: Text('No image'),
-                      )
-                    : shopItem.img_token![0].contains("http") ||
-                            shopItem.img_token![0].contains("https")
-                        ? CachedNetworkImage(
-                            imageUrl: shopItem.img_token![0],
-                            fit: BoxFit.fill,
-                            alignment: Alignment.bottomLeft,
-                            progressIndicatorBuilder: (_, __, ___) =>
-                                ShimmerHelper.buildBasicShimmer(
-                              width: double.maxFinite,
-                              height: double.maxFinite,
-                            ),
-                            errorWidget: (_, __, ___) => Icon(
-                              Icons.error,
-                              color: Theme.of(context).iconTheme.color,
-                            ),
-                          )
-                        : FadeInImage(
-                            alignment: Alignment.bottomLeft,
-                            placeholder: AssetImage(shopItem.img_token![0]),
-                            image: AssetImage(shopItem.img_token![0]),
-                            fit: BoxFit.fill,
-                          ),
-              ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(AppRadius.md),
+              bottomLeft: Radius.circular(AppRadius.md),
             ),
-            Expanded(
-              child: PaddingWrapper(
-                isSliverItem: false,
-                horizontalPadding: 0,
-                leftPadding: 10,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    RichText(
-                      textScaleFactor: 1.0,
-                      maxLines: 3,
-                      textAlign: TextAlign.left,
-                      overflow: TextOverflow.ellipsis,
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: shopItem.name,
-                            style:
-                                Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                      fontWeight: FontWeight.w400,
-                                      fontStyle: FontStyle.normal,
-                                      letterSpacing: -0.28,
-                                    ),
-                          ),
-                          TextSpan(
-                              text: shopItem.phy_address == null ? '' : '\n'),
-                          TextSpan(
-                            text: shopItem.phy_address ?? '',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  // fontSize: 12,
-                                  fontWeight: FontWeight.w400,
-                                  fontStyle: FontStyle.normal,
-                                  letterSpacing: -0.28,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            child: SizedBox(
+              width: 84,
+              height: 84,
+              child: _buildImage(context, imageUrl),
             ),
-            TapDebouncer(
-              onTap: () async {
-                await DataService.to.toggleFavorite(
-                  isFavValue:
-                      DataService.to.isShopFavorite(shopId: shopItem.id!).value,
-                  favShopItem: shopItem,
-                );
-              },
-              builder: (BuildContext context, TapDebouncerFunc? onTap) {
-                return IconButton(
-                  icon: const Icon(
-                    IconlyBold.heart,
-                    color: Colors.green,
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    (shopItem.name?.capitalize ?? '').tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  onPressed: onTap,
-                );
-              },
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                        IconlyLight.location,
+                        size: 13,
+                        color: Theme.of(context).textTheme.bodySmall?.color,
+                      ),
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Text(
+                          shopItem.phy_address ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  _RatingPill(rating: shopItem.rating),
+                ],
+              ),
             ),
-          ],
+          ),
+          TapDebouncer(
+            onTap: () async {
+              await DataService.to.toggleFavorite(
+                isFavValue: DataService.to.isShopFavorite(shopId: shopItem.id!).value,
+                favShopItem: shopItem,
+              );
+            },
+            builder: (BuildContext context, TapDebouncerFunc? onTap) {
+              return IconButton(
+                icon: const Icon(IconlyBold.heart, color: AppTheme.error),
+                onPressed: onTap,
+              );
+            },
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildImage(BuildContext context, String? imageUrl) {
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return Container(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: Icon(
+          Icons.storefront_outlined,
+          color: Theme.of(context).disabledColor,
         ),
+      );
+    }
+    if (!imageUrl.contains('http')) {
+      return Image.asset(imageUrl, fit: BoxFit.cover);
+    }
+    return Hero(
+      tag: 'shopImage${shopItem.id}',
+      child: CachedNetworkImage(
+        imageUrl: imageUrl,
+        memCacheWidth: 168,
+        fit: BoxFit.cover,
+        placeholder: (_, __) => ShimmerHelper.buildBasicShimmer(
+          showIcon: true,
+          horizontalPadding: 0,
+          verticalPadding: 0,
+          height: double.maxFinite,
+          width: double.maxFinite,
+        ),
+        errorWidget: (_, __, ___) => Icon(
+          Icons.error_outline,
+          color: Theme.of(context).disabledColor,
+        ),
+      ),
+    );
+  }
+}
+
+class _RatingPill extends StatelessWidget {
+  final String? rating;
+
+  const _RatingPill({required this.rating});
+
+  @override
+  Widget build(BuildContext context) {
+    final String display = (rating == null || rating!.isEmpty) ? '—' : rating!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppTheme.amber.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(IconlyBold.star, size: 12, color: AppTheme.amber),
+          const SizedBox(width: 3),
+          Text(
+            display,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: AppTheme.amber,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+        ],
       ),
     );
   }

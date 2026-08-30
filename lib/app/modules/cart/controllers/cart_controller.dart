@@ -1,10 +1,13 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../../../models/Address.dart';
 import '../../../../models/CartItem.dart';
 import '../../../../models/Product.dart';
+import '../../../../services/address_service.dart';
 import '../../../../services/user_service.dart';
 import '../../../routes/app_pages.dart';
 
@@ -15,14 +18,26 @@ class CartController extends GetxController {
 
   final GetStorage _storage = GetStorage();
   final UserService _userService = UserService.to;
+  final AddressService _addressService = AddressService.to;
 
   final RxList<CartItem> items = RxList<CartItem>();
   final RxBool isPlacingOrder = false.obs;
   final RxString deliveryAddress = ''.obs;
   final RxString deliveryPhone = ''.obs;
+  final RxString selectedAddressId = ''.obs;
+  final Rx<double?> deliveryLatitude = Rx<double?>(null);
+  final Rx<double?> deliveryLongitude = Rx<double?>(null);
 
   bool get hasDeliveryDetails =>
       deliveryAddress.value.trim().isNotEmpty && deliveryPhone.value.trim().isNotEmpty;
+
+  void selectAddress(Address address) {
+    selectedAddressId.value = address.id;
+    deliveryAddress.value = address.fullAddress;
+    deliveryPhone.value = address.phone;
+    deliveryLatitude.value = address.latitude;
+    deliveryLongitude.value = address.longitude;
+  }
 
   int get itemCount => items.fold(0, (int sum, CartItem i) => sum + i.quantity);
 
@@ -36,6 +51,13 @@ class CartController extends GetxController {
     _loadFromStorage();
     deliveryPhone.value = _userService.amplifyUser.value?.phone ?? '';
     deliveryAddress.value = _userService.amplifyUser.value?.address ?? '';
+    final Address? saved = _addressService.defaultAddress;
+    if (saved != null) selectAddress(saved);
+    ever(_addressService.addresses, (List<Address> addresses) {
+      if (selectedAddressId.value.isEmpty && addresses.isNotEmpty) {
+        selectAddress(_addressService.defaultAddress ?? addresses.first);
+      }
+    });
     super.onInit();
   }
 
@@ -52,6 +74,7 @@ class CartController extends GetxController {
   }
 
   void addToCart(Product product, {int quantity = 1}) {
+    HapticFeedback.lightImpact();
     final String id = product.id ?? product.barcode ?? '';
     final int existingIndex = items.indexWhere((CartItem i) => i.productId == id);
     if (existingIndex >= 0) {
@@ -67,6 +90,7 @@ class CartController extends GetxController {
   void incrementQuantity(String productId) {
     final int index = items.indexWhere((CartItem i) => i.productId == productId);
     if (index < 0) return;
+    HapticFeedback.selectionClick();
     items[index].quantity += 1;
     items.refresh();
     _persist();
@@ -75,6 +99,7 @@ class CartController extends GetxController {
   void decrementQuantity(String productId) {
     final int index = items.indexWhere((CartItem i) => i.productId == productId);
     if (index < 0) return;
+    HapticFeedback.selectionClick();
     if (items[index].quantity <= 1) {
       removeItem(productId);
       return;
@@ -168,6 +193,8 @@ class CartController extends GetxController {
           'name': customerName,
           'phone': customerPhone,
           'address': customerAddress,
+          'latitude': deliveryLatitude.value,
+          'longitude': deliveryLongitude.value,
           'pincode': '',
           'total': shopSubtotal,
           'currencyType': shopItems.value.first.currencyType,
@@ -200,6 +227,7 @@ class CartController extends GetxController {
       }
 
       clearCart();
+      HapticFeedback.mediumImpact();
       BotToast.showText(
         text: 'Order placed! Pay on delivery.'.tr,
         duration: 3.seconds,

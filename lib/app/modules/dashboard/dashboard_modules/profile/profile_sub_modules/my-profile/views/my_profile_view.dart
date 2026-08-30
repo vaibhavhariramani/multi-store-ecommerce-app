@@ -1,12 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'package:vds_ecom/app/modules/utils/address/address_form_dialog.dart';
 import 'package:vds_ecom/app/modules/utils/responsive.dart';
 import 'package:vds_ecom/app/modules/utils/wrapper_files/scroll_wrapper.dart';
 import 'package:vds_ecom/app/routes/app_pages.dart';
+import 'package:vds_ecom/models/Address.dart';
+import 'package:vds_ecom/services/address_service.dart';
 import 'package:vds_ecom/services/user_service.dart';
 import 'package:vds_ecom/themes/app_theme.dart';
+import 'package:vds_ecom/widgets/components/cards/order_card.dart';
 import 'package:vds_ecom/widgets/custom_appbar.dart';
 import 'package:vds_ecom/widgets/detail_page_bottom_bar.dart';
 import 'package:vds_ecom/widgets/profile_image.dart';
@@ -129,9 +132,34 @@ class MyProfileView extends GetView<MyProfileController> {
                     const SizedBox(height: 36),
                     const Divider(),
                     const SizedBox(height: 12),
-                    Text('Order history'.tr, style: Theme.of(context).textTheme.titleLarge),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Delivery addresses'.tr, style: Theme.of(context).textTheme.titleLarge),
+                        TextButton.icon(
+                          icon: const Icon(Icons.add),
+                          label: Text('Add'.tr),
+                          onPressed: () => showAddressFormDialog(context),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 8),
-                    const _OrderHistory(),
+                    const _AddressBook(),
+                    const SizedBox(height: 36),
+                    const Divider(),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Recent orders'.tr, style: Theme.of(context).textTheme.titleLarge),
+                        TextButton(
+                          onPressed: () => Get.toNamed(Routes.ORDERS),
+                          child: Text('View all'.tr),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const _RecentOrders(),
                   ],
                 ),
               ),
@@ -143,12 +171,117 @@ class MyProfileView extends GetView<MyProfileController> {
   }
 }
 
-/// Every order this customer has ever placed, across every shop - the
-/// marketplace and any merchant's storefront both write to the same
-/// `OnlineOrders` collection (see CartController.placeOrder), so this list
-/// is naturally cross-store already.
-class _OrderHistory extends StatelessWidget {
-  const _OrderHistory();
+/// This customer's saved delivery addresses (Users/{uid}/Addresses) - add,
+/// edit, delete and set-default, reused as-is by the cart's address picker.
+class _AddressBook extends StatelessWidget {
+  const _AddressBook();
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final List<Address> addresses = AddressService.to.addresses;
+      if (addresses.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text('No saved addresses yet.'.tr),
+        );
+      }
+      return Column(
+        children: addresses.map((Address a) => _AddressTile(address: a)).toList(),
+      );
+    });
+  }
+}
+
+class _AddressTile extends StatelessWidget {
+  final Address address;
+  const _AddressTile({required this.address});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: address.isDefault
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).dividerColor,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(address.label, style: Theme.of(context).textTheme.titleMedium),
+                    if (address.isDefault) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: Text(
+                          'Default'.tr,
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(address.fullAddress, style: Theme.of(context).textTheme.bodyMedium),
+                const SizedBox(height: 2),
+                Text(address.phone, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+          PopupMenuButton<String>(
+            onSelected: (String action) async {
+              switch (action) {
+                case 'default':
+                  await AddressService.to.setDefault(address.id);
+                  break;
+                case 'edit':
+                  await showAddressFormDialog(context, existing: address);
+                  break;
+                case 'delete':
+                  await AddressService.to.deleteAddress(address.id);
+                  break;
+              }
+            },
+            itemBuilder: (BuildContext context) => [
+              if (!address.isDefault)
+                PopupMenuItem(value: 'default', child: Text('Set as default'.tr)),
+              PopupMenuItem(value: 'edit', child: Text('Edit'.tr)),
+              PopupMenuItem(value: 'delete', child: Text('Delete'.tr)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The 3 most recent orders (across every shop - marketplace and any
+/// merchant's storefront both write to the same `OnlineOrders` collection),
+/// with a "View all" link to the dedicated Orders screen for the rest -
+/// keeps this already-long profile page from growing without bound as a
+/// customer places more orders.
+class _RecentOrders extends StatelessWidget {
+  const _RecentOrders();
+
+  static const int _limit = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -185,45 +318,18 @@ class _OrderHistory extends StatelessWidget {
           );
         }
         return Column(
-          children: orders.map((QueryDocumentSnapshot<Map<String, dynamic>> order) {
-            return _OrderTile(order: order);
+          children: orders.take(_limit).map((QueryDocumentSnapshot<Map<String, dynamic>> order) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: OrderCard(
+                orderId: order.id,
+                data: order.data(),
+                onTap: () => Get.toNamed(Routes.ORDER_DETAILS.replaceFirst(':orderId', order.id)),
+              ),
+            );
           }).toList(),
         );
       },
     );
   }
-}
-
-class _OrderTile extends StatelessWidget {
-  final QueryDocumentSnapshot<Map<String, dynamic>> order;
-  const _OrderTile({required this.order});
-
-  @override
-  Widget build(BuildContext context) {
-    final Map<String, dynamic> data = order.data();
-    final Timestamp? date = data['dateOfOrder'] as Timestamp?;
-    final double total = (data['total'] as num?)?.toDouble() ?? 0;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: Theme.of(context).dividerColor),
-      ),
-      child: ListTile(
-        title: Text('Order #${order.id.substring(0, order.id.length > 8 ? 8 : order.id.length)}'),
-        subtitle: Text(
-          '${_titleCase(data['status'])} - ${date == null ? 'Processing'.tr : DateFormat.yMMMd().format(date.toDate())}',
-        ),
-        trailing: Text('${total.toStringAsFixed(2)} ${data['currencyType'] ?? ''}'),
-        onTap: () =>
-            Get.toNamed(Routes.ORDER_DETAILS.replaceFirst(':orderId', order.id)),
-      ),
-    );
-  }
-}
-
-String _titleCase(dynamic value) {
-  final String text = (value ?? 'placed').toString().replaceAll('_', ' ');
-  return text.isEmpty ? 'Placed' : '${text[0].toUpperCase()}${text.substring(1)}';
 }

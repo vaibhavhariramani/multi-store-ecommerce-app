@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
 import '../../../../models/CartItem.dart';
+import '../../../../models/Shop.dart';
+import '../../../../services/data_service.dart';
 import '../../../../services/user_service.dart';
 import '../../../../themes/app_theme.dart';
 import '../../../modules/utils/responsive.dart';
@@ -12,6 +14,7 @@ import '../../../routes/app_pages.dart';
 import '../../../../widgets/custom_appbar.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
 import '../controllers/cart_controller.dart';
+import '../widgets/delivery_details_card.dart';
 
 class CartView extends GetView<CartController> {
   const CartView({Key? key}) : super(key: key);
@@ -30,14 +33,9 @@ class CartView extends GetView<CartController> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 140),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
-                        const _DeliveryDetailsCard(),
+                        const DeliveryDetailsCard(),
                         const SizedBox(height: 12),
-                        ...controller.items.map(
-                          (CartItem item) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _CartItemTile(item: item),
-                          ),
-                        ),
+                        ..._buildGroupedItems(),
                         const SizedBox(height: 4),
                         const _OrderSummaryCard(),
                       ]),
@@ -47,6 +45,32 @@ class CartView extends GetView<CartController> {
         ],
       ),
     );
+  }
+
+  /// Groups items by shopId so a cart spanning multiple merchants clearly
+  /// shows which store each product belongs to (matches CartController's
+  /// own per-shop split at order-placement time - see placeOrder()).
+  List<Widget> _buildGroupedItems() {
+    final Map<String, List<CartItem>> byShop = <String, List<CartItem>>{};
+    for (final CartItem item in controller.items) {
+      byShop.putIfAbsent(item.shopId ?? '', () => <CartItem>[]).add(item);
+    }
+    final List<Widget> widgets = <Widget>[];
+    for (final MapEntry<String, List<CartItem>> entry in byShop.entries) {
+      if (entry.key.isNotEmpty) {
+        widgets.add(_StoreGroupHeader(shopId: entry.key));
+        widgets.add(const SizedBox(height: 8));
+      }
+      widgets.addAll(
+        entry.value.map(
+          (CartItem item) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _CartItemTile(item: item),
+          ),
+        ),
+      );
+    }
+    return widgets;
   }
 
   Widget _buildEmptyState(BuildContext context) {
@@ -139,11 +163,8 @@ class CartView extends GetView<CartController> {
               onPressed: controller.isPlacingOrder.value
                   ? null
                   : () async {
-                      if (!controller.hasDeliveryDetails) {
-                        final bool? confirmed =
-                            await _showDeliveryDetailsDialog(context);
-                        if (confirmed != true) return;
-                      }
+                      final bool confirmed = await confirmDeliveryAddressForOrder(context);
+                      if (!confirmed) return;
                       controller.placeOrder();
                     },
               child: Padding(
@@ -163,6 +184,43 @@ class CartView extends GetView<CartController> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Labels which merchant the items below it belong to - resolved from the
+/// same session-cached lookup product details/orders already use.
+class _StoreGroupHeader extends StatelessWidget {
+  final String shopId;
+  const _StoreGroupHeader({required this.shopId});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Shop?>(
+      future: DataService.to.getShopById(shopId),
+      builder: (BuildContext context, AsyncSnapshot<Shop?> snapshot) {
+        final String name = snapshot.data?.name ?? '';
+        if (name.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            children: [
+              Icon(
+                Icons.storefront_outlined,
+                size: 15,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                name,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -231,120 +289,6 @@ class _OrderSummaryCard extends StatelessWidget {
       );
     });
   }
-}
-
-class _DeliveryDetailsCard extends StatelessWidget {
-  const _DeliveryDetailsCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final CartController controller = CartController.to;
-    return Obx(() {
-      final bool hasDetails = controller.hasDeliveryDetails;
-      return InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        onTap: () => _showDeliveryDetailsDialog(context),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: Theme.of(context).dividerColor),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                IconlyLight.location,
-                color: Theme.of(context).colorScheme.primary,
-                size: 20,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Delivery details'.tr,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      hasDetails
-                          ? '${controller.deliveryAddress.value} · ${controller.deliveryPhone.value}'
-                          : 'Add delivery address & phone'.tr,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: hasDetails
-                                ? null
-                                : Theme.of(context).colorScheme.primary,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                color: Theme.of(context).disabledColor,
-                size: 20,
-              ),
-            ],
-          ),
-        ),
-      );
-    });
-  }
-}
-
-Future<bool?> _showDeliveryDetailsDialog(BuildContext context) {
-  final CartController controller = CartController.to;
-  final TextEditingController addressController =
-      TextEditingController(text: controller.deliveryAddress.value);
-  final TextEditingController phoneController =
-      TextEditingController(text: controller.deliveryPhone.value);
-
-  return showDialog<bool>(
-    context: context,
-    builder: (BuildContext dialogContext) {
-      return AlertDialog(
-        title: Text('Delivery details'.tr),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: addressController,
-              maxLines: 3,
-              decoration: InputDecoration(hintText: 'Delivery address'.tr),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(hintText: 'Phone number'.tr),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('Cancel'.tr),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (addressController.text.trim().isEmpty ||
-                  phoneController.text.trim().isEmpty) {
-                return;
-              }
-              controller.deliveryAddress.value = addressController.text.trim();
-              controller.deliveryPhone.value = phoneController.text.trim();
-              Navigator.of(dialogContext).pop(true);
-            },
-            child: Text('Save'.tr),
-          ),
-        ],
-      );
-    },
-  );
 }
 
 class _CartItemTile extends StatelessWidget {

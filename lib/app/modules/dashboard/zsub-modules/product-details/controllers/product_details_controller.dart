@@ -1,11 +1,14 @@
 import 'package:get/get.dart';
 
 import '../../../../../../models/Product.dart';
+import '../../../../../../models/Shop.dart';
+import '../../../../../../services/data_service.dart';
 import '../../../../../../services/user_service.dart';
 import '../../../../cart/controllers/cart_controller.dart';
 
 class ProductDetailsController extends GetxController {
   final Rx<Product?> selectedProduct = Rx<Product?>(null);
+  final Rx<Shop?> productShop = Rx<Shop?>(null);
   final RxInt quantity = 1.obs;
 
   final CartController _cartController = CartController.to;
@@ -38,6 +41,10 @@ class ProductDetailsController extends GetxController {
   void onInit() {
     if (Get.arguments != null) {
       selectedProduct(Get.arguments['product']);
+    }
+    final String? shopId = selectedProduct.value?.shop_id;
+    if (shopId != null && shopId.isNotEmpty) {
+      DataService.to.getShopById(shopId).then(productShop.call);
     }
     super.onInit();
   }

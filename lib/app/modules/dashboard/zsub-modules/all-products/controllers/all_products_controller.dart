@@ -66,11 +66,11 @@ class AllProductsController extends GetxController {
     super.onInit();
   }
 
-  Future<void> _fetchAll() async {
+  Future<void> _fetchAll({bool forceRefresh = false}) async {
     isLoading(true);
     final List<dynamic> results = await Future.wait([
-      _dataService.getAllProducts(),
-      _dataService.getAllShopCategories(),
+      _dataService.getAllProducts(forceRefresh: forceRefresh),
+      _dataService.getAllShopCategories(forceRefresh: forceRefresh),
     ]);
     allProducts.assignAll(
       (results[0] as List<Product?>).whereType<Product>(),
@@ -81,7 +81,7 @@ class AllProductsController extends GetxController {
     isLoading(false);
   }
 
-  Future<void> refreshData() => _fetchAll();
+  Future<void> refreshData() => _fetchAll(forceRefresh: true);
 
   void setCategory(String category) => selectedCategory.value = category;
 

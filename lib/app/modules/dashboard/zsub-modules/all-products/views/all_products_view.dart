@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import 'package:vds_ecom/app/modules/utils/responsive.dart';
+import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
 import 'package:vds_ecom/app/modules/utils/wrapper_files/scroll_wrapper.dart';
 import 'package:vds_ecom/app/routes/app_pages.dart';
 import 'package:vds_ecom/models/ShopCategory.dart';
 import 'package:vds_ecom/models/list_type.dart';
 import 'package:vds_ecom/themes/app_theme.dart';
 import 'package:vds_ecom/widgets/components/gridview/grid_list.dart';
+import 'package:vds_ecom/widgets/components/states/empty_state.dart';
 import 'package:vds_ecom/widgets/custom_appbar.dart';
 import 'package:vds_ecom/widgets/detail_page_bottom_bar.dart';
 
@@ -43,10 +45,20 @@ class AllProductsView extends GetView<AllProductsController> {
           ),
           SliverVisibility(
             visible: controller.isLoading.value,
-            sliver: const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(48),
-                child: Center(child: CircularProgressIndicator()),
+            sliver: SliverMaxWidthBox(
+              sliver: SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                sliver: ShimmerHelper.buildGridShimmer(
+                  sliverItem: true,
+                  item_count: Responsive.gridColumns(context) * 3,
+                  item_height: 220,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: Responsive.gridColumns(context),
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    childAspectRatio: 0.62,
+                  ),
+                ),
               ),
             ),
           ),
@@ -54,12 +66,13 @@ class AllProductsView extends GetView<AllProductsController> {
             visible: !controller.isLoading.value && controller.filteredProducts.isEmpty,
             sliver: SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(48),
-                child: Center(
-                  child: Text(
-                    'No products found'.tr,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+                padding: const EdgeInsets.only(top: 32),
+                child: AppEmptyState(
+                  icon: IconlyLight.bag_2,
+                  title: 'No products found',
+                  message: controller.searchQuery.value.isEmpty
+                      ? 'Try a different category or check back later.'
+                      : 'Try a different search term or category.',
                 ),
               ),
             ),

@@ -290,10 +290,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 SizedBox(
                   width: 200,
                   child: Text(
-                    LocationService.to.pickedLocation.value?.formattedAddress ??
-                        (LocationService.to.selectedAddress.value == ''
-                            ? "Pick address".tr
-                            : LocationService.to.selectedAddress.value),
+                    LocationService.to.selectedAddress.value == ''
+                        ? "Pick address".tr
+                        : LocationService.to.selectedAddress.value,
                     textScaleFactor: 1.0,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: Theme.of(context).textTheme.bodyLarge?.color,

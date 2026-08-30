@@ -28,7 +28,11 @@ import '../modules/dashboard/zsub-modules/sub-menu/bindings/sub_menu_binding.dar
 import '../modules/dashboard/zsub-modules/sub-menu/views/sub_menu_view.dart';
 import '../modules/dashboard/zsub-modules/product-details/bindings/product_details_binding.dart';
 import '../modules/dashboard/zsub-modules/product-details/views/product_details_view.dart';
+import '../modules/orders/controllers/orders_controller.dart';
 import '../modules/orders/views/order_details_view.dart';
+import '../modules/orders/views/orders_list_view.dart';
+import '../modules/search/bindings/search_binding.dart';
+import '../modules/search/views/search_view.dart';
 import '../modules/storefront/bindings/storefront_binding.dart';
 import '../modules/storefront/views/storefront_cart_view.dart';
 import '../modules/storefront/views/storefront_category_view.dart';
@@ -198,6 +202,19 @@ class AppPages {
       middlewares: [
         EnsureAuthenticated(),
       ],
+    ),
+    GetPage(
+      name: _Paths.ORDERS,
+      page: () => const OrdersListView(),
+      binding: BindingsBuilder(() => Get.lazyPut(() => OrdersController())),
+      middlewares: [
+        EnsureAuthenticated(),
+      ],
+    ),
+    GetPage(
+      name: _Paths.SEARCH,
+      page: () => const SearchView(),
+      binding: SearchBinding(),
     ),
   ];
 }

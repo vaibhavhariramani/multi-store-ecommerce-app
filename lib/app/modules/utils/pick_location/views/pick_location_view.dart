@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
@@ -11,11 +12,89 @@ class PickLocationView extends GetView<PickLocationController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(controller.isAuto ? 'Locating you'.tr : 'Enter your location'.tr),
+        title: Text(
+          controller.isAuto
+              ? 'Locating you'.tr
+              : controller.isMap
+                  ? 'Pick on map'.tr
+                  : 'Enter your location'.tr,
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
-        child: controller.isAuto ? _buildAutoBody(context) : _buildManualBody(context),
+        child: controller.isAuto
+            ? _buildAutoBody(context)
+            : controller.isMap
+                ? _buildMapBody(context)
+                : _buildManualBody(context),
+      ),
+    );
+  }
+
+  Widget _buildMapBody(BuildContext context) {
+    final MapController mapController = MapController();
+    return Obx(
+      () => Stack(
+        children: [
+          FlutterMap(
+            mapController: mapController,
+            options: MapOptions(
+              initialCenter: controller.mapCenter.value,
+              initialZoom: 16,
+              onPositionChanged: (MapCamera camera, bool hasGesture) {
+                if (hasGesture) controller.onMapPositionChanged(camera.center);
+              },
+            ),
+            children: [
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.vds.ecom',
+              ),
+            ],
+          ),
+          IgnorePointer(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 36),
+                child: Icon(
+                  IconlyBold.location,
+                  size: 44,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 24,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      controller.mapAddress.value.isEmpty
+                          ? 'Move the map to set your pin'.tr
+                          : controller.mapAddress.value,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: controller.confirmMapLocation,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text('Confirm this location'.tr),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

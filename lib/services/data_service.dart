@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 // import 'package:amplify_api/amplify_api.dart';
 import 'package:bot_toast/bot_toast.dart';
+import 'package:flutter/services.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -63,13 +64,29 @@ class DataService extends GetxService {
     allProducts.clear();
     allNearbyAdBanners.clear();
     isDataLoaded(false);
+    _bannersCache = null;
+    _categoriesCache = null;
+    _nearbyShopsCache = null;
+    _productsCache = null;
   }
+
+  // Session-lifetime caches for the handful of collections that were being
+  // independently re-fetched by multiple screens (Home, Categories,
+  // All-Products all asked for the same ~50-doc `Products`/`ShopCategories`
+  // reads on every visit). Each getter below skips the network round-trip
+  // when a cached copy already exists, unless the caller explicitly asks
+  // for `forceRefresh` (pull-to-refresh).
+  List<AdvertisementBanner?>? _bannersCache;
+  List<ShopCategory?>? _categoriesCache;
+  List<Shop?>? _nearbyShopsCache;
+  List<Product?>? _productsCache;
 
   void resetFavoritesData() {
     allFavoriteShops.clear();
   }
 
-  Future<List<AdvertisementBanner?>> getAllNearbyAdBanners() async {
+  Future<List<AdvertisementBanner?>> getAllNearbyAdBanners({bool forceRefresh = false}) async {
+    if (!forceRefresh && _bannersCache != null) return _bannersCache!;
     // print(_locationServices.currentLocation.value?.longitude);
     try {
       final CollectionReference bannerCollection =
@@ -83,6 +100,7 @@ class DataService extends GetxService {
           .toList();
       // allNearbyAdBanners.addAll(listOfbanners as Iterable<AdvertisementBanner>);
       print("List of Banners fetched from firebase ${listOfbanners}");
+      _bannersCache = listOfbanners;
       return listOfbanners;
     } on Exception catch (e) {
       print('Firebase api error : $e');
@@ -93,7 +111,8 @@ class DataService extends GetxService {
     }
   }
 
-  Future<List<ShopCategory?>> getAllShopCategories() async {
+  Future<List<ShopCategory?>> getAllShopCategories({bool forceRefresh = false}) async {
+    if (!forceRefresh && _categoriesCache != null) return _categoriesCache!;
     print("-------------------------------------------------");
     print("Fetching List of ShopsCategories");
     print("***************************");
@@ -112,6 +131,7 @@ class DataService extends GetxService {
       // Iterable<Shop> iterableListOfShops = listOfShops.cast<Shop>();
 
       print("List of Shops fetched from firebase ${listOfShopsCategory}");
+      _categoriesCache = listOfShopsCategory;
       return listOfShopsCategory;
     } on Exception catch (e) {
       print('Amplify api error : $e');
@@ -122,7 +142,8 @@ class DataService extends GetxService {
     }
   }
 
-  Future<List<Shop?>> getAllNerbyShops() async {
+  Future<List<Shop?>> getAllNerbyShops({bool forceRefresh = false}) async {
+    if (!forceRefresh && _nearbyShopsCache != null) return _nearbyShopsCache!;
     print("-------------------------------------------------");
     print("Fetching List of Shops Request triggered");
     print("***************************");
@@ -139,6 +160,7 @@ class DataService extends GetxService {
       // Iterable<Shop> iterableListOfShops = listOfShops.cast<Shop>();
 
       print("List of Shops fetched from firebase ${listOfShops}");
+      _nearbyShopsCache = listOfShops;
       return listOfShops;
     } on Exception catch (e) {
       print('firebase API error: $e');
@@ -146,6 +168,26 @@ class DataService extends GetxService {
     } catch (e) {
       print('Error: $e');
       return []; // Return an empty list when an exception occurs
+    }
+  }
+
+  final Map<String, Shop?> _shopByIdCache = {};
+
+  /// Single-shop lookup by document id - used to show "Sold by {shop}" on
+  /// product details without fetching the whole `Shops` collection. Cached
+  /// for the session since a shop's name/branding rarely changes mid-visit.
+  Future<Shop?> getShopById(String shopId) async {
+    if (shopId.isEmpty) return null;
+    if (_shopByIdCache.containsKey(shopId)) return _shopByIdCache[shopId];
+    try {
+      final DocumentSnapshot doc =
+          await FirebaseFirestore.instance.collection('Shops').doc(shopId).get();
+      final Shop? shop =
+          doc.exists ? Shop.fromJson(doc.data() as Map<String, dynamic>) : null;
+      _shopByIdCache[shopId] = shop;
+      return shop;
+    } catch (e) {
+      return null;
     }
   }
 
@@ -182,7 +224,8 @@ class DataService extends GetxService {
     }
   }
 
-  Future<List<Product?>> getAllProducts() async {
+  Future<List<Product?>> getAllProducts({bool forceRefresh = false}) async {
+    if (!forceRefresh && _productsCache != null) return _productsCache!;
     print("-------------------------------------------------");
     print("Fetching List of Products Request triggered");
     print("***************************");
@@ -217,6 +260,7 @@ class DataService extends GetxService {
       // Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
       print("length of list of products: " + listOfProducts.length.toString());
       // print("List of Products fetched from firebase ${listOfProducts}");
+      _productsCache = listOfProducts;
       return listOfProducts;
     } on Exception catch (e) {
       print('Amplify api error : $e');
@@ -277,6 +321,7 @@ class DataService extends GetxService {
       return;
     }
 
+    HapticFeedback.lightImpact();
     try {
       if (isFavValue) {
         await favorites.doc(favShopItem.id).delete();

@@ -4,6 +4,7 @@ import 'package:iconly/iconly.dart';
 import 'package:vds_ecom/app/modules/utils/responsive.dart';
 import 'package:vds_ecom/app/modules/utils/wrapper_files/scroll_wrapper.dart';
 import 'package:vds_ecom/app/routes/app_pages.dart';
+import 'package:vds_ecom/services/theme_service.dart';
 import 'package:vds_ecom/themes/app_theme.dart';
 import 'package:vds_ecom/widgets/custom_appbar.dart';
 import 'package:vds_ecom/widgets/profile_image.dart';
@@ -88,25 +89,102 @@ class ProfileView extends GetView<ProfileController> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        _SectionHeader(title: 'Account'.tr),
         _MenuTile(
           icon: IconlyLight.profile,
           title: 'Edit Profile'.tr,
           onTap: () => Get.toNamed(Routes.MY_PROFILE),
         ),
         _MenuTile(
+          icon: IconlyLight.bag_2,
+          title: 'My Orders'.tr,
+          onTap: () => Get.toNamed(Routes.ORDERS),
+        ),
+        _MenuTile(
           icon: IconlyLight.lock,
           title: 'Change Password'.tr,
           onTap: () => Get.toNamed(Routes.CHANGE_PASSWORD),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
+        _SectionHeader(title: 'Preferences'.tr),
+        _MenuTile(
+          icon: IconlyLight.setting,
+          title: 'Appearance'.tr,
+          onTap: () => _showAppearanceSheet(context),
+        ),
+        const SizedBox(height: 20),
         _MenuTile(
           icon: Icons.logout,
           title: 'Logout'.tr,
           iconColor: Theme.of(context).colorScheme.error,
           onTap: controller.logout,
         ),
+        const SizedBox(height: 12),
       ],
+    );
+  }
+
+  void _showAppearanceSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      ),
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              Text('Appearance'.tr, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              _AppearanceOption(label: 'Light'.tr, mode: ThemeMode.light),
+              _AppearanceOption(label: 'Dark'.tr, mode: ThemeMode.dark),
+              _AppearanceOption(label: 'System default'.tr, mode: ThemeMode.system),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _AppearanceOption extends StatelessWidget {
+  final String label;
+  final ThemeMode mode;
+  const _AppearanceOption({required this.label, required this.mode});
+
+  @override
+  Widget build(BuildContext context) {
+    final bool selected = AppThemeMode.load() == mode;
+    return ListTile(
+      title: Text(label),
+      trailing: selected ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
+      onTap: () {
+        AppThemeMode.set(mode);
+        Navigator.of(context).pop();
+      },
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  const _SectionHeader({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: Text(
+        title.toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              letterSpacing: 0.6,
+              color: Theme.of(context).disabledColor,
+            ),
+      ),
     );
   }
 }

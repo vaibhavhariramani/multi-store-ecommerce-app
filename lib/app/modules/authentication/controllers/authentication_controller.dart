@@ -65,12 +65,12 @@ class AuthenticationController extends GetxController
         afterLoginRoute = Get.parameters['then']!;
       }
 
-      if (afterLoginRoute == "2" || afterLoginRoute == "3") {
+      if (afterLoginRoute == "1" || afterLoginRoute == "2") {
         // These come from DashboardController.changeTab() redirecting here
-        // for an auth-gated tab (Cart/Favorites) - "then" is a tab index,
-        // not a route path, so switch tabs on the existing Dashboard
-        // instead of treating it as Get.offNamed's argument (which would
-        // 404, since "2"/"3" aren't real route names).
+        // for an auth-gated tab (index 1 = Favorites, 2 = Cart) - "then" is
+        // a tab index, not a route path, so switch tabs on the existing
+        // Dashboard instead of treating it as Get.offNamed's argument
+        // (which would 404, since "1"/"2" aren't real route names).
         if (Get.isRegistered<DashboardController>()) {
           Get.find<DashboardController>().changeTab(int.parse(afterLoginRoute!));
           Get.back();

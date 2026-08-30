@@ -14,12 +14,13 @@ class CategoriesController extends GetxController {
     super.onInit();
   }
 
-  Future<void> _fetchCategories() async {
+  Future<void> _fetchCategories({bool forceRefresh = false}) async {
     isLoading(true);
-    final List<ShopCategory?> result = await _dataService.getAllShopCategories();
+    final List<ShopCategory?> result =
+        await _dataService.getAllShopCategories(forceRefresh: forceRefresh);
     categories.assignAll(result.whereType<ShopCategory>());
     isLoading(false);
   }
 
-  Future<void> refreshData() => _fetchCategories();
+  Future<void> refreshData() => _fetchCategories(forceRefresh: true);
 }
