@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vds_ecom/models/Product.dart';
 import 'package:vds_ecom/models/ShopCategory.dart';
@@ -16,6 +17,23 @@ class AllProductsController extends GetxController {
   final RxString selectedCategory = ''.obs; // '' means "All"
   final Rx<ProductSortOption> sortOption = ProductSortOption.recent.obs;
 
+  /// null = no price filter applied. Only price is offered as a filter
+  /// dimension beyond category - the Product model has no brand/rating/size
+  /// fields to filter on honestly.
+  final Rx<RangeValues?> priceRange = Rx<RangeValues?>(null);
+
+  bool get hasActiveFilter => priceRange.value != null;
+
+  /// Upper bound for the price filter slider - the highest effective price
+  /// (discount price if on sale, else list price) across all loaded
+  /// products, so the slider always spans the real data.
+  double get maxAvailablePrice {
+    if (allProducts.isEmpty) return 0;
+    return allProducts
+        .map((Product p) => p.discount ?? p.price ?? 0)
+        .reduce((double a, double b) => a > b ? a : b);
+  }
+
   List<Product> get filteredProducts {
     Iterable<Product> result = allProducts;
 
@@ -23,6 +41,14 @@ class AllProductsController extends GetxController {
       result = result.where(
         (Product p) => (p.category ?? '') == selectedCategory.value,
       );
+    }
+
+    final RangeValues? range = priceRange.value;
+    if (range != null) {
+      result = result.where((Product p) {
+        final double price = p.discount ?? p.price ?? 0;
+        return price >= range.start && price <= range.end;
+      });
     }
 
     final String query = searchQuery.value.trim().toLowerCase();
@@ -88,4 +114,8 @@ class AllProductsController extends GetxController {
   void setSearch(String query) => searchQuery.value = query;
 
   void setSort(ProductSortOption option) => sortOption.value = option;
+
+  void setPriceRange(RangeValues? range) => priceRange.value = range;
+
+  void clearFilters() => priceRange.value = null;
 }

@@ -138,11 +138,108 @@ class AllProductsView extends GetView<AllProductsController> {
 
   Widget _buildSortRow(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Sort by'.tr, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(width: 8),
-        DropdownButton<ProductSortOption>(
+        _buildFilterButton(context),
+        Row(
+          children: [
+            Text('Sort by'.tr, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(width: 8),
+            _buildSortDropdown(context),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterButton(BuildContext context) {
+    final bool active = controller.hasActiveFilter;
+    return OutlinedButton.icon(
+      onPressed: () => _showFilterSheet(context),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: active ? Theme.of(context).colorScheme.primary : null,
+        side: BorderSide(
+          color: active ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerColor,
+        ),
+      ),
+      icon: const Icon(Icons.tune, size: 16),
+      label: Text(active ? 'Filters (1)'.tr : 'Filters'.tr),
+    );
+  }
+
+  void _showFilterSheet(BuildContext context) {
+    RangeValues draft = controller.priceRange.value ??
+        RangeValues(0, controller.maxAvailablePrice == 0 ? 1 : controller.maxAvailablePrice);
+    final double max = controller.maxAvailablePrice == 0 ? 1 : controller.maxAvailablePrice;
+
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+      ),
+      builder: (BuildContext sheetContext) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Filter'.tr, style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 20),
+                    Text('Price'.tr, style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      '${draft.start.round()} - ${draft.end.round()}',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                    ),
+                    RangeSlider(
+                      values: draft,
+                      min: 0,
+                      max: max,
+                      divisions: 20,
+                      labels: RangeLabels('${draft.start.round()}', '${draft.end.round()}'),
+                      onChanged: (RangeValues values) => setState(() => draft = values),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              controller.clearFilters();
+                              Navigator.of(sheetContext).pop();
+                            },
+                            child: Text('Reset'.tr),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              controller.setPriceRange(draft);
+                              Navigator.of(sheetContext).pop();
+                            },
+                            child: Text('Apply'.tr),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildSortDropdown(BuildContext context) {
+    return DropdownButton<ProductSortOption>(
           value: controller.sortOption.value,
           underline: const SizedBox.shrink(),
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -164,9 +261,7 @@ class AllProductsView extends GetView<AllProductsController> {
           onChanged: (ProductSortOption? option) {
             if (option != null) controller.setSort(option);
           },
-        ),
-      ],
-    );
+        );
   }
 }
 
