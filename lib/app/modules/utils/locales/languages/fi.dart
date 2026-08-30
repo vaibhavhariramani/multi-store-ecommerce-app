@@ -3,7 +3,6 @@ class Finnish {
     "Login Here": "Kirjaudu sisään tästä",
     "New User": "Uusi käyttäjä",
     "Hello, Welcome Back": "Hei, Tervetuloa takaisin",
-    "Wellcome to Ecom": "Tervetuloa Ecoman",
     "Email Address": "Sähköpostiosoite",
     "Email must not be empty": "Sähköposti ei saa olla tyhjä",
     "Must be a valid email": "Täytyy olla voimassa oleva sähköpostiosoite",
@@ -81,8 +80,6 @@ class Finnish {
     "About Us": "Meistä",
     "Save Changes": "Tallenna muutokset",
     "FAQ and Support": "UKK ja tuki",
-    "Didn't find the answer you were looking for? Contact Ecom support!":
-        "Etkö löytänyt etsimääsi vastausta? Ota yhteyttä Ecom-tukeen!",
     "Go to our website": "Siirry verkkosivuillemme",
     "Chat with us": "Juttele kanssamme",
     "Toll Free Number": "Maksuton numero",

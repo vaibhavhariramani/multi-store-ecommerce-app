@@ -3,7 +3,6 @@ class French {
     "Login Here": "Connectez-vous ici",
     "New User": "Nouvel utilisateur",
     "Hello, Welcome Back": "Bonjour, bienvenue à nouveau",
-    "Wellcome to Ecom": "Bienvenue à Ecom",
     "Email Address": "E-Mail-Addresse",
     "Email must not be empty": "L'e-mail ne doit pas être vide",
     "Must be a valid email": "Doit être un email valide",
@@ -84,8 +83,6 @@ class French {
     "About Us": "À propos de nous",
     "Save Changes": "Sauvegarder les modifications",
     "FAQ and Support": "FAQ et assistance",
-    "Didn't find the answer you were looking for? Contact Ecom support!":
-        "Vous n'avez pas trouvé la réponse que vous cherchiez ? Contactez l'assistance Ecom !",
     "Go to our website": "Allez sur notre site",
     "Chat with us": "Discute avec nous",
     "Toll Free Number": "Numéro sans frais",

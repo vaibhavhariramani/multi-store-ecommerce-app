@@ -3,7 +3,6 @@ class Swedish {
     "Login Here": "Logga in här",
     "New User": "Ny användare",
     "Hello, Welcome Back": "Hej, välkommen tillbaka",
-    "Wellcome to Ecom": "Välkommen till Ecom",
     "Email Address": "E-postadress",
     "Email must not be empty": "E-post får inte vara tomt",
     "Must be a valid email": "Måste vara en giltig e-postadress",
@@ -82,8 +81,6 @@ class Swedish {
     "No deals found": "Ingen tilbud fundet",
     "Save Changes": "Spara ändringar",
     "FAQ and Support": "FAQ och support",
-    "Didn't find the answer you were looking for? Contact Ecom support!":
-        "Hittade du inte svaret du letade efter? Kontakta Ecom support!",
     "Go to our website": "Gå till vår hemsida",
     "Chat with us": "chatta med oss",
     "Toll Free Number": "Avgiftsfritt nummer",

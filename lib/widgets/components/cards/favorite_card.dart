@@ -86,7 +86,7 @@ class FavoriteCard extends StatelessWidget {
           TapDebouncer(
             onTap: () async {
               await DataService.to.toggleFavorite(
-                isFavValue: DataService.to.isShopFavorite(shopId: shopItem.id!).value,
+                isFavValue: DataService.to.isShopFavorite(shopId: shopItem.id!),
                 favShopItem: shopItem,
               );
             },

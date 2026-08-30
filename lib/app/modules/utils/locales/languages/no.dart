@@ -3,7 +3,6 @@ class Norwegian {
     "Login Here": "Logg inn her",
     "New User": "Ny bruker",
     "Hello, Welcome Back": "Hei, velkommen tilbake",
-    "Wellcome to Ecom": "Godkom til Ecom",
     "Email Address": "Email adresse",
     "Email must not be empty": "E-mail kan ikke være tom",
     "Must be a valid email": "Må være en gyldig e-mail adresse",
@@ -81,8 +80,6 @@ class Norwegian {
     "About Us": "Om oss",
     "Save Changes": "Lagre endringer",
     "FAQ and Support": "FAQ og støtte",
-    "Didn't find the answer you were looking for? Contact Ecom support!":
-        "Fant du ikke svaret du lette etter? Kontakt Ecom support!",
     "Go to our website": "Gå til nettsiden vår",
     "Chat with us": "snakk med oss",
     "Toll Free Number": "Gratisnummer",

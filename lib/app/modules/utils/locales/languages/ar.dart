@@ -3,7 +3,6 @@ class Arabic {
     "Login Here": "تسجيل الدخول من هنا",
     "New User": "مستخدم جديد",
     "Hello, Welcome Back": "مرحبا ، مرحبا بعودتك",
-    "Wellcome to Ecom": "مرحبا بكم في كوكوميا",
     "Email Address": "عنوان بريد الكتروني",
     "Email must not be empty": "يجب ألا يكون البريد الإلكتروني فارغًا",
     "Must be a valid email": "يجب أن يكون بريدًا إلكترونيًا صالحًا",
@@ -81,8 +80,6 @@ class Arabic {
     "About Us": "معلومات عنا",
     "Save Changes": "حفظ التغييرات",
     "FAQ and Support": "التعليمات والدعم",
-    "Didn't find the answer you were looking for? Contact Ecom support!":
-        "لم تجد الإجابة التي كنت تبحث عنها؟ اتصل بدعم Ecom!",
     "Go to our website": "اذهب إلى موقعنا",
     "Chat with us": "دردش معنا",
     "Toll Free Number": "الرقم المجاني",

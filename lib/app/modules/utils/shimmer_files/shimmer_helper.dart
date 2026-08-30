@@ -33,19 +33,6 @@ class ShimmerHelper {
             shape: BoxShape.circle,
           ),
           clipBehavior: Clip.hardEdge,
-          child: Visibility(
-            visible: showIcon,
-            child: Center(
-              child: Image.asset(
-                'assets/icons/loading_icon.png',
-                color: Theme.of(Get.context!).disabledColor,
-                scale: 1,
-                fit: BoxFit.scaleDown,
-                height: 60,
-                width: 60,
-              ),
-            ),
-          ),
         ),
       ),
     );
@@ -84,16 +71,6 @@ class ShimmerHelper {
             decoration: BoxDecoration(
               color: showIcon ? Colors.transparent : Colors.white,
               borderRadius: BorderRadius.circular(15.0),
-            ),
-            child: Center(
-              child: Image.asset(
-                'assets/icons/loading_icon.png',
-                color: Theme.of(Get.context!).disabledColor,
-                scale: 1,
-                fit: BoxFit.scaleDown,
-                height: 60,
-                width: logoWidth ?? 60,
-              ),
             ),
           ),
         ),
