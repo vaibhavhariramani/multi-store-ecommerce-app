@@ -108,24 +108,15 @@ class HomeController extends GetxController {
       carouselBanners.add((bann));
     }
     print("length of banner ${carouselBanners.length}");
-    ever(_dataService.allNearbyAdBanners, (List<AdvertisementBanner> _banners) {
-      carouselBanners.clear();
-      carouselBanners.addAll(_banners);
-      isCarouselBannerInit(false);
-    });
+    isCarouselBannerInit(false);
   }
 
   Future<void> _fetchCategories() async {
     shopCategories.clear();
-    // shopCategories.addAll(_dataService.allCategories);
     print("Fetching All Categories");
     List<ShopCategory?> cats = await _dataService.getAllShopCategories();
     shopCategories.addAll(cats as Iterable<ShopCategory>);
-    ever(_dataService.allCategories, (List<ShopCategory> _categories) {
-      shopCategories.clear();
-      shopCategories.addAll(_categories);
-      isShopCategoriesInit(false);
-    });
+    isShopCategoriesInit(false);
   }
 
   Future<void> _fetchNerbyShops() async {
@@ -133,25 +124,13 @@ class HomeController extends GetxController {
     List<Shop?> nShops = await _dataService.getAllNerbyShops();
     nerbyShops.clear();
     nerbyShops.addAll(nShops as Iterable<Shop>);
-    // isNearbyShopsInit(false);
-    // nerbyShops.clear();
-    // nerbyShops.addAll(_dataService.allNearbyShops);
-    ever(_dataService.allNearbyShops, (List<Shop> _shops) {
-      nerbyShops.clear();
-      nerbyShops.addAll(_shops);
-      isNerbyShopsInit(false);
-    });
+    isNerbyShopsInit(false);
   }
 
   Future<void> _fetchOfferMagazines() async {
     offerMagazines.clear();
     offerMagazines.addAll(_dataService.allOfferMagazines);
-    ever(_dataService.allOfferMagazines, (List<Magazines> _magazine) {
-      offerMagazines.clear();
-      offerMagazines.addAll(_magazine);
-
-      isOfferMagazinesInit(false);
-    });
+    isOfferMagazinesInit(false);
   }
 
   Future<void> _todaysOfferProducts() async {
@@ -162,10 +141,6 @@ class HomeController extends GetxController {
     todaysHotDealProducts.addAll(iterableListOfProducts);
     print("Fetched all products from the server");
     print(todaysHotDealProducts.length);
-    ever(_dataService.allProducts, (List<Product> _products) {
-      todaysHotDealProducts.clear();
-      todaysHotDealProducts.addAll(_products);
-      isTodaysHotDealsInit(false);
-    });
+    isTodaysHotDealsInit(false);
   }
 }
