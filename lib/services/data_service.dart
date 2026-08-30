@@ -334,8 +334,15 @@ class DataService extends GetxService {
         .collection('Favorites');
   }
 
-  RxBool isShopFavorite({required String shopId}) {
-    return allFavoriteShops.any((Shop shop) => shop.id == shopId).obs;
+  // Deliberately a plain bool, not an RxBool wrapping `.any(...).obs` - that
+  // constructed a brand-new, disconnected Rx object on every call, which an
+  // Obx would "read" once and then never hear from again since nothing was
+  // ever written to that specific throwaway instance. The heart icon looked
+  // permanently stuck because of it. A plain read of `allFavoriteShops`
+  // here is what actually lets an enclosing Obx register the real RxList
+  // as its dependency, however deep this call is in that Obx's build.
+  bool isShopFavorite({required String shopId}) {
+    return allFavoriteShops.any((Shop shop) => shop.id == shopId);
   }
 
   Future<void> toggleFavorite({

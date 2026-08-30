@@ -1,8 +1,3 @@
-// import 'package:ecom_customer/dummy/models/magazine_model.dart';
-// import 'package:ecom_customer/dummy/models/product_model.dart';
-// import 'package:ecom_customer/dummy/models/shop_category_model.dart';
-// import 'package:ecom_customer/dummy/models/shop_model.dart';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:vds_ecom/models/Magazines.dart';

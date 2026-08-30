@@ -3,7 +3,6 @@ class Icelandic {
     "Login Here": "Skráðu þig inn hér",
     "New User": "Nýr notandi",
     "Hello, Welcome Back": "Halló, velkomin aftur",
-    "Wellcome to Ecom": "Velkominn til Ecom",
     "Email Address": "Netfang",
     "Email must not be empty": "Tölvupóstur má ekki vera tómur",
     "Must be a valid email": "Verður að vera gilt netfang",
@@ -82,8 +81,6 @@ class Icelandic {
     "About Us": "Um okkur",
     "Save Changes": "Vista breytingar",
     "FAQ and Support": "Algengar spurningar og stuðningur",
-    "Didn't find the answer you were looking for? Contact Ecom support!":
-        "Fannstu ekki svarið sem þú varst að leita að? Hafðu samband við Ecom stuðning!",
     "Go to our website": "Farðu á heimasíðuna okkar",
     "Chat with us": "Spjallaðu við okkur",
     "Toll Free Number": "Gjaldfrjálst númer",

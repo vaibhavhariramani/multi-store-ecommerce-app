@@ -3,7 +3,6 @@ class Danish {
     "Login Here": "Log ind her",
     "New User": "Ny bruger",
     "Hello, Welcome Back": "Hej, velkommen tilbage",
-    "Wellcome to Ecom": "Velkommen til Ecom",
     "Email Address": "Email adresse",
     "Email must not be empty": "E-mail må ikke være tom",
     "Must be a valid email": "Skal være en gyldig e-mail",
@@ -83,8 +82,6 @@ class Danish {
     "About Us": "Om os",
     "Save Changes": "Gem ændringer",
     "FAQ and Support": "FAQ og support",
-    "Didn't find the answer you were looking for? Contact Ecom support!":
-        "Fandt du ikke det svar, du ledte efter? Kontakt Ecom support!",
     "Go to our website": "Gå til vores hjemmeside",
     "Chat with us": "Chat med os",
     "Toll Free Number": "Gratis nummer",

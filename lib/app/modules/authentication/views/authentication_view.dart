@@ -186,7 +186,7 @@ class AuthenticationView extends GetView<AuthenticationController> {
                     TextSpan(
                       text: controller.currentTabIndex.value == 0
                           ? "Hello, Welcome".tr
-                          : "Welcome to Ecom".tr,
+                          : "Create your account".tr,
                       style: Theme.of(Get.context!)
                           .textTheme
                           .titleMedium

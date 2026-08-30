@@ -162,14 +162,14 @@ class _FavoriteButton extends StatelessWidget {
     return TapDebouncer(
       onTap: () async {
         onFavoritePressed(
-          DataService.to.isShopFavorite(shopId: shopItem.id!).value,
+          DataService.to.isShopFavorite(shopId: shopItem.id!),
         );
         await Future<void>.delayed(400.milliseconds);
       },
       builder: (BuildContext context, TapDebouncerFunc? onTap) {
         return Obx(() {
           final bool isFav =
-              DataService.to.isShopFavorite(shopId: shopItem.id!).value;
+              DataService.to.isShopFavorite(shopId: shopItem.id!);
           return Material(
             color: Colors.black.withOpacity(0.35),
             shape: const CircleBorder(),
