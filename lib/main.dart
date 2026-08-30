@@ -10,7 +10,9 @@ import 'package:vds_ecom/services/location_service.dart';
 import 'app/modules/cart/controllers/cart_controller.dart';
 import 'app/routes/app_pages.dart';
 import 'firebase_options.dart';
+import 'services/address_service.dart';
 import 'services/data_service.dart';
+import 'services/theme_service.dart';
 import 'services/user_service.dart';
 import 'themes/app_theme.dart';
 import 'app/modules/utils/locales/messages.dart';
@@ -47,7 +49,7 @@ class MyApp extends StatelessWidget {
       title: 'VDS Ecom',
       theme: LightAppTheme.themeData,
       darkTheme: DarkAppTheme.themeData,
-      themeMode: ThemeMode.system,
+      themeMode: AppThemeMode.load(),
       navigatorKey: Get.key,
       initialRoute: AppPages.INITIAL,
       getPages: AppPages.routes,
@@ -71,6 +73,7 @@ class RootBinding implements Bindings {
     // Get.put(AmplifyServices(), permanent: true);
     Get.put(LocationService(), permanent: true);
     Get.put(UserService(), permanent: true);
+    Get.put(AddressService(), permanent: true);
     Get.put(DataService(), permanent: true);
     Get.put(CartController(), permanent: true);
   }

@@ -24,14 +24,12 @@ class StorefrontHomeView extends StatelessWidget {
       }
 
       final StorefrontConfig config = storeContext.config.value!;
-      final Brightness platformBrightness = MediaQuery.platformBrightnessOf(context);
-      final ThemeData theme = platformBrightness == Brightness.dark
-          ? storeContext.darkTheme.value!
-          : storeContext.lightTheme.value!;
+      final ThemeData theme = storeContext.theme.value!;
 
       return Theme(
         data: theme,
-        child: Scaffold(
+        child: Builder(
+          builder: (BuildContext context) => Scaffold(
           appBar: AppBar(
             title: Row(
               mainAxisSize: MainAxisSize.min,
@@ -100,6 +98,7 @@ class StorefrontHomeView extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           ),
         ),
       );

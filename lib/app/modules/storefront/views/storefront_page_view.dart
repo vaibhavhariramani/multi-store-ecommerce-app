@@ -21,9 +21,7 @@ class StorefrontPageView extends StatelessWidget {
       if (storeContext.status.value != StoreStatus.active) {
         return Scaffold(body: StorefrontUnavailableView(storeContext: storeContext));
       }
-      final ThemeData theme = MediaQuery.platformBrightnessOf(context) == Brightness.dark
-          ? storeContext.darkTheme.value!
-          : storeContext.lightTheme.value!;
+      final ThemeData theme = storeContext.theme.value!;
 
       final CustomPage? page = storeContext.config.value!.pages
           .cast<CustomPage?>()
@@ -31,14 +29,20 @@ class StorefrontPageView extends StatelessWidget {
 
       return Theme(
         data: theme,
-        child: Scaffold(
-          appBar: AppBar(title: Text(page?.title ?? '')),
-          body: page == null
-              ? Center(child: Text('Page not found'.tr))
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: page.content.map((PageBlock block) => _buildBlock(context, block)).toList(),
-                ),
+        // Builder gives a fresh context inside this Theme - _buildBlock's
+        // Theme.of(context) calls otherwise resolve to the app's own
+        // ambient theme instead of this merchant's.
+        child: Builder(
+          builder: (BuildContext context) => Scaffold(
+            appBar: AppBar(title: Text(page?.title ?? '')),
+            body: page == null
+                ? Center(child: Text('Page not found'.tr))
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children:
+                        page.content.map((PageBlock block) => _buildBlock(context, block)).toList(),
+                  ),
+          ),
         ),
       );
     });

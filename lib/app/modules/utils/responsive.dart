@@ -44,6 +44,17 @@ class Responsive {
 /// Centers content and caps its width on wide/desktop viewports so pages
 /// don't stretch edge-to-edge across a browser window, while staying full
 /// width (with normal horizontal padding) on phones and tablets.
+///
+/// Deliberately NOT `Center(child: ConstrainedBox(...))`: `Center` sizes
+/// itself to fill any *finite* height it's offered (not just infinite), so
+/// wrapping content that should shrink-wrap - a `bottomNavigationBar`/
+/// `bottomSheet` sticky bar, for instance - made it balloon to consume the
+/// whole available height and pushed its real content down into the middle
+/// of the screen, squeezing everything else in that Scaffold to ~zero
+/// height. A `Row` never expands its cross axis (height, here) regardless
+/// of the constraints it's given, so this centers/caps width without ever
+/// affecting height - safe for both a filling `ListView` body (which fills
+/// the space on its own) and an intrinsically-sized sticky bar.
 class MaxWidthBox extends StatelessWidget {
   final Widget child;
   final double maxWidth;
@@ -56,11 +67,16 @@ class MaxWidthBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: child,
-      ),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth.isFinite
+            ? (constraints.maxWidth < maxWidth ? constraints.maxWidth : maxWidth)
+            : maxWidth;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [SizedBox(width: width, child: child)],
+        );
+      },
     );
   }
 }

@@ -1,12 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart' as geo_coding;
 import 'package:get/get.dart';
-import 'package:google_maps_place_picker/google_maps_place_picker.dart'
-    show LocationPickerType;
+import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
 
 import '../../../../../services/location_service.dart';
+
+enum LocationPickerType { Auto, Manual, Map }
 
 class _Coordinates {
   const _Coordinates(this.latitude, this.longitude);
@@ -29,6 +32,11 @@ class PickLocationController extends GetxController {
   _Coordinates? _resolvedCoordinates;
 
   bool get isAuto => mode == LocationPickerType.Auto;
+  bool get isMap => mode == LocationPickerType.Map;
+
+  final Rx<LatLng> mapCenter = const LatLng(28.6139, 77.2090).obs;
+  final RxString mapAddress = ''.obs;
+  Timer? _mapDebounce;
 
   @override
   void onInit() {
@@ -37,7 +45,70 @@ class PickLocationController extends GetxController {
     super.onInit();
     if (isAuto) {
       useCurrentLocation();
+    } else if (isMap) {
+      final LocationData? current = _locationService.currentLocation.value;
+      if (current?.latitude != null && current?.longitude != null) {
+        mapCenter.value = LatLng(current!.latitude!, current.longitude!);
+      }
+      _reverseGeocodeMapCenter();
     }
+  }
+
+  // Nominatim's usage policy caps free/unauthenticated use at ~1 request per
+  // second - this debounce must stay above that even under continuous
+  // dragging, or the app risks getting rate-limited/blocked.
+  void onMapPositionChanged(LatLng center) {
+    mapCenter.value = center;
+    _mapDebounce?.cancel();
+    _mapDebounce = Timer(const Duration(milliseconds: 1200), _reverseGeocodeMapCenter);
+  }
+
+  Future<void> _reverseGeocodeMapCenter() async {
+    final LatLng center = mapCenter.value;
+    try {
+      if (kIsWeb) {
+        final String? address =
+            await _locationService.reverseGeocodeWeb(center.latitude, center.longitude);
+        if (address != null) mapAddress(address);
+      } else {
+        final List<geo_coding.Placemark> placemarks =
+            await geo_coding.placemarkFromCoordinates(center.latitude, center.longitude);
+        if (placemarks.isNotEmpty) {
+          final geo_coding.Placemark p = placemarks.first;
+          mapAddress(
+            <String?>[
+              p.name,
+              p.street,
+              p.subLocality,
+              p.locality,
+              p.administrativeArea,
+              p.postalCode,
+            ]
+                .where((String? part) => part != null && part.isNotEmpty)
+                .toSet()
+                .join(', '),
+          );
+        }
+      }
+    } catch (e) {
+      // Keep the previously resolved address (if any) rather than blanking it.
+    }
+  }
+
+  void confirmMapLocation() {
+    final LatLng center = mapCenter.value;
+    _locationService.currentLocation(
+      LocationData.fromMap(<String, dynamic>{
+        'latitude': center.latitude,
+        'longitude': center.longitude,
+      }),
+    );
+    _locationService.selectedAddress(
+      mapAddress.value.isNotEmpty
+          ? mapAddress.value
+          : '${center.latitude}, ${center.longitude}',
+    );
+    Get.back();
   }
 
   Future<void> useCurrentLocation() async {

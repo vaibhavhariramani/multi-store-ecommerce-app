@@ -113,3 +113,23 @@ class AppSpacing {
   static const double lg = 24;
   static const double xl = 32;
 }
+
+/// Small, deliberately restrained elevation scale - most surfaces should sit
+/// flat (`none`) with a hairline border instead of a shadow; reserve
+/// `raised`/`floating` for things that genuinely sit above the page (sticky
+/// bars, dialogs), not every card.
+class AppElevation {
+  AppElevation._();
+  static const double none = 0;
+  static const double raised = 2;
+  static const double floating = 8;
+}
+
+/// Motion should be quick and felt, not seen - keep every transition inside
+/// this range (see redesign brief: 150-350ms).
+class AppDuration {
+  AppDuration._();
+  static const Duration fast = Duration(milliseconds: 150);
+  static const Duration medium = Duration(milliseconds: 250);
+  static const Duration slow = Duration(milliseconds: 350);
+}

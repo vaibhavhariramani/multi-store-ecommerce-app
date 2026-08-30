@@ -21,8 +21,16 @@ class StoreContext extends GetxController {
   final Rx<StoreStatus> status = StoreStatus.loading.obs;
   final Rx<Shop?> shop = Rx<Shop?>(null);
   final Rx<StorefrontConfig?> config = Rx<StorefrontConfig?>(null);
-  final Rx<ThemeData?> lightTheme = Rx<ThemeData?>(null);
-  final Rx<ThemeData?> darkTheme = Rx<ThemeData?>(null);
+
+  /// A merchant configures ONE palette (`StorefrontTheme` has no separate
+  /// light/dark variants) - deliberately not following the visitor's OS
+  /// dark-mode preference here, or a merchant's light-oriented text color
+  /// ends up rendered on a dark Material surface (and vice versa),
+  /// producing invisible near-black-on-black text. `StoreThemeBuilder`
+  /// derives the effective brightness from the merchant's own
+  /// `backgroundColor`, so the storefront looks the same for every visitor,
+  /// same as a real Shopify store.
+  final Rx<ThemeData?> theme = Rx<ThemeData?>(null);
 
   final StoreResolver _resolver = StoreResolver();
   final StorefrontRepository _repository = StorefrontRepository();
@@ -58,8 +66,7 @@ class StoreContext extends GetxController {
         await _repository.loadPublishedConfig(shopId) ?? _repository.buildDefaultConfig();
     config(loadedConfig);
 
-    lightTheme(StoreThemeBuilder.build(loadedConfig.theme, brightness: Brightness.light));
-    darkTheme(StoreThemeBuilder.build(loadedConfig.theme, brightness: Brightness.dark));
+    theme(StoreThemeBuilder.build(loadedConfig.theme));
 
     status(StoreStatus.active);
   }

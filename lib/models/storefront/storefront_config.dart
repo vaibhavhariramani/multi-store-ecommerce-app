@@ -52,10 +52,14 @@ class StorefrontTheme {
   final String buttonStyle;
   final String fontFamily;
 
+  // Defaults match this app's own brand palette (AppTheme.brandSeed /
+  // brandSeedDark in lib/themes/app_theme.dart) so a merchant who never
+  // customizes their storefront still gets a cohesive, Shopify-green look
+  // instead of a generic slate-and-amber placeholder scheme.
   const StorefrontTheme({
-    this.primaryColor = '#111827',
-    this.secondaryColor = '#F59E0B',
-    this.accentColor = '#10B981',
+    this.primaryColor = '#0F9D6C',
+    this.secondaryColor = '#34C98E',
+    this.accentColor = '#0F9D6C',
     this.backgroundColor = '#FFFFFF',
     this.textColor = '#111827',
     this.borderRadius = 10,
@@ -64,9 +68,9 @@ class StorefrontTheme {
   });
 
   factory StorefrontTheme.fromJson(Map<String, dynamic>? j) => StorefrontTheme(
-        primaryColor: j?['primaryColor']?.toString() ?? '#111827',
-        secondaryColor: j?['secondaryColor']?.toString() ?? '#F59E0B',
-        accentColor: j?['accentColor']?.toString() ?? '#10B981',
+        primaryColor: j?['primaryColor']?.toString() ?? '#0F9D6C',
+        secondaryColor: j?['secondaryColor']?.toString() ?? '#34C98E',
+        accentColor: j?['accentColor']?.toString() ?? '#0F9D6C',
         backgroundColor: j?['backgroundColor']?.toString() ?? '#FFFFFF',
         textColor: j?['textColor']?.toString() ?? '#111827',
         borderRadius: int.tryParse(j?['borderRadius']?.toString() ?? '') ?? 10,

@@ -26,6 +26,8 @@ abstract class Routes {
   static const PRODUCTS = _Paths.PRODUCTS;
   static const CATEGORIES = _Paths.CATEGORIES;
   static const ORDER_DETAILS = _Paths.ORDER_DETAILS;
+  static const ORDERS = _Paths.ORDERS;
+  static const SEARCH = _Paths.SEARCH;
 
   // Multi-tenant merchant storefronts - see lib/app/modules/storefront/.
   // SHOP_DETAILS above renders the exact same storefront home as STORE_HOME
@@ -63,6 +65,8 @@ abstract class _Paths {
   static const PRODUCTS = '/products';
   static const CATEGORIES = '/categories';
   static const ORDER_DETAILS = '/order-details/:orderId';
+  static const ORDERS = '/orders';
+  static const SEARCH = '/search';
 
   // Multi-tenant merchant storefronts - see lib/app/modules/storefront/.
   static const STORE_HOME = '/store/:storeCode';

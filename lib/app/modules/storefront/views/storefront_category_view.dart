@@ -69,13 +69,12 @@ class _StorefrontCategoryViewState extends State<StorefrontCategoryView> {
       if (_storeContext.status.value != StoreStatus.active) {
         return Scaffold(body: StorefrontUnavailableView(storeContext: _storeContext));
       }
-      final ThemeData theme = MediaQuery.platformBrightnessOf(context) == Brightness.dark
-          ? _storeContext.darkTheme.value!
-          : _storeContext.lightTheme.value!;
+      final ThemeData theme = _storeContext.theme.value!;
 
       return Theme(
         data: theme,
-        child: Scaffold(
+        child: Builder(
+          builder: (BuildContext context) => Scaffold(
           appBar: AppBar(title: Text(_categoryId.tr)),
           body: _loading
               ? const Center(child: CircularProgressIndicator())
@@ -109,6 +108,7 @@ class _StorefrontCategoryViewState extends State<StorefrontCategoryView> {
                         },
                       ),
                     ),
+          ),
         ),
       );
     });

@@ -76,21 +76,27 @@ class _StorefrontProductDetailsViewState extends State<StorefrontProductDetailsV
       if (_storeContext.status.value != StoreStatus.active) {
         return Scaffold(body: StorefrontUnavailableView(storeContext: _storeContext));
       }
-      final ThemeData theme = MediaQuery.platformBrightnessOf(context) == Brightness.dark
-          ? _storeContext.darkTheme.value!
-          : _storeContext.lightTheme.value!;
+      final ThemeData theme = _storeContext.theme.value!;
 
       return Theme(
         data: theme,
-        child: Scaffold(
-          appBar: AppBar(title: Text(_product?.name ?? '')),
-          body: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : _notFound || _product == null
-                  ? Center(child: Text('Product not found'.tr))
-                  : _buildBody(context, _product!),
-          bottomNavigationBar:
-              _loading || _notFound || _product == null ? null : _buildStickyBar(context, _product!),
+        // `Builder` gives a fresh BuildContext positioned inside this
+        // `Theme` - `_buildBody`/`_buildStickyBar` call `Theme.of(context)`
+        // themselves, and doing that with the outer `build()` context (above
+        // this Theme in the tree) would resolve to the app's own ambient
+        // system-brightness-driven theme instead of this merchant's.
+        child: Builder(
+          builder: (BuildContext context) => Scaffold(
+            appBar: AppBar(title: Text(_product?.name ?? '')),
+            body: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _notFound || _product == null
+                    ? Center(child: Text('Product not found'.tr))
+                    : _buildBody(context, _product!),
+            bottomNavigationBar: _loading || _notFound || _product == null
+                ? null
+                : _buildStickyBar(context, _product!),
+          ),
         ),
       );
     });

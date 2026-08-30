@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconly/iconly.dart';
 
 import '../../../../../../themes/app_theme.dart';
 import '../../../../../../widgets/custom_appbar.dart';
@@ -75,40 +76,44 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
 
   Widget _buildImage(BuildContext context) {
     final String imageUrl = (controller.selectedProduct.value?.image ?? '').toString();
+    final String heroTag = 'productImage${controller.selectedProduct.value?.id ?? ""}';
     return Stack(
       children: [
-        Hero(
-          tag: 'productImage${controller.selectedProduct.value?.id ?? ""}',
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: imageUrl.isEmpty
-                  ? Container(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: Theme.of(context).disabledColor,
-                        size: 48,
-                      ),
-                    )
-                  : CachedNetworkImage(
-                      imageUrl: imageUrl,
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) => Center(
-                        child: ShimmerHelper.buildBasicShimmer(
-                          showIcon: true,
-                          horizontalPadding: 0,
-                          verticalPadding: 0,
-                          height: double.maxFinite,
-                          width: double.maxFinite,
+        GestureDetector(
+          onTap: imageUrl.isEmpty ? null : () => _openFullscreenImage(context, imageUrl, heroTag),
+          child: Hero(
+            tag: heroTag,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: imageUrl.isEmpty
+                    ? Container(
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          color: Theme.of(context).disabledColor,
+                          size: 48,
+                        ),
+                      )
+                    : CachedNetworkImage(
+                        imageUrl: imageUrl,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => Center(
+                          child: ShimmerHelper.buildBasicShimmer(
+                            showIcon: true,
+                            horizontalPadding: 0,
+                            verticalPadding: 0,
+                            height: double.maxFinite,
+                            width: double.maxFinite,
+                          ),
+                        ),
+                        errorWidget: (_, __, ___) => Center(
+                          child: Icon(Icons.error_outline,
+                              color: Theme.of(context).disabledColor),
                         ),
                       ),
-                      errorWidget: (_, __, ___) => Center(
-                        child:
-                            Icon(Icons.error_outline, color: Theme.of(context).disabledColor),
-                      ),
-                    ),
+              ),
             ),
           ),
         ),
@@ -137,6 +142,16 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
     );
   }
 
+  void _openFullscreenImage(BuildContext context, String imageUrl, String heroTag) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: Colors.black,
+        pageBuilder: (_, __, ___) => _FullscreenImageViewer(imageUrl: imageUrl, heroTag: heroTag),
+      ),
+    );
+  }
+
   Widget _buildDetails(BuildContext context) {
     final product = controller.selectedProduct.value;
     return Column(
@@ -146,6 +161,28 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
           (product?.name ?? '').tr,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
+        if (controller.productShop.value != null) ...[
+          const SizedBox(height: 6),
+          InkWell(
+            onTap: () => Get.toNamed(
+              Routes.SHOP_DETAILS.replaceFirst(':shopId', controller.productShop.value!.id ?? ''),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(IconlyLight.shield_done, size: 15, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 5),
+                Text(
+                  controller.productShop.value!.name ?? '',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -301,6 +338,50 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Full-screen pinch/pan viewer for a product's image - the Product model
+/// only has one image (no gallery to page through), so this is a zoom
+/// affordance rather than a multi-image carousel.
+class _FullscreenImageViewer extends StatelessWidget {
+  final String imageUrl;
+  final String heroTag;
+
+  const _FullscreenImageViewer({required this.imageUrl, required this.heroTag});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pop(),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              Center(
+                child: Hero(
+                  tag: heroTag,
+                  child: InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 4,
+                    child: CachedNetworkImage(imageUrl: imageUrl, fit: BoxFit.contain),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

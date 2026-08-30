@@ -10,7 +10,6 @@ import 'package:geocoding/geocoding.dart' as geo_coding;
 import 'package:geolocator/geolocator.dart' as geo_locator;
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:google_maps_place_picker/google_maps_place_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:location/location.dart';
 
@@ -28,8 +27,6 @@ class LocationService extends GetxService {
   final Location _locationTracker = Location();
 
   final Rx<LocationData?> currentLocation = Rx<LocationData?>(null);
-
-  final Rx<PickResult?> pickedLocation = Rx<PickResult?>(null);
 
   final Rx<Country?> selectedCountry = Rx<Country?>(null);
 
@@ -119,17 +116,6 @@ class LocationService extends GetxService {
     // ever(currentLocation, (LocationData? locationData) {
     //   if (locationData != null && _amplifyServices.isAmlifyConfigured.value) {}
     // });
-
-    ever(pickedLocation, (PickResult? _result) {
-      final LocationData _selectedtedLocationData = LocationData.fromMap({
-        "latitude": _result?.geometry?.location.lat ?? 0.0,
-        "longitude": _result?.geometry?.location.lng ?? 0.0,
-      });
-
-      print("Picker result : ${_result?.geometry?.location}");
-
-      currentLocation(_selectedtedLocationData);
-    });
 
     _getAllCountriesList();
     getCurrentLocation();

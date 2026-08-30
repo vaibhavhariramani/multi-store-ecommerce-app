@@ -53,7 +53,7 @@ class HomeView extends GetView<HomeController> {
       child: SliverToBoxAdapter(
         child: InkWell(
           borderRadius: BorderRadius.circular(999),
-          onTap: () => Get.toNamed(Routes.PRODUCTS),
+          onTap: () => Get.toNamed(Routes.SEARCH),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             decoration: BoxDecoration(
