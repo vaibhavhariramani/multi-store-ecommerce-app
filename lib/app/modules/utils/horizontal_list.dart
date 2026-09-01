@@ -167,6 +167,7 @@ Widget buildProductList(
         return ProductCard(
           productItem: items[index],
           onPressed: onTap,
+          showStoreName: true,
         );
       },
     ),

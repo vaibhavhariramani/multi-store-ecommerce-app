@@ -8,16 +8,14 @@ class MobileLoginWidget extends GetWidget<AuthenticationController> {
 
   @override
   Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: Obx(
-        () => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!controller.isOtpSent.value) ..._buildPhoneStep(context),
-            if (controller.isOtpSent.value) ..._buildOtpStep(context),
-          ],
-        ),
+    return Obx(
+      () => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!controller.isOtpSent.value) ..._buildPhoneStep(context),
+          if (controller.isOtpSent.value) ..._buildOtpStep(context),
+        ],
       ),
     );
   }

@@ -7,6 +7,8 @@ import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
 import 'package:vds_ecom/constants/constants.dart';
 import 'package:vds_ecom/models/Product.dart';
 import 'package:vds_ecom/models/ProductDealType.dart';
+import 'package:vds_ecom/models/Shop.dart';
+import 'package:vds_ecom/services/data_service.dart';
 import 'package:vds_ecom/services/user_service.dart';
 import 'package:vds_ecom/themes/app_theme.dart';
 import 'package:vds_ecom/widgets/components/cards/common_card.dart';
@@ -14,12 +16,28 @@ import 'package:vds_ecom/widgets/components/cards/common_card.dart';
 class ProductCard extends StatelessWidget {
   final Product productItem;
   final ValueChanged<Product> onPressed;
+
+  /// Shows which store this product belongs to - only meaningful where
+  /// products from different merchants are mixed together (Home's Hot
+  /// Deals row, the marketplace-wide product grid, search results).
+  /// Left off by default since it would just be redundant clutter inside
+  /// a single merchant's own storefront pages.
+  final bool showStoreName;
+
   const ProductCard({
     Key? key,
     double? heightOfCrd,
     required this.productItem,
     required this.onPressed,
+    this.showStoreName = false,
   }) : super(key: key);
+
+  int? get _discountPercent {
+    final double? price = productItem.price;
+    final double? discount = productItem.discount;
+    if (price == null || discount == null || price <= 0) return null;
+    return (((price - discount) / price) * 100).round();
+  }
 
   String? _dateCaption() {
     if (productItem.deal_type == ProductDealType.GREENDEALS &&
@@ -104,8 +122,27 @@ class ProductCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
+                  if (showStoreName && (productItem.shop_id ?? '').isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    FutureBuilder<Shop?>(
+                      future: DataService.to.getShopById(productItem.shop_id!),
+                      builder: (BuildContext context, AsyncSnapshot<Shop?> snapshot) {
+                        final String? name = snapshot.data?.name;
+                        if (name == null || name.isEmpty) return const SizedBox.shrink();
+                        return Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        );
+                      },
+                    ),
+                  ],
                   const SizedBox(height: 4),
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    runSpacing: 2,
                     children: [
                       Text(
                         UserService.to.getCurrency(
@@ -116,10 +153,10 @@ class ProductCard extends StatelessWidget {
                         ),
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.w700,
                             ),
                       ),
                       if (onSale) ...[
-                        const SizedBox(width: 6),
                         Text(
                           UserService.to.getCurrency(
                             currencytype: productItem.currency_type ?? "",
@@ -129,6 +166,14 @@ class ProductCard extends StatelessWidget {
                                 decoration: TextDecoration.lineThrough,
                               ),
                         ),
+                        if (_discountPercent != null)
+                          Text(
+                            '$_discountPercent% ${'off'.tr}',
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.error,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
                       ],
                     ],
                   ),
