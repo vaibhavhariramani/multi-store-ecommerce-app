@@ -26,6 +26,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool isFavoriteItemValue;
   final Color? titleColor;
 
+  /// Extra action icons appended after the built-in ones (e.g. a share
+  /// button) - callers that need something this app bar doesn't already
+  /// model as a boolean+callback pair pass widgets directly instead.
+  final List<Widget>? extraActions;
+
   const CustomAppBar({
     Key? key,
     this.title = '',
@@ -42,6 +47,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onFavoriteButtonPressed,
     this.onFilterButtonPressed,
     this.onBackPressed,
+    this.extraActions,
   }) : super(key: key);
 
   @override
@@ -123,7 +129,22 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       color: Theme.of(context).appBarTheme.iconTheme?.color,
                     ),
                   ),
-                  onPressed: onBackPressed ?? () => Get.back(),
+                  onPressed: onBackPressed ??
+                      () {
+                        // Tab pages (Cart in particular) are reached via
+                        // NestedNav.offAndToNamed, which replaces the whole
+                        // nested stack - there's nothing above them to pop,
+                        // so a plain Get.back() silently did nothing. Fall
+                        // back to the Home tab when there's truly nowhere
+                        // to go back to.
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        } else if (Get.isRegistered<DashboardController>()) {
+                          Get.find<DashboardController>().changeTab(0);
+                        } else {
+                          Get.offAllNamed(Routes.DASHBOARD);
+                        }
+                      },
                   color: Colors.transparent,
                   focusColor: Colors.transparent,
                   hoverColor: Colors.transparent,
@@ -241,6 +262,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             highlightColor: Colors.transparent,
           ),
         ),
+        ...?extraActions,
       ],
     );
   }

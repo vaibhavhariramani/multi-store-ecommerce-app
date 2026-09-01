@@ -1,5 +1,5 @@
 name: vds_ecom
-description: "VDS Ecom - a multi-merchant marketplace: discover local stores near you, shop across merchants, and get orders delivered to your door."
+description: "Local Bazaar - a multi-merchant marketplace: discover local stores near you, shop across merchants, and get orders delivered to your door."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -60,6 +60,7 @@ dependencies:
   location: ^8.0.1
   floating_bottom_nav: ^1.0.0
   rating_dialog: ^2.0.3
+  share_plus: ^10.1.4
   shimmer: ^3.0.0
   smooth_page_indicator: ^1.0.0+2
   tap_debouncer: ^2.0.1

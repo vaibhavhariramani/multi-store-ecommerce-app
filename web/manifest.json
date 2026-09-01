@@ -1,6 +1,6 @@
 {
-    "name": "VDS Ecom",
-    "short_name": "VDS Ecom",
+    "name": "Local Bazaar",
+    "short_name": "Local Bazaar",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0F9D6C",

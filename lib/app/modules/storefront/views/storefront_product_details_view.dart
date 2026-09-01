@@ -8,6 +8,7 @@ import '../../../../services/user_service.dart';
 import '../../../../themes/app_theme.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../utils/responsive.dart';
+import '../../utils/share_util.dart';
 import '../bindings/storefront_binding.dart';
 import '../state/store_context.dart';
 import 'storefront_unavailable_view.dart';
@@ -87,7 +88,20 @@ class _StorefrontProductDetailsViewState extends State<StorefrontProductDetailsV
         // system-brightness-driven theme instead of this merchant's.
         child: Builder(
           builder: (BuildContext context) => Scaffold(
-            appBar: AppBar(title: Text(_product?.name ?? '')),
+            appBar: AppBar(
+              title: Text(_product?.name ?? ''),
+              actions: _product == null
+                  ? null
+                  : [
+                      ShareIconButton(
+                        url: ShareUtil.productLink(
+                          _storeContext.shop.value!.id!,
+                          _productId,
+                        ),
+                        text: _product!.name,
+                      ),
+                    ],
+            ),
             body: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _notFound || _product == null
