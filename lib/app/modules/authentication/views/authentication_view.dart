@@ -13,6 +13,7 @@ import '../../utils/wrapper_files/scroll_wrapper.dart';
 import '../controllers/authentication_controller.dart';
 import '../widgets/components/social_media_auth_button.dart';
 import '../widgets/country_picker.dart';
+import '../widgets/desktop_hero_panel.dart';
 import '../widgets/login_widget.dart';
 import '../widgets/mobile_login_widget.dart';
 import '../widgets/register_widget.dart';
@@ -31,39 +32,82 @@ class AuthenticationView extends GetView<AuthenticationController> {
                 ),
               ),
             )
-          : ScrollWrapper(
-              slivers: [
-                SliverSafeArea(
-                  sliver: SliverMaxWidthBox(
-                    maxWidth: 480,
-                    sliver: SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate([
-                          _buildSkipRow(context),
-                          const SizedBox(height: AppSpacing.lg),
-                          const _IntroHeader(),
-                          const SizedBox(height: AppSpacing.xl),
-                          _buildTabBar(context),
-                          const SizedBox(height: AppSpacing.lg),
-                          _buildForm(context),
-                          const SizedBox(height: AppSpacing.lg),
-                          _buildDivider(context),
-                          const SizedBox(height: AppSpacing.md),
-                          Center(
-                            child: AuthSocialMediaButtons(
-                              isProcessing: (bool processing) =>
-                                  controller.isAuthProcessing(processing),
+          : Responsive.isDesktop(context)
+              ? _buildDesktopLayout(context)
+              : ScrollWrapper(
+                  slivers: [
+                    SliverSafeArea(
+                      sliver: SliverMaxWidthBox(
+                        maxWidth: 480,
+                        sliver: SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                          sliver: SliverList(
+                            delegate: SliverChildListDelegate(
+                              _buildFormContent(context, includeIntro: true),
                             ),
                           ),
-                        ]),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+    );
+  }
+
+  /// Desktop/laptop layout: the plain scrollable form (unchanged from mobile)
+  /// keeps the right half of the window, while the left half - otherwise
+  /// empty screen real-estate on a wide browser window - gets a premium
+  /// photographic hero explaining what the app actually does.
+  Widget _buildDesktopLayout(BuildContext context) {
+    return Scaffold(
+      body: Row(
+        children: [
+          const Expanded(flex: 6, child: DesktopHeroPanel()),
+          Expanded(
+            flex: 5,
+            child: SafeArea(
+              child: CustomScrollView(
+                slivers: [
+                  SliverMaxWidthBox(
+                    maxWidth: 480,
+                    sliver: SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(32, 24, 32, 40),
+                      sliver: SliverList(
+                        delegate: SliverChildListDelegate(
+                          _buildFormContent(context, includeIntro: false),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+          ),
+        ],
+      ),
     );
+  }
+
+  List<Widget> _buildFormContent(BuildContext context, {required bool includeIntro}) {
+    return [
+      _buildSkipRow(context),
+      const SizedBox(height: AppSpacing.lg),
+      if (includeIntro) ...[
+        const _IntroHeader(),
+        const SizedBox(height: AppSpacing.xl),
+      ],
+      _buildTabBar(context),
+      const SizedBox(height: AppSpacing.lg),
+      _buildForm(context),
+      const SizedBox(height: AppSpacing.lg),
+      _buildDivider(context),
+      const SizedBox(height: AppSpacing.md),
+      Center(
+        child: AuthSocialMediaButtons(
+          isProcessing: (bool processing) => controller.isAuthProcessing(processing),
+        ),
+      ),
+    ];
   }
 
   Widget _buildSkipRow(BuildContext context) {

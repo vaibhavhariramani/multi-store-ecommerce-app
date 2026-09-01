@@ -40,8 +40,10 @@ class UserService extends GetxService {
 
   /// Resolves once Firebase Auth has restored (or confirmed there is no)
   /// existing session - more reliable than `_auth.currentUser` right at
-  /// startup, especially on web where restoration is asynchronous.
-  Future<User?> _resolveCurrentUser() => _auth.authStateChanges().first;
+  /// startup, especially on web where restoration is asynchronous. Public so
+  /// the splash screen can gate navigation on just the (fast, local) auth
+  /// state without waiting on a Firestore round trip for the profile too.
+  Future<User?> resolveCurrentUser() => _auth.authStateChanges().first;
 
   Future<bool> globalLogin({
     required String loginby,
@@ -218,7 +220,7 @@ class UserService extends GetxService {
   /// Restores the signed-in session on app start: waits for Firebase Auth to
   /// resolve, then loads the matching Firestore profile.
   Future<Users?> getLogedInUserDetails() async {
-    final User? user = await _resolveCurrentUser();
+    final User? user = await resolveCurrentUser();
     if (user == null) return null;
     return refreshUserDetails(user: user);
   }
