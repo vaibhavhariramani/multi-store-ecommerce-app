@@ -6,25 +6,50 @@ import '../../../../themes/app_theme.dart';
 
 /// Converts a merchant's `StorefrontTheme` into a real `ThemeData`.
 ///
-/// A merchant configures exactly ONE palette (`StorefrontTheme` has no
-/// separate light/dark variants), so this deliberately does not branch on
-/// the visitor's OS dark-mode preference - the effective "brightness" is
-/// derived from the merchant's own `backgroundColor` instead, and text/
-/// surface colors are built as safe, contrast-checked derivatives of it.
-/// A merchant's storefront looks the same for every visitor, the same way
-/// a real Shopify store does.
+/// Follows the app's own dark/light mode ([isDark], from `Get.isDarkMode`/
+/// `Theme.of(context).brightness` at the call site) rather than guessing
+/// brightness from the merchant's background color. A merchant can set an
+/// explicit dark palette (the `dark*Color` fields on `StorefrontTheme`);
+/// when they haven't, one is auto-derived from their light palette below so
+/// every storefront still respects the visitor's dark-mode preference, not
+/// just ones a merchant has specifically configured.
 class StoreThemeBuilder {
-  static ThemeData build(StorefrontTheme theme) {
-    final Color primary = _parseColor(theme.primaryColor) ?? AppTheme.brandSeed;
-    final Color secondary = _parseColor(theme.secondaryColor) ?? AppTheme.amber;
-    final Color accent = _parseColor(theme.accentColor) ?? AppTheme.brandSeed;
-    final Color background = _parseColor(theme.backgroundColor) ?? LightColors.background;
-    final Brightness brightness = ThemeData.estimateBrightnessForColor(background);
-    final bool isDark = brightness == Brightness.dark;
+  static ThemeData build(StorefrontTheme theme, {bool isDark = false}) {
+    final Color lightPrimary = _parseColor(theme.primaryColor) ?? AppTheme.brandSeed;
+    final Color lightSecondary = _parseColor(theme.secondaryColor) ?? AppTheme.amber;
+    final Color lightAccent = _parseColor(theme.accentColor) ?? AppTheme.brandSeed;
+    final Color lightBackground = _parseColor(theme.backgroundColor) ?? LightColors.background;
+
+    final Color primary;
+    final Color secondary;
+    final Color accent;
+    final Color background;
+    final Color? explicitTextColor;
+
+    if (isDark) {
+      primary = _parseColor(theme.darkPrimaryColor) ?? _adaptForDark(lightPrimary);
+      secondary = _parseColor(theme.darkSecondaryColor) ?? _adaptForDark(lightSecondary);
+      accent = _parseColor(theme.darkAccentColor) ?? _adaptForDark(lightAccent);
+      // A near-black base with just a hint of the merchant's own primary
+      // color blended in, rather than a flat generic dark gray - keeps a
+      // whiff of brand identity instead of every dark storefront looking
+      // identical.
+      background = _parseColor(theme.darkBackgroundColor) ??
+          Color.alphaBlend(lightPrimary.withOpacity(0.05), const Color(0xFF121212));
+      explicitTextColor = _parseColor(theme.darkTextColor);
+    } else {
+      primary = lightPrimary;
+      secondary = lightSecondary;
+      accent = lightAccent;
+      background = lightBackground;
+      explicitTextColor = _parseColor(theme.textColor);
+    }
+
+    final Brightness brightness = isDark ? Brightness.dark : Brightness.light;
 
     // Card/divider colors as a subtle step away from the background, rather
     // than a hardcoded light/dark surface constant - reads correctly
-    // whatever shade of background the merchant picked.
+    // whatever shade of background is in effect.
     final Color surface = Color.alphaBlend(
       (isDark ? Colors.white : Colors.black).withOpacity(isDark ? 0.06 : 0.025),
       background,
@@ -35,10 +60,10 @@ class StoreThemeBuilder {
     );
 
     // The merchant's chosen text color, unless it doesn't contrast enough
-    // against their own background to be readable - a bad/incomplete
+    // against the effective background to be readable - a bad/incomplete
     // config must never ship invisible text.
     final Color textColor = _ensureContrast(
-      _parseColor(theme.textColor) ?? (isDark ? Colors.white : LightColors.primary_color),
+      explicitTextColor ?? (isDark ? Colors.white : LightColors.primary_color),
       background,
     );
 
@@ -104,7 +129,8 @@ class StoreThemeBuilder {
     );
   }
 
-  static Color? _parseColor(String hex) {
+  static Color? _parseColor(String? hex) {
+    if (hex == null) return null;
     try {
       String cleaned = hex.trim().replaceFirst('#', '');
       if (cleaned.length == 6) cleaned = 'FF$cleaned';
@@ -113,6 +139,16 @@ class StoreThemeBuilder {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Brightens a light-mode color enough to read on a near-black
+  /// background, used only when a merchant hasn't set an explicit dark
+  /// palette - a color that was already comfortably dark (most brand
+  /// colors) is left alone.
+  static Color _adaptForDark(Color color) {
+    final HSLColor hsl = HSLColor.fromColor(color);
+    if (hsl.lightness >= 0.55) return color;
+    return hsl.withLightness((hsl.lightness + 0.25).clamp(0.0, 1.0)).toColor();
   }
 
   /// WCAG-style contrast ratio check - if [foreground] doesn't contrast

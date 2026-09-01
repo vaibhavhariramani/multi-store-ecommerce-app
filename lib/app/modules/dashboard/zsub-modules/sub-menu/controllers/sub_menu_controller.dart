@@ -131,7 +131,12 @@ class SubMenuController extends GetxController {
 
   Future<void> _fetchAllHotDeals() async {
     allHotDealProducts.clear();
-    allHotDealProducts.addAll(_dataService.allProducts);
+    // `_dataService.allProducts` is never populated (only Home's own
+    // `todaysHotDealProducts` copy is) - fetching directly here is what
+    // this page actually needs, and DataService's own TTL cache means this
+    // is a no-op network call when Home already warmed it up.
+    final List<Product?> products = await _dataService.getAllProducts();
+    allHotDealProducts.addAll(products.whereType<Product>());
     subMenuLoading(false);
   }
 }

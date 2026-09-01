@@ -9,6 +9,7 @@ import '../../../../widgets/components/cards/product_card.dart';
 import '../../utils/responsive.dart';
 import '../bindings/storefront_binding.dart';
 import '../state/store_context.dart';
+import '../theme/store_theme_builder.dart';
 import 'storefront_unavailable_view.dart';
 
 /// One category's products within this store only - scoped by both
@@ -65,11 +66,13 @@ class _StorefrontCategoryViewState extends State<StorefrontCategoryView> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Obx(() {
       if (_storeContext.status.value != StoreStatus.active) {
         return Scaffold(body: StorefrontUnavailableView(storeContext: _storeContext));
       }
-      final ThemeData theme = _storeContext.theme.value!;
+      final ThemeData theme =
+          StoreThemeBuilder.build(_storeContext.config.value!.theme, isDark: isDark);
 
       return Theme(
         data: theme,

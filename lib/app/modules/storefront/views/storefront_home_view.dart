@@ -10,6 +10,7 @@ import '../bindings/storefront_binding.dart';
 import '../navigation/storefront_action_handler.dart';
 import '../renderer/storefront_renderer.dart';
 import '../state/store_context.dart';
+import '../theme/store_theme_builder.dart';
 import 'storefront_unavailable_view.dart';
 
 class StorefrontHomeView extends StatelessWidget {
@@ -18,6 +19,12 @@ class StorefrontHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final StoreContext storeContext = currentStoreContext();
+    // Read from the OUTER ambient theme (the app's own light/dark setting)
+    // before the merchant's Theme override below replaces it for this
+    // subtree - and calling Theme.of(context) here registers a real
+    // dependency, so a dark-mode toggle (Get.changeThemeMode) reliably
+    // rebuilds this whole view instead of leaving a stale palette applied.
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Obx(() {
       if (storeContext.status.value != StoreStatus.active) {
@@ -25,7 +32,7 @@ class StorefrontHomeView extends StatelessWidget {
       }
 
       final StorefrontConfig config = storeContext.config.value!;
-      final ThemeData theme = storeContext.theme.value!;
+      final ThemeData theme = StoreThemeBuilder.build(config.theme, isDark: isDark);
 
       return Theme(
         data: theme,

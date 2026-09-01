@@ -11,6 +11,7 @@ import '../../utils/responsive.dart';
 import '../../utils/share_util.dart';
 import '../bindings/storefront_binding.dart';
 import '../state/store_context.dart';
+import '../theme/store_theme_builder.dart';
 import 'storefront_unavailable_view.dart';
 
 /// One product within this store, reached by URL
@@ -73,11 +74,13 @@ class _StorefrontProductDetailsViewState extends State<StorefrontProductDetailsV
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Obx(() {
       if (_storeContext.status.value != StoreStatus.active) {
         return Scaffold(body: StorefrontUnavailableView(storeContext: _storeContext));
       }
-      final ThemeData theme = _storeContext.theme.value!;
+      final ThemeData theme =
+          StoreThemeBuilder.build(_storeContext.config.value!.theme, isDark: isDark);
 
       return Theme(
         data: theme,
@@ -145,8 +148,17 @@ class _StorefrontProductDetailsViewState extends State<StorefrontProductDetailsV
     );
   }
 
+  /// Strikethrough reference price - the merchant's `mrp`, only when it's
+  /// actually higher than what's charged (`price`).
+  double? _strikePrice(Product product) {
+    final double? mrp = product.mrp;
+    final double price = product.price ?? 0.0;
+    if (mrp == null || mrp <= price) return null;
+    return mrp;
+  }
+
   Widget _buildImage(BuildContext context, Product product) {
-    final bool onSale = product.discount != null;
+    final bool onSale = _strikePrice(product) != null;
     return Stack(
       children: [
         ClipRRect(
@@ -186,7 +198,8 @@ class _StorefrontProductDetailsViewState extends State<StorefrontProductDetailsV
   }
 
   Widget _buildDetails(BuildContext context, Product product) {
-    final bool onSale = product.discount != null;
+    final double? strikePrice = _strikePrice(product);
+    final bool onSale = strikePrice != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -198,7 +211,7 @@ class _StorefrontProductDetailsViewState extends State<StorefrontProductDetailsV
             Text(
               UserService.to.getCurrency(
                 currencytype: product.currency_type ?? '',
-                value: onSale ? (product.discount ?? 0.0) : (product.price ?? 0.0),
+                value: product.price ?? 0.0,
               ),
               style: Theme.of(context)
                   .textTheme
@@ -210,7 +223,7 @@ class _StorefrontProductDetailsViewState extends State<StorefrontProductDetailsV
               Text(
                 UserService.to.getCurrency(
                   currencytype: product.currency_type ?? '',
-                  value: product.price ?? 0.0,
+                  value: strikePrice,
                 ),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: Theme.of(context).disabledColor,

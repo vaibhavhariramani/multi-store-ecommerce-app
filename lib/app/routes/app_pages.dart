@@ -11,6 +11,8 @@ import '../modules/dashboard/dashboard_modules/favorites/bindings/favorites_bind
 import '../modules/dashboard/dashboard_modules/favorites/views/favorites_view.dart';
 import '../modules/dashboard/dashboard_modules/home/bindings/home_binding.dart';
 import '../modules/dashboard/dashboard_modules/home/views/home_view.dart';
+import '../modules/dashboard/dashboard_modules/notifications/bindings/notifications_binding.dart';
+import '../modules/dashboard/dashboard_modules/notifications/views/notifications_view.dart';
 import '../modules/dashboard/dashboard_modules/profile/bindings/profile_binding.dart';
 import '../modules/dashboard/dashboard_modules/profile/views/profile_view.dart';
 import '../modules/dashboard/dashboard_modules/profile/profile_sub_modules/change-password/bindings/change_password_binding.dart';
@@ -97,6 +99,14 @@ class AppPages {
       page: () => const SubMenuView(),
       binding: SubMenuBinding(),
     ),
+    // Same SubMenuView/Controller as /sub-menu, reached specifically from
+    // Home's "Hot Deals" row so the URL reads /hot-deals instead of the
+    // generic listing route shared by categories/shops/magazines.
+    GetPage(
+      name: _Paths.HOT_DEALS,
+      page: () => const SubMenuView(),
+      binding: SubMenuBinding(),
+    ),
     GetPage(
       name: _Paths.MAGAZINE_DETAILS,
       page: () => const MagazineDetailsView(),
@@ -111,6 +121,11 @@ class AppPages {
       name: _Paths.WEB_VIEW,
       page: () => const WebViewView(),
       binding: WebViewBinding(),
+    ),
+    GetPage(
+      name: _Paths.NOTIFICATIONS,
+      page: () => const NotificationsView(),
+      binding: NotificationsBinding(),
     ),
     // Marketplace deep link into a shop's page - renders the exact same
     // storefront home as /store/:storeCode (StorefrontBinding resolves

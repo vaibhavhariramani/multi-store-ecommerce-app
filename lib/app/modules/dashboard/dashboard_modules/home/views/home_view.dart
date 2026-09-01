@@ -214,7 +214,7 @@ class HomeView extends GetView<HomeController> {
           bottomSpacing: Get.height * 0.005,
           onPressed: () {
             Get.toNamed(
-              Routes.SUB_MENU,
+              Routes.HOT_DEALS,
               arguments: {
                 'title': "Today's Hot Deals".tr,
                 'list-type': ListType.ProductList,

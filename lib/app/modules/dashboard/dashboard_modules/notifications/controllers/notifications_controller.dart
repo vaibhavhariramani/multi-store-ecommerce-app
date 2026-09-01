@@ -1,23 +1,31 @@
 import 'package:get/get.dart';
 
-class NotificationsController extends GetxController {
-  //TODO: Implement NotificationsController
+import '../../../../../../models/AppNotification.dart';
+import '../../../../../../services/notification_service.dart';
 
-  final count = 0.obs;
+class NotificationsController extends GetxController {
+  final NotificationService _service = NotificationService.to;
+
+  /// `null` filter means "All" - the other three map directly onto
+  /// [AppNotificationType].
+  final Rx<AppNotificationType?> filter = Rx<AppNotificationType?>(null);
+
+  RxList<AppNotification> get all => _service.notifications;
+  RxBool get isLoading => _service.isLoading;
+
+  List<AppNotification> get filtered {
+    final AppNotificationType? type = filter.value;
+    if (type == null) return all;
+    return all.where((AppNotification n) => n.type == type).toList();
+  }
+
   @override
   void onInit() {
+    _service.fetchIfNeeded();
     super.onInit();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
+  Future<void> refreshNotifications() => _service.fetch();
 
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  void increment() => count.value++;
+  void setFilter(AppNotificationType? type) => filter(type);
 }

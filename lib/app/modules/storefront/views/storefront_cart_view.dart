@@ -11,6 +11,7 @@ import '../../cart/widgets/delivery_details_card.dart';
 import '../../utils/responsive.dart';
 import '../bindings/storefront_binding.dart';
 import '../state/store_context.dart';
+import '../theme/store_theme_builder.dart';
 import 'storefront_unavailable_view.dart';
 
 /// This store's own cart items only - `CartController`'s data is shared
@@ -25,13 +26,15 @@ class StorefrontCartView extends StatelessWidget {
   Widget build(BuildContext context) {
     final StoreContext storeContext = currentStoreContext();
     final CartController cart = CartController.to;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Obx(() {
       if (storeContext.status.value != StoreStatus.active) {
         return Scaffold(body: StorefrontUnavailableView(storeContext: storeContext));
       }
       final String shopId = storeContext.shop.value!.id!;
-      final ThemeData theme = storeContext.theme.value!;
+      final ThemeData theme =
+          StoreThemeBuilder.build(storeContext.config.value!.theme, isDark: isDark);
 
       final List<CartItem> storeItems =
           cart.items.where((CartItem i) => i.shopId == shopId).toList();
