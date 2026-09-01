@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
+import '../../../../themes/app_theme.dart';
 import '../../utils/input_fields/form_input_field.dart';
 import '../controllers/authentication_controller.dart';
 
@@ -11,8 +12,7 @@ class LoginWidget extends GetWidget<AuthenticationController> {
 
   @override
   Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: ReactiveFormBuilder(
+    return ReactiveFormBuilder(
         form: () => controller.loginForm,
         builder: (BuildContext context, FormGroup _form, Widget? child) {
           return Obx(
@@ -24,7 +24,6 @@ class LoginWidget extends GetWidget<AuthenticationController> {
                   FormTextInputField(
                     formControlName: 'email',
                     hintText: 'Email Address'.tr,
-                    // onEditingComplete: () => _form.focus('password'),
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     validationMessages: {
@@ -34,82 +33,37 @@ class LoginWidget extends GetWidget<AuthenticationController> {
                           'Must be a valid email'.tr,
                     },
                   ),
-                  const Divider(),
-                  Visibility(
-                    visible: true,
-                    child: FormTextInputField(
-                      formControlName: 'password',
-                      hintText: 'Password'.tr,
-                      obscureValue: !controller.isLoginPassVisible.value,
-                      onTogglePassword: () =>
-                          controller.isLoginPassVisible.toggle(),
-                      // onEditingComplete: () => _form.unfocus(),
-                      keyboardType: TextInputType.visiblePassword,
-                      textInputAction: TextInputAction.done,
-                      // validationMessages: (control) => {
-                      //   ValidationMessage.required:
-                      //       'The password must not be empty'.tr,
-                      //   ValidationMessage.minLength:
-                      //       'The password must be at least 6 characters'.tr,
-                      //   ValidationMessage.pattern:
-                      //       'Passowrd should be alphanumeric'.tr
-                      // },
-                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  FormTextInputField(
+                    formControlName: 'password',
+                    hintText: 'Password'.tr,
+                    obscureValue: !controller.isLoginPassVisible.value,
+                    onTogglePassword: () =>
+                        controller.isLoginPassVisible.toggle(),
+                    keyboardType: TextInputType.visiblePassword,
+                    textInputAction: TextInputAction.done,
                   ),
-                  Divider(
-                    height: Get.height * 0.05,
-                  ),
-                  MaterialButton(
-                    onPressed: controller.login,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(Get.width * 0.02),
-                      side: const BorderSide(
-                        color: Colors.green,
-                      ),
-                    ),
-                    minWidth: double.maxFinite,
-                    height: Get.height * 0.06,
-                    child: Center(
-                      child: Text(
-                        "Login".tr,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: Colors.green,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              fontStyle: FontStyle.normal,
-                              letterSpacing: -0.28,
-                            ),
+                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: controller.login,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text("Login".tr),
                       ),
                     ),
                   ),
-                  // AnimatedSubmitButton(
-                  //   color: Colors.green,
-                  //   onPressed: controller.login,
-                  //   buttonText: "Login".tr,
-                  // ),
-                  Divider(
-                    height: Get.height * 0.02,
-                  ),
-                  MaterialButton(
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton(
                     onPressed: controller.forgetPassword,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    child: Text(
-                      'Forgot Password?'.tr,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: Theme.of(context).textTheme.bodyMedium?.color,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            fontStyle: FontStyle.normal,
-                            letterSpacing: -0.28,
-                          ),
-                    ),
+                    child: Text('Forgot Password?'.tr),
                   ),
                 ],
               ),
             ),
           );
         },
-      ),
-    );
+      );
   }
 }

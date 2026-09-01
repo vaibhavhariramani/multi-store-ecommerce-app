@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import '../../../../services/location_service.dart';
+import '../../../../themes/app_theme.dart';
 import '../../../routes/app_pages.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
-import '../../utils/wrapper_files/padding_wrapper.dart';
+import '../../utils/responsive.dart';
 import '../../utils/wrapper_files/scroll_wrapper.dart';
 import '../controllers/authentication_controller.dart';
-import '../widgets/components/auth_custom_divider.dart';
 import '../widgets/components/social_media_auth_button.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/login_widget.dart';
@@ -34,124 +34,30 @@ class AuthenticationView extends GetView<AuthenticationController> {
           : ScrollWrapper(
               slivers: [
                 SliverSafeArea(
-                  sliver: PaddingWrapper(
-                    isSliverItem: true,
-                    bottomPadding: Get.height * 0.02,
-                    child: SliverToBoxAdapter(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: MaterialButton(
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          padding: EdgeInsets.zero,
-                          onPressed: () {
-                            String? _afterLoginRoute;
-                            if (Get.parameters.containsKey('then')) {
-                              _afterLoginRoute = Get.parameters['then'];
-                            }
-                            if (_afterLoginRoute != null) {
-                              if (_afterLoginRoute == "2" ||
-                                  _afterLoginRoute == "3") {
-                                Get.find<DashboardController>()
-                                    .changeTab(int.tryParse(_afterLoginRoute)!);
-                                Get.back();
-                              } else {
-                                Get.back();
-                              }
-                            } else {
-                              Get.offNamed(Routes.DASHBOARD);
-                            }
-                          },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                "Skip Sign In",
-                                textScaleFactor: 1.0,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
-                                    ?.copyWith(
-                                      color: Theme.of(context).disabledColor,
-                                    ),
-                              ),
-                              Icon(
-                                IconlyLight.arrow_right_2,
-                                size: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
-                                    ?.fontSize,
-                                color: Theme.of(context).disabledColor,
-                              )
-                            ],
+                  sliver: SliverMaxWidthBox(
+                    maxWidth: 480,
+                    sliver: SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                      sliver: SliverList(
+                        delegate: SliverChildListDelegate([
+                          _buildSkipRow(context),
+                          const SizedBox(height: AppSpacing.lg),
+                          const _IntroHeader(),
+                          const SizedBox(height: AppSpacing.xl),
+                          _buildTabBar(context),
+                          const SizedBox(height: AppSpacing.lg),
+                          _buildForm(context),
+                          const SizedBox(height: AppSpacing.lg),
+                          _buildDivider(context),
+                          const SizedBox(height: AppSpacing.md),
+                          Center(
+                            child: AuthSocialMediaButtons(
+                              isProcessing: (bool processing) =>
+                                  controller.isAuthProcessing(processing),
+                            ),
                           ),
-                        ),
+                        ]),
                       ),
-                    ),
-                  ),
-                ),
-                _buildAppBar(context),
-                _buildTabButtons(context),
-                SliverPadding(
-                  padding: EdgeInsets.only(
-                    left: Get.width * 0.05,
-                    right: Get.width * 0.05,
-                    top: Get.width * 0.05,
-                  ),
-                  sliver: SliverVisibility(
-                    visible: controller.currentTabIndex.value == 0 &&
-                        !controller.mobileloginbool.value,
-                    sliver: const LoginWidget(),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Get.width * 0.05,
-                  ),
-                  sliver: SliverVisibility(
-                    visible: controller.currentTabIndex.value == 1 &&
-                        !controller.mobileloginbool.value,
-                    sliver: const RegisterWidget(),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Get.width * 0.05,
-                  ),
-                  sliver: SliverVisibility(
-                    visible: controller.mobileloginbool.value,
-                    sliver: const MobileLoginWidget(),
-                  ),
-                ),
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      left: Get.width * 0.05,
-                      right: Get.width * 0.05,
-                      bottom: MediaQuery.of(context).viewInsets.bottom == 0
-                          ? 0
-                          : Get.width * 0.05,
-                      top: controller.currentTabIndex.value == 0
-                          ? Get.height * 0.09
-                          : 0,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const AuthCustomDivider(
-                          title: 'Login',
-                        ),
-                        const Divider(),
-                        Flexible(
-                          child: AuthSocialMediaButtons(
-                            isProcessing: (bool _processing) {
-                              controller.isAuthProcessing(_processing);
-                            },
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ),
@@ -160,132 +66,252 @@ class AuthenticationView extends GetView<AuthenticationController> {
     );
   }
 
-  Widget _buildAppBar(BuildContext context) {
-    return PaddingWrapper(
-      isSliverItem: true,
-      bottomPadding: Get.height * 0.02,
-      child: SliverToBoxAdapter(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Expanded(
-              child: RichText(
-                textScaleFactor: 1.0,
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: controller.currentTabIndex.value == 0
-                          ? "Login Here".tr
-                          : "Register Here".tr,
-                      style: Theme.of(Get.context!)
-                          .appBarTheme
-                          .titleTextStyle!
-                          .copyWith(color: Colors.green),
-                    ),
-                    const TextSpan(text: '\n'),
-                    TextSpan(
-                      text: controller.currentTabIndex.value == 0
-                          ? "Hello, Welcome".tr
-                          : "Create your account".tr,
-                      style: Theme.of(Get.context!)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w400,
-                            fontStyle: FontStyle.normal,
-                            letterSpacing: -0.28,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Card(
-              elevation: 0,
-              color: Theme.of(Get.context!).scaffoldBackgroundColor,
-              clipBehavior: Clip.antiAliasWithSaveLayer,
-              margin: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Get.width * 0.1)),
-              child: InkWell(
-                onTap: () {
-                  CountryPicker.pick(
-                    context,
-                    onContryPicked: (Country? _country) {
-                      Get.find<LocationService>().selectedCountry(_country);
-                    },
-                  );
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Material(
-                      color: Theme.of(Get.context!).scaffoldBackgroundColor,
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAliasWithSaveLayer,
-                      elevation: 2,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 2.0 * 16,
-                          minHeight: 2.0 * 16,
-                          maxWidth: 2.0 * 16,
-                          maxHeight: 2.0 * 16,
-                        ),
-                        child: controller.selectedCountry != null
-                            ? CountryPickerUtils.getDefaultFlagImage(
-                                controller.selectedCountry!,
-                              )
-                            : Center(
-                                child: CircularProgressIndicator(
-                                  color: Theme.of(Get.context!).indicatorColor,
-                                ),
-                              ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.arrow_drop_down_rounded,
-                      color: Theme.of(Get.context!).iconTheme.color,
-                      size: 30,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+  Widget _buildSkipRow(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: TextButton.icon(
+        onPressed: () {
+          String? afterLoginRoute;
+          if (Get.parameters.containsKey('then')) {
+            afterLoginRoute = Get.parameters['then'];
+          }
+          if (afterLoginRoute != null) {
+            if (afterLoginRoute == "1" || afterLoginRoute == "2") {
+              Get.find<DashboardController>().changeTab(int.tryParse(afterLoginRoute)!);
+              Get.back();
+            } else {
+              Get.back();
+            }
+          } else {
+            Get.offNamed(Routes.DASHBOARD);
+          }
+        },
+        icon: Text('Skip'.tr, style: Theme.of(context).textTheme.labelLarge),
+        label: const Icon(IconlyLight.arrow_right_2, size: 16),
+        style: TextButton.styleFrom(
+          foregroundColor: Theme.of(context).disabledColor,
+          iconColor: Theme.of(context).disabledColor,
         ),
       ),
     );
   }
 
-  Widget _buildTabButtons(BuildContext context) {
-    return SliverPadding(
-      padding: EdgeInsets.symmetric(
-        horizontal: Get.width * 0.05,
-      ),
-      sliver: SliverToBoxAdapter(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: Theme.of(context).disabledColor,
-              ),
+  Widget _buildTabBar(BuildContext context) {
+    return Obx(
+      () => Row(
+        children: [
+          Expanded(
+            child: _TabChip(
+              label: 'Login'.tr,
+              selected: controller.currentTabIndex.value == 0,
+              onTap: () => controller.changeTab(0),
             ),
           ),
-          child: TabBar(
-            controller: controller.tabController,
-            onTap: controller.changeTab,
-            tabs: [
-              Tab(
-                text: 'Login'.tr,
-              ),
-              Tab(
-                text: 'New User'.tr,
-              ),
-            ],
+          const SizedBox(width: 8),
+          Expanded(
+            child: _TabChip(
+              label: 'New User'.tr,
+              selected: controller.currentTabIndex.value == 1,
+              onTap: () => controller.changeTab(1),
+            ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
+    return Obx(() {
+      if (controller.mobileloginbool.value) {
+        return const _FormCard(child: MobileLoginWidget());
+      }
+      return _FormCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (controller.currentTabIndex.value == 0) ...[
+              Text('Welcome back'.tr, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                'Sign in to continue shopping'.tr,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const LoginWidget(),
+              const SizedBox(height: 4),
+              _buildCountryPickerRow(context),
+            ] else ...[
+              Text('Create your account'.tr, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                'Join to start shopping from local stores'.tr,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const RegisterWidget(),
+            ],
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildCountryPickerRow(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () {
+          CountryPicker.pick(
+            context,
+            onContryPicked: (Country? country) {
+              Get.find<LocationService>().selectedCountry(country);
+            },
+          );
+        },
+        icon: controller.selectedCountry != null
+            ? ClipOval(
+                child: SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CountryPickerUtils.getDefaultFlagImage(controller.selectedCountry!),
+                ),
+              )
+            : const Icon(IconlyLight.location, size: 16),
+        label: Text('Region'.tr, style: Theme.of(context).textTheme.labelLarge),
+        style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor),
+      ),
+    );
+  }
+
+  Widget _buildDivider(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Divider(color: Theme.of(context).dividerColor)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          child: Text('Or continue with'.tr, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        Expanded(child: Divider(color: Theme.of(context).dividerColor)),
+      ],
+    );
+  }
+}
+
+/// Brand mark + headline + three value props explaining what this app
+/// actually is (a multi-merchant marketplace) - the login screen previously
+/// dropped straight into a bare form with no context for a first-time
+/// visitor.
+class _IntroHeader extends StatelessWidget {
+  const _IntroHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Image.asset('assets/icons/appicon.png', width: 48, height: 48),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          'Your neighborhood market,\nnow online'.tr,
+          style: Theme.of(context).textTheme.displaySmall,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Discover stores near you, shop from multiple local merchants in one place, and get it all delivered to your door.'
+              .tr,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Wrap(
+          spacing: AppSpacing.lg,
+          runSpacing: AppSpacing.sm,
+          children: [
+            _ValueProp(icon: IconlyLight.location, label: 'Stores near your GPS location'.tr),
+            _ValueProp(icon: IconlyLight.bag_2, label: 'One cart, multiple merchants'.tr),
+            _ValueProp(icon: IconlyLight.activity, label: 'Fast delivery to your door'.tr),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ValueProp extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _ValueProp({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Icon(icon, size: 15, color: Theme.of(context).colorScheme.primary),
+        ),
+        const SizedBox(width: 8),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+}
+
+class _TabChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _TabChip({required this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      child: AnimatedContainer(
+        duration: AppDuration.fast,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? scheme.primary : Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: selected ? scheme.primary : Theme.of(context).dividerColor),
+        ),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: selected ? Colors.white : null,
+              ),
         ),
       ),
+    );
+  }
+}
+
+class _FormCard extends StatelessWidget {
+  final Widget child;
+  const _FormCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: child,
     );
   }
 }

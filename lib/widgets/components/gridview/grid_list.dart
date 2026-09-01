@@ -102,6 +102,7 @@ class GridList extends StatelessWidget {
                   productItem: productItems![index],
                   onPressed: (Product _product) =>
                       onPressed == null ? null : onPressed!(_product),
+                  showStoreName: true,
                 );
               };
         break;
@@ -173,6 +174,7 @@ class GridList extends StatelessWidget {
         return ProductCard(
           productItem: items[index],
           onPressed: onTap,
+          showStoreName: true,
         );
       },
       childCount: items.length,
