@@ -99,14 +99,6 @@ class AuthenticationView extends GetView<AuthenticationController> {
       _buildTabBar(context),
       const SizedBox(height: AppSpacing.lg),
       _buildForm(context),
-      const SizedBox(height: AppSpacing.lg),
-      _buildDivider(context),
-      const SizedBox(height: AppSpacing.md),
-      Center(
-        child: AuthSocialMediaButtons(
-          isProcessing: (bool processing) => controller.isAuthProcessing(processing),
-        ),
-      ),
     ];
   }
 
@@ -167,7 +159,34 @@ class AuthenticationView extends GetView<AuthenticationController> {
   Widget _buildForm(BuildContext context) {
     return Obx(() {
       if (controller.mobileloginbool.value) {
-        return const _FormCard(child: MobileLoginWidget());
+        return _FormCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextButton.icon(
+                onPressed: () => controller.mobileloginbool(false),
+                icon: const Icon(Icons.arrow_back, size: 16),
+                label: Text('Use email & password instead'.tr),
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).disabledColor,
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Sign in with phone'.tr, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                "We'll text you a one-time code".tr,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const MobileLoginWidget(),
+            ],
+          ),
+        );
       }
       return _FormCard(
         child: Column(
@@ -195,6 +214,21 @@ class AuthenticationView extends GetView<AuthenticationController> {
               const SizedBox(height: AppSpacing.md),
               const RegisterWidget(),
             ],
+            const SizedBox(height: AppSpacing.lg),
+            _buildDivider(context),
+            const SizedBox(height: AppSpacing.md),
+            AuthSocialMediaButtons(
+              isProcessing: (bool processing) => controller.isAuthProcessing(processing),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => controller.mobileloginbool(true),
+                icon: const Icon(Icons.phone_outlined, size: 18),
+                label: Text('Continue with phone number'.tr),
+              ),
+            ),
           ],
         ),
       );
