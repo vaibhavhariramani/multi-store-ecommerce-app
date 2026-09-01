@@ -32,11 +32,21 @@ class ProductCard extends StatelessWidget {
     this.showStoreName = false,
   }) : super(key: key);
 
+  /// The struck-through reference price - the merchant's `mrp` when it's
+  /// actually higher than what's charged, so a product with no real
+  /// discount doesn't grow a fake strikethrough.
+  double? get _strikePrice {
+    final double? mrp = productItem.mrp;
+    final double price = productItem.price ?? 0.0;
+    if (mrp == null || mrp <= price) return null;
+    return mrp;
+  }
+
   int? get _discountPercent {
-    final double? price = productItem.price;
-    final double? discount = productItem.discount;
-    if (price == null || discount == null || price <= 0) return null;
-    return (((price - discount) / price) * 100).round();
+    final double? mrp = _strikePrice;
+    final double price = productItem.price ?? 0.0;
+    if (mrp == null || mrp <= 0) return null;
+    return (((mrp - price) / mrp) * 100).round();
   }
 
   String? _dateCaption() {
@@ -61,7 +71,8 @@ class ProductCard extends StatelessWidget {
     // width, and without a self-declared size here the card collapsed to
     // zero width and rendered as an empty row.
     final double cardWidth = Responsive.value(context, mobile: 158.0, tablet: 184.0, desktop: 200.0);
-    final bool onSale = productItem.discount != null;
+    final double? strikePrice = _strikePrice;
+    final bool onSale = strikePrice != null;
     final String? caption = _dateCaption();
     final String imageUrl = (productItem.image ?? '').toString();
 
@@ -147,9 +158,7 @@ class ProductCard extends StatelessWidget {
                       Text(
                         UserService.to.getCurrency(
                           currencytype: productItem.currency_type ?? "",
-                          value: onSale
-                              ? (productItem.discount ?? 0.0)
-                              : (productItem.price ?? 0.0),
+                          value: productItem.price ?? 0.0,
                         ),
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
@@ -160,7 +169,7 @@ class ProductCard extends StatelessWidget {
                         Text(
                           UserService.to.getCurrency(
                             currencytype: productItem.currency_type ?? "",
-                            value: productItem.price ?? 0.0,
+                            value: strikePrice,
                           ),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 decoration: TextDecoration.lineThrough,

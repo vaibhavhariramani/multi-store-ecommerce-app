@@ -5,6 +5,7 @@ import 'package:tap_debouncer/tap_debouncer.dart';
 import 'package:vds_ecom/constants/constants.dart';
 
 import '../app/modules/dashboard/controllers/dashboard_controller.dart';
+import '../app/modules/dashboard/dashboard_modules/notifications/widgets/notifications_popover.dart';
 import '../app/modules/utils/pick_location/views/widgets/select_location_dialog.dart';
 import '../app/routes/app_pages.dart';
 import '../services/location_service.dart';
@@ -188,18 +189,23 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         Visibility(
           visible: showNotificationButton,
-          child: IconButton(
-            icon: Icon(
-              IconlyLight.notification,
-              color: Theme.of(context).appBarTheme.iconTheme?.color,
+          // `Builder` gives a context scoped to just this icon button, so
+          // NotificationsPopover.show can find its RenderBox to anchor the
+          // dropdown - the outer `context` belongs to the whole AppBar.
+          child: Builder(
+            builder: (BuildContext iconContext) => IconButton(
+              icon: Icon(
+                IconlyLight.notification,
+                color: Theme.of(context).appBarTheme.iconTheme?.color,
+              ),
+              onPressed: () => NotificationsPopover.show(iconContext),
+              color: Colors.transparent,
+              focusColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              splashColor: Colors.transparent,
+              disabledColor: Colors.transparent,
+              highlightColor: Colors.transparent,
             ),
-            onPressed: () => Get.toNamed(Routes.NOTIFICATIONS),
-            color: Colors.transparent,
-            focusColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            splashColor: Colors.transparent,
-            disabledColor: Colors.transparent,
-            highlightColor: Colors.transparent,
           ),
         ),
         Visibility(

@@ -52,6 +52,16 @@ class StorefrontTheme {
   final String buttonStyle;
   final String fontFamily;
 
+  // Optional dark-mode palette - null (not an empty-string default like the
+  // light fields above) means "not configured", so StoreThemeBuilder knows
+  // to auto-derive a dark palette from the light one above rather than
+  // treating an absent value as a real color choice.
+  final String? darkPrimaryColor;
+  final String? darkSecondaryColor;
+  final String? darkAccentColor;
+  final String? darkBackgroundColor;
+  final String? darkTextColor;
+
   // Defaults match this app's own brand palette (AppTheme.brandSeed /
   // brandSeedDark in lib/themes/app_theme.dart) so a merchant who never
   // customizes their storefront still gets a cohesive, Shopify-green look
@@ -65,6 +75,11 @@ class StorefrontTheme {
     this.borderRadius = 10,
     this.buttonStyle = 'rounded',
     this.fontFamily = 'System Default',
+    this.darkPrimaryColor,
+    this.darkSecondaryColor,
+    this.darkAccentColor,
+    this.darkBackgroundColor,
+    this.darkTextColor,
   });
 
   factory StorefrontTheme.fromJson(Map<String, dynamic>? j) => StorefrontTheme(
@@ -76,6 +91,11 @@ class StorefrontTheme {
         borderRadius: int.tryParse(j?['borderRadius']?.toString() ?? '') ?? 10,
         buttonStyle: j?['buttonStyle']?.toString() ?? 'rounded',
         fontFamily: j?['fontFamily']?.toString() ?? 'System Default',
+        darkPrimaryColor: j?['darkPrimaryColor']?.toString(),
+        darkSecondaryColor: j?['darkSecondaryColor']?.toString(),
+        darkAccentColor: j?['darkAccentColor']?.toString(),
+        darkBackgroundColor: j?['darkBackgroundColor']?.toString(),
+        darkTextColor: j?['darkTextColor']?.toString(),
       );
 }
 

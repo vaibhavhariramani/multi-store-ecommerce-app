@@ -12,6 +12,7 @@ import 'app/routes/app_pages.dart';
 import 'firebase_options.dart';
 import 'services/address_service.dart';
 import 'services/data_service.dart';
+import 'services/notification_service.dart';
 import 'services/theme_service.dart';
 import 'services/user_service.dart';
 import 'themes/app_theme.dart';
@@ -76,5 +77,6 @@ class RootBinding implements Bindings {
     Get.put(AddressService(), permanent: true);
     Get.put(DataService(), permanent: true);
     Get.put(CartController(), permanent: true);
+    Get.put(NotificationService(), permanent: true);
   }
 }

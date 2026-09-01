@@ -11,6 +11,7 @@ abstract class Routes {
   static const ERROR = _Paths.ERROR;
   static const DASHBOARD = _Paths.DASHBOARD;
   static const SUB_MENU = _Paths.SUB_MENU;
+  static const HOT_DEALS = _Paths.HOT_DEALS;
   static const MAGAZINE_DETAILS = _Paths.MAGAZINE_DETAILS;
   static const HOME = _Paths.HOME;
   static const PROFILE = _Paths.PROFILE;
@@ -50,6 +51,7 @@ abstract class _Paths {
   static const ERROR = '/error';
   static const DASHBOARD = '/dashboard';
   static const SUB_MENU = '/sub-menu';
+  static const HOT_DEALS = '/hot-deals';
   static const MAGAZINE_DETAILS = '/magazine-details';
   static const HOME = '/home';
   static const PROFILE = '/profile';

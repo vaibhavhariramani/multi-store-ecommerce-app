@@ -13,22 +13,32 @@ class ProductDetailsController extends GetxController {
 
   final CartController _cartController = CartController.to;
 
-  bool get onSale => selectedProduct.value?.discount != null;
+  /// Strikethrough reference price - the merchant's `mrp`, only when it's
+  /// actually higher than what's charged (`price`).
+  double? get _strikePrice {
+    final double? mrp = selectedProduct.value?.mrp;
+    final double price = selectedProduct.value?.price ?? 0.0;
+    if (mrp == null || mrp <= price) return null;
+    return mrp;
+  }
 
+  bool get onSale => _strikePrice != null;
+
+  /// The struck-through MRP - used by the view as the "before" price.
   String get formattedPrice => UserService.to.getCurrency(
+        currencytype: selectedProduct.value?.currency_type ?? "",
+        value: _strikePrice ?? selectedProduct.value?.price ?? 0.0,
+      );
+
+  /// The real, currently-charged price - bold/highlighted in the view.
+  String get formattedDiscount => UserService.to.getCurrency(
         currencytype: selectedProduct.value?.currency_type ?? "",
         value: selectedProduct.value?.price ?? 0.0,
       );
 
-  String get formattedDiscount => UserService.to.getCurrency(
-        currencytype: selectedProduct.value?.currency_type ?? "",
-        value: selectedProduct.value?.discount ?? 0.0,
-      );
-
   String get formattedSaved => UserService.to.getCurrency(
         currencytype: selectedProduct.value?.currency_type ?? "",
-        value: (selectedProduct.value?.price ?? 0.0) -
-            (selectedProduct.value?.discount ?? selectedProduct.value?.price ?? 0.0),
+        value: (_strikePrice ?? 0.0) - (selectedProduct.value?.price ?? 0.0),
       );
 
   int get quantityInCart {

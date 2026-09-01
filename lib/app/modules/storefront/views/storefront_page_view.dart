@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../../models/storefront/storefront_config.dart';
 import '../bindings/storefront_binding.dart';
 import '../state/store_context.dart';
+import '../theme/store_theme_builder.dart';
 import 'storefront_unavailable_view.dart';
 
 /// Renders one `CustomPage`'s content - a fixed set of 3 block types
@@ -16,12 +17,14 @@ class StorefrontPageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final StoreContext storeContext = currentStoreContext();
     final String slug = Get.parameters['slug'] ?? '';
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Obx(() {
       if (storeContext.status.value != StoreStatus.active) {
         return Scaffold(body: StorefrontUnavailableView(storeContext: storeContext));
       }
-      final ThemeData theme = storeContext.theme.value!;
+      final ThemeData theme =
+          StoreThemeBuilder.build(storeContext.config.value!.theme, isDark: isDark);
 
       final CustomPage? page = storeContext.config.value!.pages
           .cast<CustomPage?>()

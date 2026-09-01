@@ -75,6 +75,14 @@ class Product {
     return _price;
   }
 
+  /// The merchant's original/reference price - the amount shown struck
+  /// through when it's higher than [price] (the actual, currently-charged
+  /// amount). Parsed from Firestore's `mrp` field since it first landed in
+  /// `fromJson`, but never exposed until now.
+  double? get mrp {
+    return _mrp;
+  }
+
   String? get name {
     return _name;
   }
