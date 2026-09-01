@@ -8,6 +8,7 @@ import '../../../../../../widgets/custom_appbar.dart';
 import '../../../../../../widgets/detail_page_bottom_bar.dart';
 import '../../../../../routes/app_pages.dart';
 import '../../../../utils/responsive.dart';
+import '../../../../utils/share_util.dart';
 import '../../../../utils/shimmer_files/shimmer_helper.dart';
 import '../../../../utils/wrapper_files/scroll_wrapper.dart';
 import '../controllers/product_details_controller.dart';
@@ -22,6 +23,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
         appBar: CustomAppBar(
           currentPage: Routes.PRODUCT_DETAILS,
           title: controller.selectedProduct.value?.name ?? '',
+          extraActions: _buildShareAction(),
         ),
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
@@ -42,6 +44,19 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
         ],
       ),
     );
+  }
+
+  List<Widget>? _buildShareAction() {
+    final product = controller.selectedProduct.value;
+    final String? shopId = product?.shop_id;
+    final String? productId = product?.id ?? product?.barcode;
+    if (shopId == null || shopId.isEmpty || productId == null || productId.isEmpty) return null;
+    return [
+      ShareIconButton(
+        url: ShareUtil.productLink(shopId, productId),
+        text: product?.name,
+      ),
+    ];
   }
 
   Widget _buildNarrowLayout(BuildContext context) {

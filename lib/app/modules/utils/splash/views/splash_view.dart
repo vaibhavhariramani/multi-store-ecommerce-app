@@ -18,7 +18,7 @@ class SplashView extends GetView<SplashController> {
       backgroundColor: AppTheme.brandSeed,
       body: const Center(
         child: Text(
-          "Murlipura Market",
+          "Local Bazaar",
           style: TextStyle(
             fontSize: 40,
             color: Colors.white,

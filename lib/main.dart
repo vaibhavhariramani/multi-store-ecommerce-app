@@ -46,7 +46,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'VDS Ecom',
+      title: 'Local Bazaar',
       theme: LightAppTheme.themeData,
       darkTheme: DarkAppTheme.themeData,
       themeMode: AppThemeMode.load(),

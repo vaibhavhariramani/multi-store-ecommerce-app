@@ -34,7 +34,10 @@ class PickLocationController extends GetxController {
   bool get isAuto => mode == LocationPickerType.Auto;
   bool get isMap => mode == LocationPickerType.Map;
 
-  final Rx<LatLng> mapCenter = const LatLng(28.6139, 77.2090).obs;
+  // Default to Murlipura, Jaipur (this app's seeded market area) rather than
+  // an arbitrary city, so a first-time picker starts somewhere relevant
+  // instead of Delhi.
+  final Rx<LatLng> mapCenter = const LatLng(26.9720704, 75.7629849).obs;
   final RxString mapAddress = ''.obs;
   Timer? _mapDebounce;
 

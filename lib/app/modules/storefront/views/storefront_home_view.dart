@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../../models/storefront/storefront_config.dart';
 import '../../../routes/app_pages.dart';
 import '../../utils/responsive.dart';
+import '../../utils/share_util.dart';
 import '../bindings/storefront_binding.dart';
 import '../navigation/storefront_action_handler.dart';
 import '../renderer/storefront_renderer.dart';
@@ -58,6 +59,12 @@ class StorefrontHomeView extends StatelessWidget {
               ],
             ),
             actions: [
+              ShareIconButton(
+                url: ShareUtil.storeLink(storeContext.shop.value!.id!),
+                text: config.branding.storeName.isNotEmpty
+                    ? config.branding.storeName
+                    : storeContext.shop.value?.name,
+              ),
               IconButton(
                 tooltip: 'Account'.tr,
                 icon: const Icon(Icons.person_outline),
