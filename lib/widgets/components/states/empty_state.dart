@@ -31,7 +31,22 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40, color: Theme.of(context).disabledColor),
+            // A soft tinted circle behind the glyph, not a bare gray icon -
+            // a small, common touch that keeps "nothing here" from reading
+            // as a dead end rather than a normal, expected state.
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Theme.of(context).colorScheme.primary.withOpacity(0.08),
+              ),
+              child: Icon(
+                icon,
+                size: 32,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               title.tr,

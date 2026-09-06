@@ -1,6 +1,7 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:get/get.dart';
@@ -28,7 +29,14 @@ class UserService extends GetxService {
   /// Firebase Auth is the single source of truth for session state - a user
   /// is logged in the moment Firebase says so, independent of whether their
   /// Firestore profile (`amplifyUser`) has finished loading yet.
-  bool get isLoggedIn => _auth.currentUser != null;
+  ///
+  /// Reads the reactive `firebaseUser` (kept in sync via `userChanges()`)
+  /// rather than `_auth.currentUser` directly - the latter is a plain field
+  /// read, so an `Obx` checking `isLoggedIn` would never re-run when auth
+  /// state changed elsewhere (e.g. logging in from a different tab), and a
+  /// screen already mounted before login stayed stuck on its signed-out
+  /// state until the whole page was rebuilt from scratch.
+  bool get isLoggedIn => firebaseUser.value != null;
 
   String _errorText = "";
 
@@ -44,6 +52,11 @@ class UserService extends GetxService {
   /// the splash screen can gate navigation on just the (fast, local) auth
   /// state without waiting on a Firestore round trip for the profile too.
   Future<User?> resolveCurrentUser() => _auth.authStateChanges().first;
+
+  /// Firebase Auth's synchronously-cached user, already restored from disk
+  /// by the time Flutter's first frame renders. Used as a fallback when
+  /// [resolveCurrentUser] takes too long to resolve via its stream.
+  User? get currentUser => _auth.currentUser;
 
   Future<bool> globalLogin({
     required String loginby,
@@ -71,7 +84,14 @@ class UserService extends GetxService {
 
   Future<void> _ensureGoogleSignInInitialized() async {
     if (_googleSignInInitialized || kIsWeb) return;
-    await _googleSignIn.initialize();
+    // GoogleService-Info.plist isn't bundled as an Xcode resource in this
+    // project, so the native SDK can't auto-discover GIDClientID from it -
+    // it must come from Dart. Pulling it from the already-initialized
+    // Firebase app (rather than hardcoding it) guarantees it matches
+    // whichever Firebase project firebase_options.dart actually points at.
+    await _googleSignIn.initialize(
+      clientId: Firebase.app().options.iosClientId,
+    );
     _googleSignInInitialized = true;
   }
 
@@ -122,11 +142,17 @@ class UserService extends GetxService {
           return userCredential;
         }
 
-        await _ensureGoogleSignInInitialized();
+        try {
+          await _ensureGoogleSignInInitialized();
+        } catch (e) {
+          debugPrint('[GOOGLE_SIGNIN_DEBUG] initialize() failed: $e');
+          rethrow;
+        }
         GoogleSignInAccount? googleSignInAccount;
         try {
           googleSignInAccount = await _googleSignIn.authenticate();
         } on GoogleSignInException catch (e) {
+          debugPrint('[GOOGLE_SIGNIN_DEBUG] GoogleSignInException code=${e.code} description=${e.description} details=${e.details}');
           if (e.code != GoogleSignInExceptionCode.canceled) {
             _errorText = e.description ?? 'Google sign-in failed.'.tr;
           }
@@ -155,8 +181,10 @@ class UserService extends GetxService {
         }
       }
     } on FirebaseAuthException catch (e) {
+      debugPrint('[GOOGLE_SIGNIN_DEBUG] FirebaseAuthException code=${e.code} message=${e.message}');
       _errorText = _messageForAuthError(e);
     } catch (e) {
+      debugPrint('[GOOGLE_SIGNIN_DEBUG] uncaught: $e');
       _errorText = e.toString();
     }
     return null;

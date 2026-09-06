@@ -49,10 +49,10 @@ class PickLocationController extends GetxController {
     if (isAuto) {
       useCurrentLocation();
     } else if (isMap) {
-      final LocationData? current = _locationService.currentLocation.value;
-      if (current?.latitude != null && current?.longitude != null) {
-        mapCenter.value = LatLng(current!.latitude!, current.longitude!);
-      }
+      // Always starts at Murlipura (the default above), not the device's
+      // live GPS fix - a customer picking a delivery address on the map
+      // wants to start from this app's actual market area and drag/search
+      // from there, not wherever their phone happens to be right now.
       _reverseGeocodeMapCenter();
     }
   }

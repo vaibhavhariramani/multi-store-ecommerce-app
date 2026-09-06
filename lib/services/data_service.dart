@@ -10,15 +10,18 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
+import 'package:geolocator/geolocator.dart' as geo_locator;
 import 'package:http/http.dart' as http;
 
 import '../app/routes/app_pages.dart';
+import '../models/Address.dart';
 import '../models/AdvertisementBanner.dart';
 import '../models/Magazines.dart';
 import '../models/Product.dart';
 import '../models/Shop.dart';
 import '../models/ShopCategory.dart';
 import '../models/Users.dart';
+import 'address_service.dart';
 import 'location_service.dart';
 import 'user_service.dart';
 
@@ -34,6 +37,19 @@ class DataService extends GetxService {
   final storageref = FirebaseStorage.instance;
 
   Users? get user => _userService.amplifyUser.value;
+
+  /// True when [getAllNerbyShops] found nothing within [_nearbyRadiusKm] of
+  /// the customer's location and fell back to [_fallbackRegionLat]/
+  /// [_fallbackRegionLng] instead - lets Home show "no stores near you, here
+  /// are some from Jaipur" rather than silently substituting the list.
+  final RxBool isShowingFallbackRegionShops = false.obs;
+
+  static const double _nearbyRadiusKm = 50;
+  // Jaipur, Rajasthan - the marketplace's original launch city, used as a
+  // reasonable default region when nothing is nearby the customer yet
+  // (e.g. a brand new city with no onboarded merchants).
+  static const double _fallbackRegionLat = 26.9124;
+  static const double _fallbackRegionLng = 75.7873;
 
   final RxList<ShopCategory> allCategories = RxList<ShopCategory>();
   final RxList<Shop> allNearbyShops = RxList<Shop>();
@@ -70,6 +86,8 @@ class DataService extends GetxService {
     _categoriesCachedAt = null;
     _nearbyShopsCache = null;
     _nearbyShopsCachedAt = null;
+    _nearbyShopsCacheOriginLat = null;
+    _nearbyShopsCacheOriginLng = null;
     _productsCache = null;
     _productsCachedAt = null;
   }
@@ -103,9 +121,22 @@ class DataService extends GetxService {
     allFavoriteShops.clear();
   }
 
-  Future<List<AdvertisementBanner?>> getAllNearbyAdBanners({bool forceRefresh = false}) async {
-    if (!forceRefresh && _bannersCache != null && _isFresh(_bannersCachedAt)) return _bannersCache!;
-    // print(_locationServices.currentLocation.value?.longitude);
+  /// [regionCity], when given, leads with banners tagged for that region
+  /// (`area` field matching, case-insensitively) followed by banners with
+  /// no `area` at all (shown everywhere) - e.g. Galway's "Welcome to
+  /// Galway Market" banner plus the marketplace's generic promos, but
+  /// never Jaipur's own regional banner while browsing Galway. Skips the
+  /// cache when scoped, same reasoning as [getAllProducts]: which banners
+  /// count as "for this region" changes the moment the customer switches
+  /// address.
+  Future<List<AdvertisementBanner?>> getAllNearbyAdBanners({
+    bool forceRefresh = false,
+    String? regionCity,
+  }) async {
+    final bool isScoped = regionCity != null && regionCity.isNotEmpty;
+    if (!isScoped && !forceRefresh && _bannersCache != null && _isFresh(_bannersCachedAt)) {
+      return _bannersCache!;
+    }
     try {
       final CollectionReference bannerCollection =
           FirebaseFirestore.instance.collection('Banners');
@@ -116,10 +147,29 @@ class DataService extends GetxService {
           .map((doc) =>
               AdvertisementBanner.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
-      // allNearbyAdBanners.addAll(listOfbanners as Iterable<AdvertisementBanner>);
+
+      if (isScoped) {
+        final String wantedRegion = regionCity.toLowerCase();
+        listOfbanners = listOfbanners.where((AdvertisementBanner? b) {
+          final String? area = b?.area;
+          if (area == null || area.isEmpty) return true; // global, always shown
+          return area.toLowerCase() == wantedRegion;
+        }).toList()
+          // Region-specific banners (like the "Welcome to X" one) lead the
+          // carousel; global promos fill in after.
+          ..sort((a, b) {
+            final bool aRegional = (a?.area ?? '').isNotEmpty;
+            final bool bRegional = (b?.area ?? '').isNotEmpty;
+            if (aRegional == bRegional) return 0;
+            return aRegional ? -1 : 1;
+          });
+      }
+
       print("List of Banners fetched from firebase ${listOfbanners}");
-      _bannersCache = listOfbanners;
-      _bannersCachedAt = DateTime.now();
+      if (!isScoped) {
+        _bannersCache = listOfbanners;
+        _bannersCachedAt = DateTime.now();
+      }
       return listOfbanners;
     } on Exception catch (e) {
       print('Firebase api error : $e');
@@ -164,8 +214,23 @@ class DataService extends GetxService {
     }
   }
 
+  double? _nearbyShopsCacheOriginLat;
+  double? _nearbyShopsCacheOriginLng;
+
   Future<List<Shop?>> getAllNerbyShops({bool forceRefresh = false}) async {
-    if (!forceRefresh && _nearbyShopsCache != null && _isFresh(_nearbyShopsCachedAt)) {
+    final Address? currentDefaultAddress = AddressService.to.defaultAddress;
+    final double? currentOriginLat =
+        currentDefaultAddress?.latitude ?? _locationServices.currentLocation.value?.latitude;
+    final double? currentOriginLng =
+        currentDefaultAddress?.longitude ?? _locationServices.currentLocation.value?.longitude;
+    // The TTL cache is for repeat visits to the *same* location within a
+    // few minutes (Home re-fetching on every rebuild) - not across a
+    // location switch. Without this check, picking "Murlipura" right after
+    // "Galway" would silently keep showing Galway's cached results for up
+    // to 3 more minutes.
+    final bool originChanged =
+        currentOriginLat != _nearbyShopsCacheOriginLat || currentOriginLng != _nearbyShopsCacheOriginLng;
+    if (!forceRefresh && !originChanged && _nearbyShopsCache != null && _isFresh(_nearbyShopsCachedAt)) {
       return _nearbyShopsCache!;
     }
     print("-------------------------------------------------");
@@ -177,16 +242,60 @@ class DataService extends GetxService {
       print(shopsCollection);
       QuerySnapshot querySnapshot = await shopsCollection.limit(50).get();
       print(querySnapshot.docs.toString());
-      List<Shop?> listOfShops = querySnapshot.docs
+      List<Shop> listOfShops = querySnapshot.docs
           .map((doc) => Shop.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
 
-      // Iterable<Shop> iterableListOfShops = listOfShops.cast<Shop>();
+      // The dev/seed data in this Firestore project has repeated the same
+      // shop as multiple documents (same ShopId, identical fields) - dedupe
+      // by id so "Shops near me" doesn't show the same store several times
+      // in a row regardless of what's actually stored server-side.
+      final Set<String> seenShopIds = <String>{};
+      listOfShops = listOfShops.where((Shop shop) {
+        final String? id = shop.id;
+        if (id == null || id.isEmpty) return true;
+        return seenShopIds.add(id);
+      }).toList();
 
-      print("List of Shops fetched from firebase ${listOfShops}");
-      _nearbyShopsCache = listOfShops;
+      // Saved default address wins over live GPS - a customer who picked
+      // "Murlipura, Jaipur" as their delivery address expects Jaipur's
+      // stores regardless of where their phone currently is.
+      final double? originLat = currentOriginLat;
+      final double? originLng = currentOriginLng;
+
+      List<Shop> result;
+      if (originLat == null || originLng == null) {
+        // No location signal at all yet (permission still pending) - show
+        // everything rather than an empty screen while that resolves.
+        result = listOfShops;
+        isShowingFallbackRegionShops(false);
+      } else {
+        final List<Shop> nearby =
+            _withinRadius(listOfShops, originLat, originLng, _nearbyRadiusKm);
+        if (nearby.isNotEmpty) {
+          result = nearby;
+          isShowingFallbackRegionShops(false);
+        } else {
+          final List<Shop> fallback = _withinRadius(
+            listOfShops,
+            _fallbackRegionLat,
+            _fallbackRegionLng,
+            _nearbyRadiusKm,
+          );
+          // Even the fallback region can come up empty on a near-empty dev
+          // database - fall through to "everything" rather than show
+          // nothing at all.
+          result = fallback.isNotEmpty ? fallback : listOfShops;
+          isShowingFallbackRegionShops(fallback.isNotEmpty);
+        }
+      }
+
+      print("List of Shops fetched from firebase $result");
+      _nearbyShopsCache = result;
       _nearbyShopsCachedAt = DateTime.now();
-      return listOfShops;
+      _nearbyShopsCacheOriginLat = originLat;
+      _nearbyShopsCacheOriginLng = originLng;
+      return result;
     } on Exception catch (e) {
       print('firebase API error: $e');
       return []; // Return an empty list when an exception occurs
@@ -194,6 +303,35 @@ class DataService extends GetxService {
       print('Error: $e');
       return []; // Return an empty list when an exception occurs
     }
+  }
+
+  /// Shops with valid coordinates within [radiusKm] of (originLat, originLng),
+  /// nearest first. Shops with unparseable/missing lat-lng (placeholder rows
+  /// like `latitude: "latitude"`) are excluded rather than treated as
+  /// distance-zero, which would otherwise wrongly pin them to the top of
+  /// every list regardless of where they actually are.
+  List<Shop> _withinRadius(
+    List<Shop> shops,
+    double originLat,
+    double originLng,
+    double radiusKm,
+  ) {
+    final List<MapEntry<Shop, double>> withDistance = shops
+        .where((Shop shop) => shop.lat != null && shop.lon != null)
+        .map((Shop shop) => MapEntry(
+              shop,
+              geo_locator.Geolocator.distanceBetween(
+                    originLat,
+                    originLng,
+                    shop.lat!,
+                    shop.lon!,
+                  ) /
+                  1000,
+            ))
+        .where((MapEntry<Shop, double> entry) => entry.value <= radiusKm)
+        .toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+    return withDistance.map((MapEntry<Shop, double> entry) => entry.key).toList();
   }
 
   final Map<String, Shop?> _shopByIdCache = {};
@@ -249,17 +387,37 @@ class DataService extends GetxService {
     }
   }
 
-  Future<List<Product?>> getAllProducts({bool forceRefresh = false}) async {
-    if (!forceRefresh && _productsCache != null && _isFresh(_productsCachedAt)) {
+  /// [shopIds], when given, scopes this to products from just those shops
+  /// (Firestore `whereIn`, capped at 30 values) instead of the entire
+  /// marketplace catalog - used by Home's "Hot Deals" so it only ever shows
+  /// products from shops actually near the customer, matching
+  /// [getAllNerbyShops]'s own location filtering. Skips the TTL cache in
+  /// that case, since which shops count as "nearby" can change the moment
+  /// the customer switches address - a stale cached global list has no way
+  /// to reflect that. The unscoped path (marketplace-wide Browse Products)
+  /// keeps the cache as before.
+  Future<List<Product?>> getAllProducts({
+    bool forceRefresh = false,
+    List<String>? shopIds,
+  }) async {
+    final bool isScoped = shopIds != null && shopIds.isNotEmpty;
+    if (!isScoped && !forceRefresh && _productsCache != null && _isFresh(_productsCachedAt)) {
       return _productsCache!;
     }
+    if (isScoped && shopIds.isEmpty) return [];
     print("-------------------------------------------------");
     print("Fetching List of Products Request triggered");
     print("***************************");
     List<Product?> listOfProducts = [];
     try {
-      final CollectionReference productsCollection =
-          FirebaseFirestore.instance.collection('Products');
+      Query productsCollection = FirebaseFirestore.instance.collection('Products');
+      if (isScoped) {
+        // Firestore caps whereIn at 30 values - fine here since a
+        // "nearby" set is always a small handful of local shops, never the
+        // whole marketplace.
+        productsCollection =
+            productsCollection.where('shopId', whereIn: shopIds.take(30).toList());
+      }
       print(productsCollection);
       QuerySnapshot querySnapshot = await productsCollection.limit(50).get();
       print(querySnapshot.docs.toString());
@@ -287,8 +445,10 @@ class DataService extends GetxService {
       // Iterable<Product> iterableListOfProducts = listOfProducts.cast<Product>();
       print("length of list of products: " + listOfProducts.length.toString());
       // print("List of Products fetched from firebase ${listOfProducts}");
-      _productsCache = listOfProducts;
-      _productsCachedAt = DateTime.now();
+      if (!isScoped) {
+        _productsCache = listOfProducts;
+        _productsCachedAt = DateTime.now();
+      }
       return listOfProducts;
     } on Exception catch (e) {
       print('Amplify api error : $e');
@@ -300,14 +460,23 @@ class DataService extends GetxService {
   }
 
   Future<List<Shop>> getShopsByCategory({required String categoryId}) async {
-    List<Shop> _allShops = [];
-    try {} on Exception catch (e) {
-      print('Amplify api error : $e');
+    // This was a stub left over from the pre-Firebase (Amplify) backend -
+    // it always returned an empty list, which is why tapping any category
+    // ("Personal care near me" etc.) showed no shops regardless of what was
+    // actually in Firestore.
+    try {
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('Shops')
+          .where('ShopCategory', isEqualTo: categoryId)
+          .limit(50)
+          .get();
+      return querySnapshot.docs
+          .map((doc) => Shop.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
     } catch (e) {
-      print('error : $e');
+      print('getShopsByCategory error: $e');
+      return [];
     }
-
-    return _allShops;
   }
 
   Future<List<Shop>> getShopsById({required String shopId}) async {
