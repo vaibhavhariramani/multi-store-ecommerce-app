@@ -12,6 +12,8 @@ import 'package:vds_ecom/app/routes/app_pages.dart';
 import 'package:vds_ecom/models/ProductDealType.dart';
 import 'package:vds_ecom/models/list_type.dart';
 import 'package:vds_ecom/models/shimmer_shape_type.dart';
+import 'package:vds_ecom/services/data_service.dart';
+import 'package:vds_ecom/themes/app_theme.dart';
 import 'package:vds_ecom/widgets/components/loaders/horizontal_list_loader.dart';
 import 'package:vds_ecom/widgets/custom_appbar.dart';
 import '../controllers/home_controller.dart';
@@ -36,7 +38,7 @@ class HomeView extends GetView<HomeController> {
             showLoadingIcon: true,
           ),
           ..._buildCatgoriesRow(),
-          ..._buildNerbyShopsRow(),
+          ..._buildNerbyShopsRow(context),
           // ..._buildMagazinesRow(),
           ..._buildTodaysOfferProductsRow(),
           const SliverBottomSpacer(),
@@ -60,6 +62,17 @@ class HomeView extends GetView<HomeController> {
               color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: Theme.of(context).dividerColor),
+              // A soft lift, not a hairline border alone, is what reads as
+              // "tappable surface floating above the page" rather than just
+              // an outlined box - the primary entry point on Home is worth
+              // the one deliberate exception to the app's flat-card norm.
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Row(
               children: [
@@ -87,8 +100,11 @@ class HomeView extends GetView<HomeController> {
         visible: controller.shopCategories.isNotEmpty,
         sliver: ContentTitle(
           title: 'Categories'.tr,
-          topSpacing: Get.height * 0.03,
-          bottomSpacing: Get.height * 0.02,
+          // Fixed spacing tokens, not screen-height percentages - the old
+          // Get.height * 0.03 rhythm compressed noticeably on shorter
+          // devices and ballooned on tablets instead of staying consistent.
+          topSpacing: AppSpacing.lg,
+          bottomSpacing: AppSpacing.md,
         ),
       ),
       SliverVisibility(
@@ -121,14 +137,14 @@ class HomeView extends GetView<HomeController> {
     ];
   }
 
-  List<Widget> _buildNerbyShopsRow() {
+  List<Widget> _buildNerbyShopsRow(BuildContext context) {
     return [
       SliverVisibility(
         visible: controller.nerbyShops.isNotEmpty,
         sliver: ContentTitle(
           title: 'Shops near me'.tr,
-          topSpacing: Get.height * 0.03,
-          bottomSpacing: Get.height * 0.005,
+          topSpacing: AppSpacing.lg,
+          bottomSpacing: AppSpacing.xs,
           onPressed: () {
             Get.toNamed(
               Routes.SUB_MENU,
@@ -145,6 +161,27 @@ class HomeView extends GetView<HomeController> {
         visible: controller.nerbyShops.isEmpty,
         sliver: const HorizontalListLoader(
           showIcon: true,
+        ),
+      ),
+      // Read directly, not through a nested Obx - this whole view is
+      // already inside HomeView's own top-level Obx, which picks up this
+      // reactive read the same way.
+      SliverVisibility(
+        visible: controller.nerbyShops.isNotEmpty &&
+            DataService.to.isShowingFallbackRegionShops.value,
+        sliver: PaddingWrapper(
+          isSliverItem: true,
+          topPadding: 0,
+          bottomPadding: 8,
+          child: SliverToBoxAdapter(
+            child: Text(
+              'No stores near your location yet - showing stores from Jaipur.'
+                  .tr,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+            ),
+          ),
         ),
       ),
       SliverVisibility(
@@ -166,8 +203,8 @@ class HomeView extends GetView<HomeController> {
         visible: controller.offerMagazines.isNotEmpty,
         sliver: ContentTitle(
           title: 'Offer Magazine'.tr,
-          topSpacing: Get.height * 0.03,
-          bottomSpacing: Get.height * 0.005,
+          topSpacing: AppSpacing.lg,
+          bottomSpacing: AppSpacing.xs,
           onPressed: () {
             Get.toNamed(
               Routes.SUB_MENU,
@@ -210,8 +247,8 @@ class HomeView extends GetView<HomeController> {
         visible: controller.todaysHotDealProducts.isNotEmpty,
         sliver: ContentTitle(
           title: "Hot Deals".tr,
-          topSpacing: Get.height * 0.03,
-          bottomSpacing: Get.height * 0.005,
+          topSpacing: AppSpacing.lg,
+          bottomSpacing: AppSpacing.xs,
           onPressed: () {
             Get.toNamed(
               Routes.HOT_DEALS,

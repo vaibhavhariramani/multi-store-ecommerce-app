@@ -83,9 +83,24 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           //         radius: 20),
           //   )
           ? IconButton(
-              icon: Image.asset(
-                "assets/icons/location_circle_outlined.png",
-                scale: 1,
+              // Was a hardcoded red PNG asset, clashing with the brand's
+              // green palette everywhere else - a themed icon matches (and
+              // follows dark mode) instead.
+              icon: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 1.4,
+                  ),
+                ),
+                child: Icon(
+                  IconlyLight.location,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
               onPressed: () => Get.dialog(
                 const SelectLocationDialog(),
@@ -273,6 +288,16 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
+  /// A static "Hello" reads flat next to a name every single visit - the
+  /// time-of-day variant is a small, free touch of personality other
+  /// premium shopping apps use for the same greeting slot.
+  String _timeOfDayGreeting() {
+    final int hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning'.tr;
+    if (hour < 17) return 'Good afternoon'.tr;
+    return 'Good evening'.tr;
+  }
+
   Widget _buildHomeTitle(context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,14 +309,18 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            Flexible(
+              child: Text(
               !UserService.to.isLoggedIn || title == ''
                   ? 'Welcome'.tr
-                  : 'Hello'.tr + ' ' + title.toTitleCase(),
+                  : '${_timeOfDayGreeting()} ${title.toTitleCase()}',
               textScaleFactor: 1.0,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppBarTheme.of(context).titleTextStyle?.copyWith(
                     fontSize: 20,
                   ),
+              ),
             ),
             Padding(
               padding: EdgeInsets.only(top: Get.height * 0.003),

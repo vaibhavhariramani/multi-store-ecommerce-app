@@ -65,11 +65,15 @@ class CircleButton extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             SizedBox(
-              width: _diameter + 12,
+              // Wide enough for two lines to break at a word boundary - at
+              // just diameter+12, a single 12-letter word like
+              // "Departmental" doesn't fit on either line and gets
+              // hyphen-free split mid-word ("Departmenta" / "l").
+              width: _diameter + 24,
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w500,

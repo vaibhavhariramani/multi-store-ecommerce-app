@@ -11,10 +11,11 @@ class Shop {
   String? _phonepinID;
   String? _usersID;
   String? _shopcategoryID;
+  String? _city;
   List<Product>? _ProductsShop;
   // List<UserShopReview>? _UserShopReviews;
-  String? _lon;
-  String? _lat;
+  double? _lon;
+  double? _lat;
   String? _phy_address;
   // List<UserShopFavourite>? _UserShopFavourites;
   String? _url;
@@ -49,9 +50,10 @@ class Shop {
     String? phonePinID,
     String? usersID,
     String? shopcategoryID,
+    String? city,
     List<Product>? ProductsShop,
-    String? lon,
-    String? lat,
+    double? lon,
+    double? lat,
     String? phyAddress,
     // List<UserShopFavourite>? _UserShopFavourites;
     String? url,
@@ -77,6 +79,7 @@ class Shop {
     _phonepinID = phonePinID;
     _usersID = usersID;
     _shopcategoryID = shopcategoryID;
+    _city = city;
     _ProductsShop = ProductsShop;
     _lon = lon;
     _lat = lat;
@@ -138,6 +141,10 @@ class Shop {
     return _shopcategoryID;
   }
 
+  String? get city {
+    return _city;
+  }
+
   List<Product>? get ProductsShop {
     return _ProductsShop;
   }
@@ -146,11 +153,11 @@ class Shop {
   //   return _UserShopReviews;
   // }
 
-  String? get lon {
+  double? get lon {
     return _lon;
   }
 
-  String? get lat {
+  double? get lat {
     return _lat;
   }
 
@@ -206,9 +213,10 @@ class Shop {
       phonePinID: data['phonePinId'],
       usersID: '',
       shopcategoryID: data['ShopCategory'],
+      city: data['City'],
       ProductsShop: <Product>[],
-      lon: data['longitude'],
-      lat: data['latitude'],
+      lon: _parseCoordinate(data['longitude']),
+      lat: _parseCoordinate(data['latitude']),
       phyAddress: data['address'],
       // List<UserShopFavourite>? _UserShopFavourites;
       url: data['url'],
@@ -228,5 +236,15 @@ class Shop {
     print("here is shop");
     print(tempShop);
     return tempShop;
+  }
+
+  /// Older/seed data stores lat/lng as numbers, numeric strings, or (for a
+  /// handful of never-filled-in rows) the literal placeholder text
+  /// "latitude"/"logitude" - that last case must parse to null rather than
+  /// throw, or every nearby-shop distance calculation would crash on it.
+  static double? _parseCoordinate(dynamic value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
   }
 }

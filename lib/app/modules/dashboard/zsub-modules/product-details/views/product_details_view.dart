@@ -55,6 +55,7 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
       ShareIconButton(
         url: ShareUtil.productLink(shopId, productId),
         text: product?.name,
+        imageUrl: product?.image,
       ),
     ];
   }
@@ -91,7 +92,9 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
 
   Widget _buildImage(BuildContext context) {
     final String imageUrl = (controller.selectedProduct.value?.image ?? '').toString();
-    final String heroTag = 'productImage${controller.selectedProduct.value?.id ?? ""}';
+    // Matches ProductCard's tag - same object instance flows through
+    // Get.arguments['product'], so identityHashCode matches the tapped card.
+    final String heroTag = 'productImage${identityHashCode(controller.selectedProduct.value)}';
     return Stack(
       children: [
         GestureDetector(

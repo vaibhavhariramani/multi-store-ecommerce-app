@@ -84,7 +84,9 @@ Widget buildCategoryList(
     {required List<ShopCategory> items,
     required ValueChanged<ShopCategory> onTap}) {
   return SizedBox(
-    height: 108,
+    // Tall enough for CircleButton's label to wrap to 2 lines (a name like
+    // "Departmental" no longer needs to ellipsize down to "Departmen…").
+    height: 124,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),

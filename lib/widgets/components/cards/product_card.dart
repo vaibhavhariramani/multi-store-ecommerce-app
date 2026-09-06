@@ -76,7 +76,17 @@ class ProductCard extends StatelessWidget {
     final String? caption = _dateCaption();
     final String imageUrl = (productItem.image ?? '').toString();
 
-    return SizedBox(
+    // Callers that place this in a fixed-height row (Home's "Hot Deals",
+    // which also turns on showStoreName - the tallest variant) size that
+    // row for normal text metrics. Uncapped, a large system font-size
+    // setting grows this card's text enough to overflow that fixed height;
+    // clamping here keeps the layout intact while still letting the text
+    // scale up somewhat for readability.
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+      ),
+      child: SizedBox(
       width: cardWidth,
       child: CommonCard(
       onTap: () => onPressed(productItem),
@@ -150,39 +160,58 @@ class ProductCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 4),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 6,
-                    runSpacing: 2,
+                  // A Row, not the Wrap this used to be - Wrap silently grows
+                  // to a second line whenever the strikethrough price and
+                  // discount badge don't fit next to the main price, and
+                  // that extra line's height was never budgeted for by the
+                  // grid's fixed aspect ratio. A long product name pushing
+                  // this row to the very bottom of the card was enough to
+                  // tip it over ("Nova Professional Trimmer" etc.) - fixing
+                  // this to always be exactly one line, with the least
+                  // essential parts ellipsizing instead of wrapping, keeps
+                  // the card's total height deterministic.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         UserService.to.getCurrency(
                           currencytype: productItem.currency_type ?? "",
                           value: productItem.price ?? 0.0,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,
                             ),
                       ),
                       if (onSale) ...[
-                        Text(
-                          UserService.to.getCurrency(
-                            currencytype: productItem.currency_type ?? "",
-                            value: strikePrice,
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            UserService.to.getCurrency(
+                              currencytype: productItem.currency_type ?? "",
+                              value: strikePrice,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  decoration: TextDecoration.lineThrough,
+                                ),
                           ),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                decoration: TextDecoration.lineThrough,
-                              ),
                         ),
-                        if (_discountPercent != null)
+                        if (_discountPercent != null) ...[
+                          const SizedBox(width: 6),
                           Text(
                             '$_discountPercent% ${'off'.tr}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                   color: Theme.of(context).colorScheme.error,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
+                        ],
                       ],
                     ],
                   ),
@@ -206,6 +235,7 @@ class ProductCard extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -225,7 +255,14 @@ class ProductCard extends StatelessWidget {
       return Image.asset(imageUrl, fit: BoxFit.cover);
     }
     return Hero(
-      tag: 'productImage${productItem.id}',
+      // identityHashCode, not productItem.id - barcode-derived ids can be
+      // blank or duplicated across products (bad merchant data entry), and
+      // two Heroes sharing a tag while both mounted in the same list crashes
+      // with "multiple heroes share the same tag within a subtree". The
+      // object identity is always unique per card, and still matches the
+      // details page's Hero since Get.arguments passes this exact instance
+      // through rather than a re-fetched copy.
+      tag: 'productImage${identityHashCode(productItem)}',
       child: CachedNetworkImage(
         imageUrl: imageUrl,
         memCacheWidth: (width * 2).round(),
