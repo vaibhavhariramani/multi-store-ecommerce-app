@@ -55,7 +55,6 @@ class ProductDetailsView extends GetView<ProductDetailsController> {
       ShareIconButton(
         url: ShareUtil.productLink(shopId, productId),
         text: product?.name,
-        imageUrl: product?.image,
       ),
     ];
   }

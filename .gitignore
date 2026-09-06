@@ -68,7 +68,6 @@ keys/
 
 # Firebase
 lib/firebase_options.dart
-firebase.json
 firebase-credentials.json
 firebase-adminsdk-*.json
 
@@ -78,7 +77,6 @@ firebase-adminsdk-*.json
 **/config.properties
 
 ## Generic file
-.firebaserc
 upkeystore.jks
 .flutter-plugins
 .flutter-plugins-dependencies
