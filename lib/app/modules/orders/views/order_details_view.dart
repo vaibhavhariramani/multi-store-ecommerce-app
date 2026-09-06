@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../constants/order_status.dart';
 import '../../../../services/user_service.dart';
 import '../../../routes/app_pages.dart';
 import '../../utils/responsive.dart';
@@ -66,7 +67,7 @@ class _OrderDetails extends StatelessWidget {
     final double total = (order['total'] as num?)?.toDouble() ?? 0;
     final Timestamp? placed = order['dateOfOrder'] as Timestamp?;
     final Timestamp? delivered = order['DateOfDelivery'] as Timestamp?;
-    final String status = (order['status'] ?? 'placed').toString();
+    final String status = (order['status'] ?? OrderStatus.placed).toString();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -127,10 +128,30 @@ class _Timeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const List<String> stages = ['placed', 'confirmed', 'out_for_delivery', 'delivered'];
+    // Kept in sync with OrderStatus in lib/constants/order_status.dart —
+    // this is the customer-facing subset (rider_assigned/picked_up collapse
+    // into the same "out for delivery" step; a customer doesn't need to
+    // see the handoff, just that a rider now has their order).
+    const List<String> stages = [
+      OrderStatus.placed,
+      OrderStatus.confirmed,
+      OrderStatus.preparing,
+      OrderStatus.outForDelivery,
+      OrderStatus.delivered,
+    ];
+    const Map<String, String> collapse = {
+      OrderStatus.readyForPickup: OrderStatus.preparing,
+      OrderStatus.riderAssigned: OrderStatus.outForDelivery,
+      OrderStatus.pickedUp: OrderStatus.outForDelivery,
+    };
     final String normal = status.toLowerCase().replaceAll(' ', '_');
-    int current = stages.indexOf(normal);
-    if (current < 0) current = normal.contains('deliver') ? 3 : 0;
+    final String mapped = collapse[normal] ?? normal;
+    int current = stages.indexOf(mapped);
+    if (current < 0) {
+      current = normal == OrderStatus.cancelled
+          ? 0
+          : (normal.contains('deliver') ? 3 : 0);
+    }
     return Column(
       children: List.generate(stages.length, (int index) {
         final bool done = index <= current;

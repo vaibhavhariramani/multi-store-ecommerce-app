@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../../../constants/order_status.dart';
 import '../../../../models/Address.dart';
 import '../../../../models/CartItem.dart';
 import '../../../../models/Product.dart';
@@ -198,13 +199,15 @@ class CartController extends GetxController {
           'pincode': '',
           'total': shopSubtotal,
           'currencyType': shopItems.value.first.currencyType,
-          'status': 'placed',
+          'status': OrderStatus.placed,
           'paymentMethod': 'COD',
           'paymentStatus': 'pending',
           'deliveryMethod': 'delivery',
           'deliveryCharges': '0',
           'DateOfDelivery': null,
-          'DeliveryBoy': {'name': '', 'Dcontact': '', 'Dimage': ''},
+          'riderId': null,
+          'riderName': null,
+          'riderPhone': null,
           'dateOfOrder': FieldValue.serverTimestamp(),
           'booking': FieldValue.serverTimestamp(),
         });
