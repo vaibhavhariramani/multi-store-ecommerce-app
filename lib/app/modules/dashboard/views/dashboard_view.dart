@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
+import '../../../../widgets/mini_cart_bar.dart';
 import '../../../routes/app_pages.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../utils/navigator/model/nested_nav_model.dart';
@@ -82,7 +83,26 @@ class DashboardView extends GetView<DashboardController> {
                     ),
                     bottomNavigationBar: Visibility(
                       visible: MediaQuery.of(context).viewInsets.bottom == 0.0,
-                      child: _DashboardBottomNavBar(controller: controller),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Obx(() {
+                            final int index = controller.currentNavIndex.value;
+                            final bool onCartTab = index >= 0 &&
+                                index < controller.navItems.length &&
+                                controller.navItems[index].page.name == Routes.CART;
+                            if (onCartTab) return const SizedBox.shrink();
+                            return MiniCartBar(
+                              onViewCart: () {
+                                final int cartIndex = controller.navItems
+                                    .indexWhere((item) => item.page.name == Routes.CART);
+                                if (cartIndex != -1) controller.changeTab(cartIndex);
+                              },
+                            );
+                          }),
+                          _DashboardBottomNavBar(controller: controller),
+                        ],
+                      ),
                     ),
                   ),
                 ))
