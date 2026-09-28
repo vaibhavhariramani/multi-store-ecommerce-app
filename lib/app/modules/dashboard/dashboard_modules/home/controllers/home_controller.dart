@@ -9,7 +9,9 @@ import 'package:vds_ecom/models/Magazines.dart';
 import 'package:vds_ecom/models/Product.dart';
 import 'package:vds_ecom/models/Shop.dart';
 import 'package:vds_ecom/models/ShopCategory.dart';
+import 'package:vds_ecom/models/Address.dart';
 import 'package:vds_ecom/models/Users.dart';
+import 'package:vds_ecom/services/address_service.dart';
 import 'package:vds_ecom/services/data_service.dart';
 import 'package:vds_ecom/services/location_service.dart';
 import 'package:vds_ecom/services/user_service.dart';
@@ -22,6 +24,8 @@ class HomeController extends GetxController {
   static final DataService _dataService = DataService.to;
 
   static final LocationService _locationService = LocationService.to;
+
+  static final AddressService _addressService = AddressService.to;
 
   final RxBool isCarouselBannerInit = false.obs,
       isShopCategoriesInit = false.obs,
@@ -47,7 +51,20 @@ class HomeController extends GetxController {
         (LocationData? _usersCurrentLocation) {
       refreshData();
     });
-    _firebaseMessaging.getToken().then((token) => Get.log(token.toString()));
+    // AddressService's own Firestore fetch and this controller's first
+    // fetch both kick off around app startup, racing each other - if the
+    // saved default address resolves AFTER nearby-shops already fetched
+    // (e.g. live GPS answered first), nothing would otherwise re-run to
+    // pick it up until the 3-minute cache TTL or a manual refresh.
+    ever(_addressService.addresses, (List<Address> _addresses) {
+      refreshData();
+    });
+    // Push isn't available on iOS Simulator (no APNs) and can fail on a
+    // real device too (no network, permission not yet granted) - none of
+    // that should surface as an unhandled exception in the console.
+    _firebaseMessaging.getToken().then((token) => Get.log(token.toString())).catchError(
+          (Object e) => Get.log('getToken failed (expected on simulator): $e'),
+        );
     WidgetsBinding.instance?.addPostFrameCallback((_) => _fetchData());
 
     super.onInit();

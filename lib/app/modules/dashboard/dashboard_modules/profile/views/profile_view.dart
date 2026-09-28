@@ -114,6 +114,19 @@ class ProfileView extends GetView<ProfileController> {
           onTap: () => _showAppearanceSheet(context),
         ),
         const SizedBox(height: 20),
+        _SectionHeader(title: 'Legal'.tr),
+        _MenuTile(
+          icon: IconlyLight.paper,
+          title: 'Privacy Policy'.tr,
+          onTap: () => Get.toNamed(
+            Routes.WEBVIEW,
+            arguments: {
+              'title': 'Privacy Policy',
+              'url': 'https://local-bazaar-shop.web.app/privacy-policy.html',
+            },
+          ),
+        ),
+        const SizedBox(height: 20),
         _MenuTile(
           icon: Icons.logout,
           title: 'Logout'.tr,

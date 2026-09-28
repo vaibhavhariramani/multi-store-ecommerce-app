@@ -44,7 +44,7 @@ class DataService extends GetxService {
   /// are some from Jaipur" rather than silently substituting the list.
   final RxBool isShowingFallbackRegionShops = false.obs;
 
-  static const double _nearbyRadiusKm = 50;
+  static const double _nearbyRadiusKm = 20;
   // Jaipur, Rajasthan - the marketplace's original launch city, used as a
   // reasonable default region when nothing is nearby the customer yet
   // (e.g. a brand new city with no onboarded merchants).
@@ -143,10 +143,14 @@ class DataService extends GetxService {
       print(bannerCollection);
       QuerySnapshot querySnapshot = await bannerCollection.limit(20).get();
       print(querySnapshot.docs.toString());
-      List<AdvertisementBanner?> listOfbanners = querySnapshot.docs
-          .map((doc) =>
-              AdvertisementBanner.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
+      List<AdvertisementBanner?> listOfbanners = [];
+      for (final doc in querySnapshot.docs) {
+        try {
+          listOfbanners.add(AdvertisementBanner.fromJson(doc.data() as Map<String, dynamic>));
+        } catch (e) {
+          print('Skipping banner ${doc.id} - failed to parse: $e');
+        }
+      }
 
       if (isScoped) {
         final String wantedRegion = regionCity.toLowerCase();
@@ -194,10 +198,14 @@ class DataService extends GetxService {
       print(shopsCategoryCollection);
       QuerySnapshot querySnapshot = await shopsCategoryCollection.limit(30).get();
       print(querySnapshot.docs.toString());
-      List<ShopCategory?> listOfShopsCategory = querySnapshot.docs
-          .map((doc) =>
-              ShopCategory.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
+      List<ShopCategory?> listOfShopsCategory = [];
+      for (final doc in querySnapshot.docs) {
+        try {
+          listOfShopsCategory.add(ShopCategory.fromJson(doc.data() as Map<String, dynamic>));
+        } catch (e) {
+          print('Skipping shop category ${doc.id} - failed to parse: $e');
+        }
+      }
 
       // Iterable<Shop> iterableListOfShops = listOfShops.cast<Shop>();
 
@@ -217,12 +225,39 @@ class DataService extends GetxService {
   double? _nearbyShopsCacheOriginLat;
   double? _nearbyShopsCacheOriginLng;
 
-  Future<List<Shop?>> getAllNerbyShops({bool forceRefresh = false}) async {
+  /// The same "where is the customer right now" resolution used by
+  /// [getAllNerbyShops] - saved default address first, live GPS as
+  /// fallback. Shared so favorites and cart/checkout validation agree with
+  /// "Shops near me" on what counts as the customer's current region.
+  (double?, double?) _currentOrigin() {
     final Address? currentDefaultAddress = AddressService.to.defaultAddress;
-    final double? currentOriginLat =
-        currentDefaultAddress?.latitude ?? _locationServices.currentLocation.value?.latitude;
-    final double? currentOriginLng =
-        currentDefaultAddress?.longitude ?? _locationServices.currentLocation.value?.longitude;
+    return (
+      currentDefaultAddress?.latitude ?? _locationServices.currentLocation.value?.latitude,
+      currentDefaultAddress?.longitude ?? _locationServices.currentLocation.value?.longitude,
+    );
+  }
+
+  /// True when [shop] is within [_nearbyRadiusKm] of the customer's current
+  /// region, OR when there's no location signal at all yet to judge by
+  /// (fail open rather than hide everything while location is still
+  /// resolving).
+  bool isShopInCurrentRegion(Shop shop) {
+    final (double? originLat, double? originLng) = _currentOrigin();
+    if (originLat == null || originLng == null) return true;
+    if (shop.lat == null || shop.lon == null) return true;
+    final double distanceKm =
+        geo_locator.Geolocator.distanceBetween(originLat, originLng, shop.lat!, shop.lon!) / 1000;
+    return distanceKm <= _nearbyRadiusKm;
+  }
+
+  /// [shops] filtered down to [isShopInCurrentRegion] - used by Favorites
+  /// so a store favorited while visiting another city doesn't show (or be
+  /// orderable) while the customer is somewhere else entirely.
+  List<Shop> filterToCurrentRegion(List<Shop> shops) =>
+      shops.where(isShopInCurrentRegion).toList();
+
+  Future<List<Shop?>> getAllNerbyShops({bool forceRefresh = false}) async {
+    final (double? currentOriginLat, double? currentOriginLng) = _currentOrigin();
     // The TTL cache is for repeat visits to the *same* location within a
     // few minutes (Home re-fetching on every rebuild) - not across a
     // location switch. Without this check, picking "Murlipura" right after
@@ -242,9 +277,17 @@ class DataService extends GetxService {
       print(shopsCollection);
       QuerySnapshot querySnapshot = await shopsCollection.limit(50).get();
       print(querySnapshot.docs.toString());
-      List<Shop> listOfShops = querySnapshot.docs
-          .map((doc) => Shop.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
+      // One malformed document (e.g. a schema the model doesn't recognize
+      // yet) must not take down the *entire* nearby-shops list for every
+      // customer - parse each one independently and skip only the bad one.
+      List<Shop> listOfShops = [];
+      for (final doc in querySnapshot.docs) {
+        try {
+          listOfShops.add(Shop.fromJson(doc.data() as Map<String, dynamic>));
+        } catch (e) {
+          print('Skipping shop ${doc.id} - failed to parse: $e');
+        }
+      }
 
       // The dev/seed data in this Firestore project has repeated the same
       // shop as multiple documents (same ShopId, identical fields) - dedupe
@@ -544,6 +587,12 @@ class DataService extends GetxService {
           'opening_time': favShopItem.opening_time,
           'closing_time': favShopItem.closing_time,
           'url': favShopItem.url,
+          // Needed to filter "Favorites" down to the customer's current
+          // region (see FavoritesController) - without these, a favorited
+          // shop can never be matched against where the customer is now.
+          'City': favShopItem.city,
+          'latitude': favShopItem.lat,
+          'longitude': favShopItem.lon,
         });
         if (allFavoriteShops.every((Shop shop) => shop.id != favShopItem.id)) {
           allFavoriteShops.add(favShopItem);

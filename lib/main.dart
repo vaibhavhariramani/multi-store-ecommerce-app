@@ -20,10 +20,13 @@ import 'app/modules/utils/locales/messages.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await GetStorage.init();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Independent of each other, so run them concurrently rather than back to
+  // back - halves the time spent on the native launch screen before the
+  // first Flutter frame can render.
+  await Future.wait([
+    GetStorage.init(),
+    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+  ]);
 
   if (kIsWeb) {
     // Mobile/desktop already cache Firestore reads on-disk by default; web

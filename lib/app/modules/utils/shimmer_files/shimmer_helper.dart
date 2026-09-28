@@ -79,8 +79,8 @@ class ShimmerHelper {
   }
 
   static Widget buildListShimmer({
-    item_count = 10,
-    item_height = 120.0,
+    int item_count = 10,
+    double item_height = 120.0,
     bool sliverItem = false,
     bool showIcon = false,
     ShimmerShapeType shape = ShimmerShapeType.Rectangle,
@@ -130,8 +130,8 @@ class ShimmerHelper {
   }
 
   static Widget buildGridShimmer({
-    item_count = 10,
-    item_height = 120.0,
+    int item_count = 10,
+    double item_height = 120.0,
     bool sliverItem = false,
     SliverGridDelegateWithFixedCrossAxisCount? gridDelegate,
     bool showIcon = false,

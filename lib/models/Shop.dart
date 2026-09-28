@@ -203,10 +203,14 @@ class Shop {
 
     // Combine the opening_time and closing_time strings with a dummy date
     Shop tempShop = Shop(
-      id: data['ShopId'],
+      // Newer Admin App documents use `id` instead of `ShopId`, and
+      // `imgToken` (a single URL string, not a list) instead of `image` -
+      // both schemas are live in the same collection, so every field here
+      // has to tolerate either shape rather than assume the older one.
+      id: (data['ShopId'] as String?) ?? data['id'] as String?,
       name: data['name'],
       phnNumber: data['phone_number'],
-      imgToken: [data['image']],
+      imgToken: _parseImageTokens(data['image'] ?? data['imgToken']),
       openingTime: data['opening_time'],
       closingTime: data['closing_time'],
       about: data['desc'],
@@ -215,12 +219,12 @@ class Shop {
       shopcategoryID: data['ShopCategory'],
       city: data['City'],
       ProductsShop: <Product>[],
-      lon: _parseCoordinate(data['longitude']),
-      lat: _parseCoordinate(data['latitude']),
+      lon: _parseCoordinate(data['lon'] ?? data['longitude']),
+      lat: _parseCoordinate(data['lat'] ?? data['latitude']),
       phyAddress: data['address'],
       // List<UserShopFavourite>? _UserShopFavourites;
       url: data['url'],
-      rating: data['rating'],
+      rating: data['rating']?.toString(),
       manager: data['Manager'],
       storeCode: data['storeCode'],
       shopAdmin: data['shopAdmin'],
@@ -246,5 +250,16 @@ class Shop {
     if (value is num) return value.toDouble();
     if (value is String) return double.tryParse(value);
     return null;
+  }
+
+  /// Accepts either schema's image field - a single URL string (`image` or
+  /// `imgToken`) or an actual list - and always returns a list with no null
+  /// entries. A bare `[value]` literal used to throw "type 'Null' is not a
+  /// subtype of type 'String'" (aborting the ENTIRE shops query, not just
+  /// this one shop) whenever a document had neither field set.
+  static List<String> _parseImageTokens(dynamic value) {
+    if (value is String && value.isNotEmpty) return [value];
+    if (value is List) return value.whereType<String>().where((s) => s.isNotEmpty).toList();
+    return const [];
   }
 }

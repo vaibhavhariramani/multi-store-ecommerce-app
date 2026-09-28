@@ -44,29 +44,27 @@ class AuthSocialMediaButtons extends GetWidget<UserService> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Visibility(
-          // Apple login isn't configured in this project yet - hidden so
-          // there's no dead tap target. Re-enable once Sign in with Apple is
-          // set up in the Firebase console.
-          visible: false,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: _buildButton(
-              context,
-              onPressed: () async {
-                isProcessing(true);
-                await controller.globalLogin(loginby: "apple").then(
-                  (_response) {
-                    isProcessing(_response);
-                    if (_response) {
-                      _navigateScreen();
-                    }
-                  },
-                );
-              },
-              icon: 'assets/icons/apple.png',
-              label: 'Continue with Apple'.tr,
-            ),
+        // Required by App Store Guideline 4.8: any app offering third-party
+        // social login (Google/Facebook below) must offer Sign in with
+        // Apple as an equally prominent option - listed first per Apple's
+        // own HIG guidance for that reason.
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: _buildButton(
+            context,
+            onPressed: () async {
+              isProcessing(true);
+              await controller.globalLogin(loginby: "apple").then(
+                (_response) {
+                  isProcessing(_response);
+                  if (_response) {
+                    _navigateScreen();
+                  }
+                },
+              );
+            },
+            icon: 'assets/icons/apple.png',
+            label: 'Continue with Apple'.tr,
           ),
         ),
         Visibility(

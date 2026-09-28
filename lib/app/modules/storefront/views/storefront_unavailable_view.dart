@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 
+import '../../utils/shimmer_files/shimmer_helper.dart';
 import '../state/store_context.dart';
 
 /// Loading/suspended/not-found states shared by every storefront screen -
@@ -16,7 +17,7 @@ class StorefrontUnavailableView extends StatelessWidget {
     return Obx(() {
       switch (storeContext.status.value) {
         case StoreStatus.loading:
-          return const Center(child: CircularProgressIndicator());
+          return _buildLoadingSkeleton(context);
         case StoreStatus.suspended:
           return _message(
             context,
@@ -32,11 +33,49 @@ class StorefrontUnavailableView extends StatelessWidget {
           );
         case StoreStatus.active:
           // Callers only mount this widget for non-active states, but
-          // fall back to a spinner rather than an empty screen if this is
-          // reached mid-transition.
-          return const Center(child: CircularProgressIndicator());
+          // fall back to the same skeleton rather than an empty screen if
+          // this is reached mid-transition.
+          return _buildLoadingSkeleton(context);
       }
     });
+  }
+
+  /// Approximates the storefront home layout (header bar, nav pills, a grid
+  /// of product cards) with shimmer placeholders instead of a bare spinner,
+  /// so the store still feels like it's "there" while its config loads.
+  Widget _buildLoadingSkeleton(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                ShimmerHelper.buildCircleShimmer(radius: 16),
+                const SizedBox(width: 12),
+                Expanded(child: ShimmerHelper.buildBasicShimmer(height: 20)),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 44,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              itemCount: 4,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, __) => SizedBox(
+                width: 72,
+                child: ShimmerHelper.buildBasicShimmer(height: 32),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ShimmerHelper.buildGridShimmer(item_count: 6, item_height: 140),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _message(

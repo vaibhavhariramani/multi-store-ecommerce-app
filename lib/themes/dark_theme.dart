@@ -77,7 +77,7 @@ class DarkAppTheme {
         titleTextStyle: _textTheme.headlineSmall,
       );
 
-  static CardTheme get _cardTheme => CardTheme(
+  static CardThemeData get _cardTheme => CardThemeData(
         color: DarkColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -154,7 +154,7 @@ class DarkAppTheme {
         inputDecorationTheme: _inputTheme,
         textSelectionTheme: _textSelectionTheme,
         iconTheme: const IconThemeData(color: DarkColors.heading),
-        tabBarTheme: TabBarTheme(
+        tabBarTheme: TabBarThemeData(
           labelStyle: _textTheme.labelLarge,
           labelColor: AppTheme.brandSeedDark,
           unselectedLabelColor: DarkColors.secondary,

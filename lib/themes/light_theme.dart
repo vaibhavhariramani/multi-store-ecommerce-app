@@ -86,7 +86,7 @@ class LightAppTheme {
         titleTextStyle: _textTheme.headlineSmall,
       );
 
-  static CardTheme get _cardTheme => CardTheme(
+  static CardThemeData get _cardTheme => CardThemeData(
         color: LightColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -159,7 +159,7 @@ class LightAppTheme {
         inputDecorationTheme: _inputTheme,
         textSelectionTheme: _textSelectionTheme,
         iconTheme: const IconThemeData(color: LightColors.primary_color),
-        tabBarTheme: TabBarTheme(
+        tabBarTheme: TabBarThemeData(
           labelStyle: _textTheme.labelLarge,
           labelColor: AppTheme.brandSeed,
           unselectedLabelColor: LightColors.light_text1,

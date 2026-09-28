@@ -116,7 +116,7 @@ class StoreThemeBuilder {
           shape: RoundedRectangleBorder(borderRadius: buttonRadius),
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,

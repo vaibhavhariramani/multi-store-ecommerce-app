@@ -102,6 +102,7 @@ class _StorefrontProductDetailsViewState extends State<StorefrontProductDetailsV
                           _productId,
                         ),
                         text: _product!.name,
+                        imageUrl: _product!.image,
                       ),
                     ],
             ),

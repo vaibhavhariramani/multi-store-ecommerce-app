@@ -7,6 +7,7 @@ import '../../../../themes/app_theme.dart';
 import '../../../../widgets/components/cards/product_card.dart';
 import '../../../routes/app_pages.dart';
 import '../../utils/responsive.dart';
+import '../../utils/shimmer_files/shimmer_helper.dart';
 import '../services/storefront_products_service.dart';
 
 /// Shared by ProductGridSection/FeaturedProductsSection/BestSellersSection/
@@ -31,21 +32,30 @@ class ProductCollectionSection extends StatelessWidget {
     return FutureBuilder<List<Product>>(
       future: fetch(),
       builder: (BuildContext context, AsyncSnapshot<List<Product>> snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-        final List<Product> products = snapshot.data ?? [];
-        if (products.isEmpty) return const SizedBox.shrink();
-
         final int columns = Responsive.value(
           context,
           mobile: 2,
           tablet: 3,
           desktop: desktopColumns,
         );
+
+        if (snapshot.connectionState != ConnectionState.done) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: ShimmerHelper.buildGridShimmer(
+              item_count: columns * 2,
+              item_height: 140,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: AppSpacing.sm,
+                mainAxisSpacing: AppSpacing.sm,
+                childAspectRatio: Responsive.isMobile(context) ? 0.68 : 0.74,
+              ),
+            ),
+          );
+        }
+        final List<Product> products = snapshot.data ?? [];
+        if (products.isEmpty) return const SizedBox.shrink();
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -81,7 +91,12 @@ class ProductCollectionSection extends StatelessWidget {
   }
 
   void _openStoreProduct(Product product) {
-    final String storeCode = Get.parameters['storeCode'] ?? '';
+    // A storefront reached via /shop-details/:shopId (Home's "Shops near
+    // me" etc.) has no `storeCode` param at all - only `shopId` - so this
+    // must fall back the same way StorefrontBinding does, or the built URL
+    // ends up as the malformed "/store//product/..." and silently fails
+    // to navigate.
+    final String storeCode = Get.parameters['storeCode'] ?? Get.parameters['shopId'] ?? '';
     Get.toNamed(Routes.STORE_PRODUCT_DETAILS
         .replaceFirst(':storeCode', storeCode)
         .replaceFirst(':productId', product.id ?? product.barcode ?? ''));
