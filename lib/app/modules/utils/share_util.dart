@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -28,9 +31,15 @@ class ShareUtil {
   /// Web: no consistently-supported native share sheet across desktop
   /// browsers, so copy the link instead. Mobile: the OS share sheet
   /// (WhatsApp, Gmail, etc.), via share_plus.
+  ///
+  /// When [imageUrl] is given, it's attached as a file so the share sheet's
+  /// own preview thumbnail is the product/store photo instead of falling
+  /// back to this app's icon - `Share.share` (text-only) never had a photo
+  /// to show at all.
   static Future<void> share({
     required String url,
     String? text,
+    String? imageUrl,
     Rect? sharePositionOrigin,
   }) async {
     if (kIsWeb) {
@@ -38,8 +47,23 @@ class ShareUtil {
       BotToast.showText(text: 'Link copied to clipboard'.tr, duration: 2.seconds);
       return;
     }
+    final String message = text == null ? url : '$text\n$url';
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      try {
+        final File imageFile = await DefaultCacheManager().getSingleFile(imageUrl);
+        await Share.shareXFiles(
+          [XFile(imageFile.path)],
+          text: message,
+          sharePositionOrigin: sharePositionOrigin,
+        );
+        return;
+      } catch (e) {
+        // Fall through to the text-only share below - a broken/unreachable
+        // image shouldn't block sharing the link entirely.
+      }
+    }
     await Share.share(
-      text == null ? url : '$text\n$url',
+      message,
       sharePositionOrigin: sharePositionOrigin,
     );
   }
@@ -50,10 +74,16 @@ class ShareUtil {
 class ShareIconButton extends StatelessWidget {
   final String url;
   final String? text;
+  final String? imageUrl;
   final Color? color;
 
-  const ShareIconButton({Key? key, required this.url, this.text, this.color})
-      : super(key: key);
+  const ShareIconButton({
+    Key? key,
+    required this.url,
+    this.text,
+    this.imageUrl,
+    this.color,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +94,7 @@ class ShareIconButton extends StatelessWidget {
         final RenderBox? box = context.findRenderObject() as RenderBox?;
         final Rect? origin =
             box == null ? null : box.localToGlobal(Offset.zero) & box.size;
-        ShareUtil.share(url: url, text: text, sharePositionOrigin: origin);
+        ShareUtil.share(url: url, text: text, imageUrl: imageUrl, sharePositionOrigin: origin);
       },
     );
   }

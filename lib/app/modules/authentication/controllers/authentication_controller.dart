@@ -194,6 +194,7 @@ class AuthenticationController extends GetxController
       };
       final PhoneVerificationFailed verificationFailed =
           (FirebaseAuthException exception) {
+        debugPrint('[PHONE_AUTH_DEBUG] code=${exception.code} message=${exception.message}');
         isSendingOtp(false);
         BotToast.showText(
           text: exception.message ?? 'Could not send OTP. Try again.'.tr,
@@ -201,6 +202,7 @@ class AuthenticationController extends GetxController
         );
       };
 
+      debugPrint('[PHONE_AUTH_DEBUG] requesting OTP for ${_countryCode + phone.text.trim()}');
       await _auth.verifyPhoneNumber(
         phoneNumber: _countryCode + phone.text.trim(),
         codeAutoRetrievalTimeout: autoRetrieve,
@@ -210,6 +212,7 @@ class AuthenticationController extends GetxController
         verificationFailed: verificationFailed,
       );
     } catch (e) {
+      debugPrint('[PHONE_AUTH_DEBUG] uncaught: $e');
       isSendingOtp(false);
       BotToast.showText(
         text: 'Could not send OTP. Try again.'.tr,

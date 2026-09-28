@@ -8,6 +8,7 @@ import '../app/modules/dashboard/controllers/dashboard_controller.dart';
 import '../app/modules/dashboard/dashboard_modules/notifications/widgets/notifications_popover.dart';
 import '../app/modules/utils/pick_location/views/widgets/select_location_dialog.dart';
 import '../app/routes/app_pages.dart';
+import '../services/address_service.dart';
 import '../services/location_service.dart';
 import '../services/user_service.dart';
 
@@ -298,6 +299,21 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return 'Good evening'.tr;
   }
 
+  /// Prefers the saved address's own label ("Murlipura, Jaipur", "Home
+  /// (Galway)") - short and already reads like a market name. Falls back to
+  /// the raw resolved address text, capped at 50 characters with an
+  /// ellipsis so a long reverse-geocoded string never blows out the fixed-
+  /// width row next to it. "Pick address" only shows when nothing has
+  /// resolved yet at all.
+  String _locationLabel() {
+    final String? savedLabel = AddressService.to.defaultAddress?.label;
+    if (savedLabel != null && savedLabel.isNotEmpty) return savedLabel;
+
+    final String resolved = LocationService.to.selectedAddress.value;
+    if (resolved.isEmpty) return 'Pick address'.tr;
+    return resolved.length > 50 ? '${resolved.substring(0, 50)}...' : resolved;
+  }
+
   Widget _buildHomeTitle(context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,10 +363,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 SizedBox(
                   width: 200,
                   child: Text(
-                    LocationService.to.selectedAddress.value == ''
-                        ? "Pick address".tr
-                        : LocationService.to.selectedAddress.value,
+                    _locationLabel(),
                     textScaleFactor: 1.0,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           color: Theme.of(context).textTheme.bodyLarge?.color,
                         ),

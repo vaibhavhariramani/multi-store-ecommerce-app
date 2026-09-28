@@ -6,6 +6,7 @@ import '../../../../models/storefront/section_config.dart';
 import '../../../../services/data_service.dart';
 import '../../../../widgets/components/buttons/circle_button.dart';
 import '../../../routes/app_pages.dart';
+import '../../utils/shimmer_files/shimmer_helper.dart';
 import '../services/storefront_products_service.dart';
 
 /// Category chips for this store only. If the admin picked explicit
@@ -39,9 +40,15 @@ class CategoryGridSection extends StatelessWidget {
       future: _resolveCategories(),
       builder: (BuildContext context, AsyncSnapshot<List<ShopCategory>> snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
+          return SizedBox(
+            height: 108,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              itemCount: 5,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (_, __) => ShimmerHelper.buildCircleShimmer(radius: 32),
+            ),
           );
         }
         final List<ShopCategory> categories = snapshot.data ?? [];

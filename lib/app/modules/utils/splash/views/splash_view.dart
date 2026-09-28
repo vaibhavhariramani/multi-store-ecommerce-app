@@ -16,14 +16,26 @@ class SplashView extends GetView<SplashController> {
     controller;
     return Scaffold(
       backgroundColor: AppTheme.brandSeed,
-      body: const Center(
-        child: Text(
-          "Local Bazaar",
-          style: TextStyle(
-            fontSize: 40,
-            color: Colors.white,
-            fontWeight: FontWeight.w800,
-          ),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/icons/logo.png',
+              width: 96,
+              height: 96,
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              "Local Bazaar",
+              style: TextStyle(
+                fontSize: 32,
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ],
         ),
       ),
     );

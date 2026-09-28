@@ -8,7 +8,9 @@ import '../../../../constants/order_status.dart';
 import '../../../../models/Address.dart';
 import '../../../../models/CartItem.dart';
 import '../../../../models/Product.dart';
+import '../../../../models/Shop.dart';
 import '../../../../services/address_service.dart';
+import '../../../../services/data_service.dart';
 import '../../../../services/user_service.dart';
 import '../../../routes/app_pages.dart';
 
@@ -20,6 +22,7 @@ class CartController extends GetxController {
   final GetStorage _storage = GetStorage();
   final UserService _userService = UserService.to;
   final AddressService _addressService = AddressService.to;
+  final DataService _dataService = DataService.to;
 
   final RxList<CartItem> items = RxList<CartItem>();
   final RxBool isPlacingOrder = false.obs;
@@ -127,6 +130,23 @@ class CartController extends GetxController {
     return existing?.quantity ?? 0;
   }
 
+  /// The name of the first cart item's shop that's no longer within the
+  /// customer's current region, or null if every shop in the cart still is.
+  /// Looks shops up (and lets DataService cache them) rather than trusting
+  /// whatever region the item happened to be in when it was added, since
+  /// the customer may have switched location since then.
+  Future<String?> _firstOutOfRegionShopName() async {
+    final Set<String> shopIds =
+        items.map((CartItem i) => i.shopId ?? '').where((String id) => id.isNotEmpty).toSet();
+    for (final String shopId in shopIds) {
+      final Shop? shop = await _dataService.getShopById(shopId);
+      if (shop != null && !_dataService.isShopInCurrentRegion(shop)) {
+        return shop.name ?? 'A store in your cart'.tr;
+      }
+    }
+    return null;
+  }
+
   /// Places a cash-on-delivery / manual-fulfillment order. There's no
   /// payment gateway wired up yet, so this is the entire "checkout" flow.
   ///
@@ -148,6 +168,20 @@ class CartController extends GetxController {
       BotToast.showText(
         text: 'Please add a delivery address and phone number first.'.tr,
         duration: 2.seconds,
+      );
+      return false;
+    }
+
+    // A cart can carry items across a location switch (it isn't cleared
+    // just because the customer picked a different address) - block
+    // checkout rather than silently deliver an order to/from a shop the
+    // customer can no longer actually reach from where they're ordering.
+    final String? outOfRegionShop = await _firstOutOfRegionShopName();
+    if (outOfRegionShop != null) {
+      BotToast.showText(
+        text: '$outOfRegionShop ' +
+            'is outside your selected location. Remove it or switch back to place this order.'.tr,
+        duration: 3.seconds,
       );
       return false;
     }

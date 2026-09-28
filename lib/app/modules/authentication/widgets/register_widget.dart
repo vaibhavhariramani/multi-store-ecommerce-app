@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
 import '../../../../themes/app_theme.dart';
+import '../../../routes/app_pages.dart';
 import '../../utils/input_fields/form_input_field.dart';
 import '../../utils/input_fields/phone_input_field.dart';
 import '../controllers/authentication_controller.dart';
@@ -114,12 +116,21 @@ class RegisterWidget extends GetWidget<AuthenticationController> {
                       ),
                       TextSpan(
                         text: "Privacy policy".tr,
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () => Get.toNamed(
+                                Routes.WEBVIEW,
+                                arguments: {
+                                  'title': 'Privacy Policy',
+                                  'url': 'https://local-bazaar-shop.web.app/privacy-policy.html',
+                                },
+                              ),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w400,
                               fontStyle: FontStyle.normal,
                               fontSize: 14,
                               letterSpacing: -0.28,
                               decoration: TextDecoration.underline,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                       )
                     ],

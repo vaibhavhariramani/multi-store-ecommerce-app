@@ -1,11 +1,16 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:bot_toast/bot_toast.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../app/routes/app_pages.dart';
 import '../models/Users.dart';
@@ -171,6 +176,57 @@ class UserService extends GetxService {
         return userCredential;
       }
 
+      if (loginby == "apple") {
+        // Required by Apple/Firebase: the nonce Apple signs into the
+        // identity token must match one we generate and hash here, or
+        // Firebase rejects the credential as a replay-attack precaution.
+        final String rawNonce = _generateNonce();
+        final String hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
+
+        AuthorizationCredentialAppleID appleCredential;
+        try {
+          appleCredential = await SignInWithApple.getAppleIDCredential(
+            scopes: [
+              AppleIDAuthorizationScopes.email,
+              AppleIDAuthorizationScopes.fullName,
+            ],
+            nonce: hashedNonce,
+          );
+        } on SignInWithAppleAuthorizationException catch (e) {
+          if (e.code != AuthorizationErrorCode.canceled) {
+            _errorText = 'Apple sign-in failed.'.tr;
+          }
+          return null;
+        }
+
+        final OAuthCredential oauthCredential = OAuthProvider('apple.com').credential(
+          idToken: appleCredential.identityToken,
+          rawNonce: rawNonce,
+        );
+
+        try {
+          userCredential = await _auth.signInWithCredential(oauthCredential);
+        } on FirebaseAuthException catch (e) {
+          _errorText = _messageForAuthError(e);
+          return null;
+        }
+
+        // Apple only ever includes the name on the very first authorization
+        // - Firebase's own displayName isn't populated from the identity
+        // token at all, so without this, createUserInDatabase's fallback to
+        // fbUser.displayName would leave a first-time Apple sign-up with no
+        // name on file.
+        final String? givenName = appleCredential.givenName;
+        final String? familyName = appleCredential.familyName;
+        if (givenName != null || familyName != null) {
+          final String fullName = [givenName, familyName].whereType<String>().join(' ').trim();
+          if (fullName.isNotEmpty) {
+            await userCredential.user?.updateDisplayName(fullName);
+          }
+        }
+        return userCredential;
+      }
+
       if (loginby == "facebook") {
         final LoginResult loginResult =
             await _facebookAuth.login(loginBehavior: LoginBehavior.webOnly);
@@ -188,6 +244,16 @@ class UserService extends GetxService {
       _errorText = e.toString();
     }
     return null;
+  }
+
+  /// Cryptographically random string used as Sign in with Apple's replay
+  /// protection nonce - Apple signs its SHA-256 hash into the identity
+  /// token, and Firebase checks it against the raw value we send alongside.
+  String _generateNonce([int length = 32]) {
+    const String charset =
+        '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+    final Random random = Random.secure();
+    return List.generate(length, (_) => charset[random.nextInt(charset.length)]).join();
   }
 
   String _messageForAuthError(FirebaseAuthException e) {

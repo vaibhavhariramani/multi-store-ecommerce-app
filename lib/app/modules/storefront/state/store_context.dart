@@ -38,7 +38,15 @@ class StoreContext extends GetxController {
       return;
     }
 
-    final Shop? loadedShop = await _repository.loadShop(shopId);
+    // Both only depend on shopId, not on each other's result, so fetching
+    // them one after the other was paying for two sequential Firestore
+    // round trips where one round trip's worth of latency would do -
+    // exactly the kind of wait a visitor notices as "the store is slow".
+    final List<dynamic> results = await Future.wait([
+      _repository.loadShop(shopId),
+      _repository.loadPublishedConfig(shopId),
+    ]);
+    final Shop? loadedShop = results[0] as Shop?;
     if (loadedShop == null) {
       status(StoreStatus.notFound);
       return;
@@ -51,7 +59,7 @@ class StoreContext extends GetxController {
     }
 
     final StorefrontConfig loadedConfig =
-        await _repository.loadPublishedConfig(shopId) ?? _repository.buildDefaultConfig();
+        (results[1] as StorefrontConfig?) ?? _repository.buildDefaultConfig();
     config(loadedConfig);
 
     status(StoreStatus.active);

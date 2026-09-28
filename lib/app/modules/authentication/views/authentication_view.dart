@@ -91,13 +91,13 @@ class AuthenticationView extends GetView<AuthenticationController> {
   List<Widget> _buildFormContent(BuildContext context, {required bool includeIntro}) {
     return [
       _buildSkipRow(context),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.sm),
       if (includeIntro) ...[
         const _IntroHeader(),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.md),
       ],
       _buildTabBar(context),
-      const SizedBox(height: AppSpacing.lg),
+      const SizedBox(height: AppSpacing.md),
       _buildForm(context),
     ];
   }
@@ -276,68 +276,28 @@ class AuthenticationView extends GetView<AuthenticationController> {
   }
 }
 
-/// Brand mark + headline + three value props explaining what this app
-/// actually is (a multi-merchant marketplace) - the login screen previously
-/// dropped straight into a bare form with no context for a first-time
-/// visitor.
+/// Brand mark + one-line headline - kept intentionally minimal on mobile so
+/// the form below is reachable without scrolling. The fuller pitch (value
+/// props, description) lives in DesktopHeroPanel instead, where there's
+/// screen real-estate to spare.
 class _IntroHeader extends StatelessWidget {
   const _IntroHeader();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Image.asset('assets/icons/appicon.png', width: 48, height: 48),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: Image.asset('assets/icons/appicon.png', width: 32, height: 32),
         ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Your neighborhood market,\nnow online'.tr,
-          style: Theme.of(context).textTheme.displaySmall,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Discover stores near you, shop from multiple local merchants in one place, and get it all delivered to your door.'
-              .tr,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Wrap(
-          spacing: AppSpacing.lg,
-          runSpacing: AppSpacing.sm,
-          children: [
-            _ValueProp(icon: IconlyLight.location, label: 'Stores near your GPS location'.tr),
-            _ValueProp(icon: IconlyLight.bag_2, label: 'One cart, multiple merchants'.tr),
-            _ValueProp(icon: IconlyLight.activity, label: 'Fast delivery to your door'.tr),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _ValueProp extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _ValueProp({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            'Your neighborhood market, now online'.tr,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-          child: Icon(icon, size: 15, color: Theme.of(context).colorScheme.primary),
         ),
-        const SizedBox(width: 8),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

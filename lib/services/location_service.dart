@@ -172,12 +172,13 @@ class LocationService extends GetxService {
   }
 
   Future<void> getCurrentLocation() async {
+    // Paint an immediate (possibly stale) location from local storage first,
+    // so the UI has *something* to show before the live GPS fix resolves -
+    // getCurrentLocation() below always overwrites it once the real fix
+    // lands, so this is never the value shops/banners end up filtered by.
     final String _storedLocation = _getStorage.read('currentLocation') ?? '';
-
-    Map<String, dynamic> _locationData = {};
-
     if (_storedLocation.isNotEmpty) {
-      _locationData = jsonDecode(_storedLocation);
+      currentLocation(LocationData.fromMap(jsonDecode(_storedLocation)));
     }
 
     try {
@@ -187,11 +188,7 @@ class LocationService extends GetxService {
               _permissionStatus == PermissionStatus.grantedLimited) {
             await _locationTracker.getLocation().then(
               (LocationData _location) async {
-                if (_locationData.isNotEmpty) {
-                  currentLocation(LocationData.fromMap(_locationData));
-                } else {
-                  currentLocation(_location);
-                }
+                currentLocation(_location);
                 await _getAddressDetailsFromCoordinate();
               },
             );
@@ -205,11 +202,7 @@ class LocationService extends GetxService {
                     _permissionStatus == PermissionStatus.grantedLimited) {
                   await _locationTracker.getLocation().then(
                     (LocationData _location) async {
-                      if (_locationData.isNotEmpty) {
-                        currentLocation(LocationData.fromMap(_locationData));
-                      } else {
-                        currentLocation(_location);
-                      }
+                      currentLocation(_location);
                       await _getAddressDetailsFromCoordinate();
                     },
                   );

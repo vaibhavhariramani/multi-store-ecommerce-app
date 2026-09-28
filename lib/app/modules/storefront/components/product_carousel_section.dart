@@ -6,6 +6,7 @@ import '../../../../models/storefront/section_config.dart';
 import '../../../../widgets/components/cards/product_card.dart';
 import '../../../routes/app_pages.dart';
 import '../../utils/responsive.dart';
+import '../../utils/shimmer_files/shimmer_helper.dart';
 import '../services/storefront_products_service.dart';
 
 class ProductCarouselSection extends StatelessWidget {
@@ -23,9 +24,18 @@ class ProductCarouselSection extends StatelessWidget {
           : service.getByShopId(shopId, limit: 10),
       builder: (BuildContext context, AsyncSnapshot<List<Product>> snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
+          return SizedBox(
+            height: Responsive.isMobile(context) ? 290 : 310,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              itemCount: 4,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (_, __) => SizedBox(
+                width: Responsive.isMobile(context) ? 158 : 184,
+                child: ShimmerHelper.buildBasicShimmer(height: double.infinity),
+              ),
+            ),
           );
         }
         final List<Product> products = snapshot.data ?? [];
@@ -55,7 +65,11 @@ class ProductCarouselSection extends StatelessWidget {
                       child: ProductCard(
                         productItem: products[index],
                         onPressed: (Product product) {
-                          final String storeCode = Get.parameters['storeCode'] ?? '';
+                          // See product_grid_section.dart's _openStoreProduct -
+                          // storeCode isn't present when this storefront was
+                          // reached via /shop-details/:shopId.
+                          final String storeCode =
+                              Get.parameters['storeCode'] ?? Get.parameters['shopId'] ?? '';
                           Get.toNamed(Routes.STORE_PRODUCT_DETAILS
                               .replaceFirst(':storeCode', storeCode)
                               .replaceFirst(':productId', product.id ?? product.barcode ?? ''));
