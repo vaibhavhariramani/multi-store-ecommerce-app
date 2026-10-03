@@ -38,13 +38,36 @@ class DataService extends GetxService {
 
   Users? get user => _userService.amplifyUser.value;
 
-  /// True when [getAllNerbyShops] found nothing within [_nearbyRadiusKm] of
+  /// True when [getAllNerbyShops] found nothing within [_deliveryRadiusKm] of
   /// the customer's location and fell back to [_fallbackRegionLat]/
   /// [_fallbackRegionLng] instead - lets Home show "no stores near you, here
   /// are some from Jaipur" rather than silently substituting the list.
   final RxBool isShowingFallbackRegionShops = false.obs;
 
-  static const double _nearbyRadiusKm = 20;
+  // Platform-wide delivery radius, owned by the admin repo: the default
+  // here matches DEFAULT_DELIVERY_RADIUS_KM in its functions/index.js, and
+  // PlatformConfig/delivery.radiusKm overrides it at runtime (loaded once
+  // per session by _loadDeliveryRadius, so the client never drifts from the
+  // rider-side rule that enforces the same radius).
+  static const double _defaultDeliveryRadiusKm = 50;
+  double _deliveryRadiusKm = _defaultDeliveryRadiusKm;
+  Future<void>? _deliveryRadiusLoad;
+
+  Future<void> _loadDeliveryRadius() {
+    return _deliveryRadiusLoad ??= () async {
+      try {
+        final DocumentSnapshot<Map<String, dynamic>> snap = await FirebaseFirestore.instance
+            .collection('PlatformConfig')
+            .doc('delivery')
+            .get();
+        final Object? radius = snap.data()?['radiusKm'];
+        if (radius is num && radius > 0) _deliveryRadiusKm = radius.toDouble();
+      } catch (e) {
+        Get.log('DataService: delivery radius lookup failed, using default: $e');
+      }
+    }();
+  }
+
   // Jaipur, Rajasthan - the marketplace's original launch city, used as a
   // reasonable default region when nothing is nearby the customer yet
   // (e.g. a brand new city with no onboarded merchants).
@@ -237,7 +260,7 @@ class DataService extends GetxService {
     );
   }
 
-  /// True when [shop] is within [_nearbyRadiusKm] of the customer's current
+  /// True when [shop] is within [_deliveryRadiusKm] of the customer's current
   /// region, OR when there's no location signal at all yet to judge by
   /// (fail open rather than hide everything while location is still
   /// resolving).
@@ -247,7 +270,7 @@ class DataService extends GetxService {
     if (shop.lat == null || shop.lon == null) return true;
     final double distanceKm =
         geo_locator.Geolocator.distanceBetween(originLat, originLng, shop.lat!, shop.lon!) / 1000;
-    return distanceKm <= _nearbyRadiusKm;
+    return distanceKm <= _deliveryRadiusKm;
   }
 
   /// [shops] filtered down to [isShopInCurrentRegion] - used by Favorites
@@ -272,6 +295,7 @@ class DataService extends GetxService {
     print("Fetching List of Shops Request triggered");
     print("***************************");
     try {
+      await _loadDeliveryRadius();
       final CollectionReference shopsCollection =
           FirebaseFirestore.instance.collection('Shops');
       print(shopsCollection);
@@ -314,7 +338,7 @@ class DataService extends GetxService {
         isShowingFallbackRegionShops(false);
       } else {
         final List<Shop> nearby =
-            _withinRadius(listOfShops, originLat, originLng, _nearbyRadiusKm);
+            _withinRadius(listOfShops, originLat, originLng, _deliveryRadiusKm);
         if (nearby.isNotEmpty) {
           result = nearby;
           isShowingFallbackRegionShops(false);
@@ -323,7 +347,7 @@ class DataService extends GetxService {
             listOfShops,
             _fallbackRegionLat,
             _fallbackRegionLng,
-            _nearbyRadiusKm,
+            _deliveryRadiusKm,
           );
           // Even the fallback region can come up empty on a near-empty dev
           // database - fall through to "everything" rather than show
