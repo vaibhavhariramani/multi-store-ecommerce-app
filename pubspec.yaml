@@ -103,9 +103,6 @@ dependency_overrides:
     path: third_party/iconly
 
 flutter:
-  config:
-    enable-swift-package-manager: false
-    enable-lldb-debugging: false
   assets:
     - assets/icons/
     - assets/svg/
