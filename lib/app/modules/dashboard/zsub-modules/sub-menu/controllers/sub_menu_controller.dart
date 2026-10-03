@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
@@ -35,9 +37,11 @@ class SubMenuController extends GetxController {
   final Rx<ProductDealType?> deal_type = Rx<ProductDealType?>(null);
   static final DataService _dataService = DataService.to;
 
+  StreamSubscription<dynamic>? _searchSubscription;
+
   @override
   void onInit() {
-    searchForm.control('search').valueChanges.listen((event) {
+    _searchSubscription = searchForm.control('search').valueChanges.listen((event) {
       searchQuery(event);
     });
     subMenuLoading(true);
@@ -60,6 +64,7 @@ class SubMenuController extends GetxController {
 
   @override
   void onClose() {
+    _searchSubscription?.cancel();
     searchForm.reset();
     super.onClose();
   }

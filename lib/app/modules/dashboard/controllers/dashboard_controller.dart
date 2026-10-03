@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:connectivity/connectivity.dart';
 
 import 'package:flutter/material.dart';
@@ -25,6 +27,7 @@ class DashboardController extends GetxController {
   final RxBool isLogoutProcessing = false.obs;
 
   final Connectivity _connectivity = Connectivity();
+  StreamSubscription<ConnectivityResult>? _connectivitySubscription;
 
   final RxBool isOnline = true.obs;
 
@@ -49,13 +52,23 @@ class DashboardController extends GetxController {
 
   void startMonitoring() async {
     await initConnectivity();
-    _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      final bool connected = result != ConnectivityResult.none;
-      isOnline(connected);
-      if (connected) {
-        currentNavIndex.value = 0;
-      }
-    });
+    // Guard against a second call stacking a second listener on the same
+    // stream, and keep the subscription so onClose can cancel it.
+    _connectivitySubscription ??= _connectivity.onConnectivityChanged.listen(
+      (ConnectivityResult result) {
+        final bool connected = result != ConnectivityResult.none;
+        isOnline(connected);
+        if (connected) {
+          currentNavIndex.value = 0;
+        }
+      },
+    );
+  }
+
+  @override
+  void onClose() {
+    _connectivitySubscription?.cancel();
+    super.onClose();
   }
 
   Future<void> initConnectivity() async {

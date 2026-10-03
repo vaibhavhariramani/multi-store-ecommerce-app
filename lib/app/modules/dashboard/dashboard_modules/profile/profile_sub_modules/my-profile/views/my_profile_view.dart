@@ -278,20 +278,39 @@ class _AddressTile extends StatelessWidget {
 /// with a "View all" link to the dedicated Orders screen for the rest -
 /// keeps this already-long profile page from growing without bound as a
 /// customer places more orders.
-class _RecentOrders extends StatelessWidget {
+class _RecentOrders extends StatefulWidget {
   const _RecentOrders();
 
+  @override
+  State<_RecentOrders> createState() => _RecentOrdersState();
+}
+
+class _RecentOrdersState extends State<_RecentOrders> {
   static const int _limit = 3;
+
+  // Created once per State. Building a fresh `.snapshots()` inside build()
+  // hands StreamBuilder a new stream on every rebuild, which tears down and
+  // re-opens the Firestore listener and re-reads the whole order history.
+  Stream<QuerySnapshot<Map<String, dynamic>>>? _ordersStream;
+
+  @override
+  void initState() {
+    super.initState();
+    final String uid = UserService.to.firebaseUser.value?.uid ?? '';
+    if (uid.isNotEmpty) {
+      _ordersStream = FirebaseFirestore.instance
+          .collection('OnlineOrders')
+          .where('customerUid', isEqualTo: uid)
+          .snapshots();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final String uid = UserService.to.firebaseUser.value?.uid ?? '';
-    if (uid.isEmpty) return const SizedBox.shrink();
+    final Stream<QuerySnapshot<Map<String, dynamic>>>? stream = _ordersStream;
+    if (stream == null) return const SizedBox.shrink();
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('OnlineOrders')
-          .where('customerUid', isEqualTo: uid)
-          .snapshots(),
+      stream: stream,
       builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot) {
         if (snapshot.hasError) {
           return Text('Unable to load order history. Please try again.'.tr);

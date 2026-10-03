@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
@@ -14,11 +16,15 @@ class OrdersController extends GetxController {
       RxList<QueryDocumentSnapshot<Map<String, dynamic>>>();
   final RxBool isLoading = true.obs;
 
+  // Held so the listener is cancelled when this screen closes - otherwise
+  // it keeps firing into a dead controller for the rest of the session.
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _ordersSubscription;
+
   @override
   void onInit() {
     final String uid = UserService.to.firebaseUser.value?.uid ?? '';
     if (uid.isNotEmpty) {
-      FirebaseFirestore.instance
+      _ordersSubscription = FirebaseFirestore.instance
           .collection('OnlineOrders')
           .where('customerUid', isEqualTo: uid)
           .snapshots()
@@ -38,5 +44,11 @@ class OrdersController extends GetxController {
       isLoading(false);
     }
     super.onInit();
+  }
+
+  @override
+  void onClose() {
+    _ordersSubscription?.cancel();
+    super.onClose();
   }
 }
