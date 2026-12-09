@@ -86,3 +86,16 @@ upkeystore.jks
 
 # Contains real account passwords in plaintext - never track this.
 credentials.txt
+
+# Local tool state and secrets (never commit)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+*credentials*.txt
+*.jks
+*.keystore
+key.properties
+!.env.example
+*-firebase-adminsdk-*.json
+service-account*.json
+.firebase/
