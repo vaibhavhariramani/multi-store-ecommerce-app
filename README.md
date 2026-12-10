@@ -1,84 +1,171 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="Local Bazaar customer app" width="100%">
+<img src="docs/banner.jpg" alt="Local Bazaar Shop: shop from the stores on your street" width="100%">
 
-# Local Bazaar · Customer App
+<h3>The open-source shopping app for neighbourhood marketplaces.<br>Find the shops on your street, fill one cart across all of them and pay on delivery.</h3>
 
-**Shop from the stores on your street.**<br>
-Discover local shops near you, browse their storefronts, fill one cart across merchants and get it delivered. Flutter + Firebase, on Android, iOS and the web.
-
-[![Live](https://img.shields.io/badge/live-local--bazaar--shop-0F9D6C?logo=firebase&logoColor=white)](https://local-bazaar-shop.web.app) 
-[![License](https://img.shields.io/badge/license-all%20rights%20reserved-F4A261.svg)](#-licence-and-security)
+[![CI](https://img.shields.io/github/actions/workflow/status/vaibhavhariramani/multi-store-ecommerce-app/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&color=0F9D6C)](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/vaibhavhariramani/multi-store-ecommerce-app?color=0F9D6C&logo=github)](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/releases)
+[![Downloads](https://img.shields.io/github/downloads/vaibhavhariramani/multi-store-ecommerce-app/total?color=0F9D6C&logo=android&logoColor=white)](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-064E3B)](LICENSE)
 <br>
-[![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)](https://flutter.dev) 
-[![Dart](https://img.shields.io/badge/Dart-3-0175C2?logo=dart&logoColor=white)](https://dart.dev) 
-[![Firebase](https://img.shields.io/badge/Firebase-Auth%20·%20Firestore%20·%20FCM-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com) 
-[![GetX](https://img.shields.io/badge/state-GetX-8E7DBE)](https://pub.dev/packages/get) 
-[![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-264653)](#-build-for-android)
+[![Flutter 3.50](https://img.shields.io/badge/Flutter-3.50-064E3B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Platforms](https://img.shields.io/badge/platforms-Android%20%C2%B7%20iOS%20%C2%B7%20Web-064E3B)](#-get-the-app)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-34D399)](CONTRIBUTING.md)
+[![Stars](https://img.shields.io/github/stars/vaibhavhariramani/multi-store-ecommerce-app?style=flat&color=34D399&logo=github)](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/stargazers)
 
-<a href="https://local-bazaar-shop.web.app"><img src="https://img.shields.io/badge/▶%20Try%20it%20in%20your%20browser-0F9D6C?style=for-the-badge" alt="Try it in your browser"></a>
-<a href="https://github.com/vaibhavhariramani/local-bazaar"><img src="https://img.shields.io/badge/Local%20Bazaar%20platform-264653?style=for-the-badge&logo=github&logoColor=white" alt="Local Bazaar platform"></a>
-<a href="#-run-locally"><img src="https://img.shields.io/badge/Run%20it%20locally-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Run it locally"></a>
+<a href="https://local-bazaar-shop.web.app"><img src="https://img.shields.io/badge/Try%20the%20web%20demo-0F9D6C?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Try the web demo"></a>
+<a href="https://github.com/vaibhavhariramani/multi-store-ecommerce-app/releases/latest"><img src="https://img.shields.io/badge/Download%20APK-064E3B?style=for-the-badge&logo=android&logoColor=white" alt="Download APK"></a>
+<a href="#-docker"><img src="https://img.shields.io/badge/Run%20with%20Docker-34D399?style=for-the-badge&logo=docker&logoColor=white" alt="Run with Docker"></a>
 
 </div>
 
 ---
 
-The Local Bazaar customer app lets shoppers find independent shops in their neighbourhood, browse each shop's own storefront, add products from several merchants to one cart and order with cash on delivery. Orders go straight to the merchant's [admin panel](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture) and, once packed, to a nearby rider in the [delivery app](https://github.com/vaibhavhariramani/delivery-app-using-flutter).
-
-> **Branch note.** This README describes the `getx_Architecture` branch, which is the Local Bazaar multi-store customer app. Other branches hold older single-store versions; see [Branches](#-branches).
+**Local Bazaar Shop** is the customer side of [Local Bazaar](https://github.com/vaibhavhariramani/local-bazaar), a multi-store marketplace for independent shops. Shoppers discover the stores near them, browse each store's own storefront, add products from several shops to one cart and order with cash on delivery. Each order lands in the shop's [admin panel](https://github.com/vaibhavhariramani/multi-store-ecommerce-admin) and, once packed, goes to a nearby rider in the [delivery app](https://github.com/vaibhavhariramani/delivery-app-using-flutter). Built with Flutter, GetX and Firebase, it runs on Android, iOS and the web from one codebase.
 
 ## ✨ Features
 
-| | Feature | What it does |
+| | Feature | Why it matters |
 | :-: | --- | --- |
-| 🔐 | **Sign in your way** | Email and password, phone number with OTP, Google or Facebook, all through Firebase Authentication. |
-| 🏠 | **Home** | Banners, shop categories, deals and the shops near you. |
-| 📍 | **Delivery location** | GPS plus a map-based picker (OpenStreetMap through `flutter_map`) to set where the order goes. |
-| 🛍️ | **Shop storefronts** | Every merchant has their own home page, categories, product pages and custom pages, designed in the admin panel. |
-| 🔎 | **Search** | Find products and shops, or browse by category. |
-| 🛒 | **One cart, many shops** | Add from several merchants; a mini-cart bar stays on screen. Checkout creates one order per shop. |
-| 💵 | **Cash on delivery** | Pay when the order arrives. |
-| 📦 | **Order tracking** | Order history and details with live status from the merchant and the rider. |
-| ❤️ | **Favourites and offers** | Save products, see discounts and read shop magazines. |
-| 🔔 | **Notifications** | Push notifications through Firebase Cloud Messaging, plus an in-app list. |
-| 👤 | **Profile** | Edit your details, change your password and manage saved addresses. |
-| 🌗 | **Light and dark mode** | Two complete themes. |
+| 🔐 | **Sign in your way** | Email and password, phone OTP, Google or Apple, all through Firebase Authentication. |
+| 📍 | **Shops near you** | GPS plus a map picker (OpenStreetMap) sets your delivery address; only shops inside the 50 km delivery radius show up. |
+| 🏠 | **A home that sells** | Promo banners, shop categories and nearby shops on one screen. |
+| 🛍️ | **Real storefronts** | Every merchant gets its own home page, categories and best sellers, designed in the admin panel. |
+| 🏷️ | **Clear prices** | Offer price, MRP and the percentage saved on every product card. |
+| 🛒 | **One cart, many shops** | Add from several merchants; checkout creates one order per shop and the mini-cart bar stays on screen. |
+| 💵 | **Cash on delivery** | No card needed: pay when the order arrives. |
+| 📦 | **Live order status** | Placed → preparing → rider assigned → out for delivery → delivered, updated by the shop and the rider in real time. |
+| ❤️ | **Favourites** | Save the shops and products you buy again. |
+| 🔔 | **Push notifications** | Firebase Cloud Messaging for order updates, plus an in-app list. |
+| 🌗 | **Light and dark themes** | Two complete themes, switchable from the profile. |
+| 🧪 | **Offline demo** | Runs fully against the Firebase emulators with seeded sample shops and orders, no cloud project needed. |
 
 ## 📸 Screenshots
 
-Captured from the live web build at [local-bazaar-shop.web.app](https://local-bazaar-shop.web.app) on 2026-12-10.
+Taken with Playwright at 2x from the web build running against the seeded Firebase emulators ([`tool/screenshots`](tool/screenshots/capture.mjs)). The data is the demo seed: a shopper in Jaipur, four local shops, 32 products and a few past orders.
 
 <div align="center">
 
-| Home | Sign in |
-| :-: | :-: |
-| <img src="docs/screenshots/home-mobile.jpg" width="240" alt="Home with categories and nearby shops"> | <img src="docs/screenshots/sign-in-mobile.jpg" width="240" alt="Sign in"> |
+| Sign in | Home | Storefront | Product |
+| :-: | :-: | :-: | :-: |
+| <img src="docs/screenshots/sign-in.jpg" width="190" alt="Sign in"> | <img src="docs/screenshots/home.jpg" width="190" alt="Home with banners, categories and nearby shops"> | <img src="docs/screenshots/store.jpg" width="190" alt="A shop's storefront"> | <img src="docs/screenshots/product.jpg" width="190" alt="Product details"> |
+| **Cart** | **Profile** | **My orders** | |
+| <img src="docs/screenshots/cart.jpg" width="190" alt="Cart with cash on delivery"> | <img src="docs/screenshots/profile.jpg" width="190" alt="Profile"> | <img src="docs/screenshots/orders.jpg" width="190" alt="Order history with live status"> | |
+
+</div>
+
+<details>
+<summary><b>🌙 Dark mode</b></summary>
+<br>
+<div align="center">
+
+| Home | Storefront | Product | Cart |
+| :-: | :-: | :-: | :-: |
+| <img src="docs/screenshots/home-dark.jpg" width="190" alt="Home, dark"> | <img src="docs/screenshots/store-dark.jpg" width="190" alt="Storefront, dark"> | <img src="docs/screenshots/product-dark.jpg" width="190" alt="Product, dark"> | <img src="docs/screenshots/cart-dark.jpg" width="190" alt="Cart, dark"> |
+
+</div>
+</details>
 
 <details>
 <summary><b>🖥️ Desktop</b></summary>
 <br>
-<img src="docs/screenshots/sign-in-desktop.jpg" width="80%" alt="Sign in on a desktop browser">
-</details>
+<div align="center">
+
+<img src="docs/screenshots/desktop-home.jpg" width="720" alt="Home on desktop"><br><br>
+<img src="docs/screenshots/desktop-store.jpg" width="720" alt="Storefront on desktop">
 
 </div>
+</details>
 
-Screens behind sign-in (storefront, cart, order tracking) are not shown yet: capturing them needs a test account with sample orders.
+## 📲 Get the app
 
-## 👥 Who it's for
+| Platform | How | Status |
+| --- | --- | --- |
+| 🌐 **Web** | [local-bazaar-shop.web.app](https://local-bazaar-shop.web.app) | Live, connected to the Local Bazaar Firebase project |
+| 🤖 **Android** | APK from [Releases](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/releases) | Built by the release workflow on every `v*` tag; no release published yet |
+| 🍎 **iOS** | [Build from source](#%EF%B8%8F-build-from-source) | Not on the App Store |
+| 🐳 **Docker** | [`ghcr.io/vaibhavhariramani/multi-store-ecommerce-app`](#-docker) | Self-contained demo; published from `main` once this setup is merged |
 
-- **Shoppers** who want to buy from local stores instead of large marketplaces.
-- **Marketplace operators** who run Local Bazaar for a town or region, together with the admin and rider apps.
-- **Developers** looking for a real multi-merchant shopping app in Flutter with GetX and Firestore.
+## 🐳 Docker
 
-## 🏗 Architecture
+Web app plus a seeded Firebase emulator backend in one container:
+
+```bash
+docker run --rm -p 8601:8601 -p 9099:9099 -p 8080:8080 -p 4000:4000 ghcr.io/vaibhavhariramani/multi-store-ecommerce-app
+```
+
+Open <http://localhost:8601> and sign in as `customer@example.com` / `demo1234`. The Emulator UI at <http://localhost:4000> shows the data live. Nothing leaves your machine.
+
+To build the image yourself: `docker build -t local-bazaar-shop .`
+
+## 🛠️ Build from source
+
+You need **Flutter 3.50** (Dart 3), plus Android Studio or Xcode for mobile.
+
+**Try it locally with demo data (no Firebase project needed).** Needs Node.js 20+ and Java 21 for the emulators.
+
+```bash
+git clone https://github.com/vaibhavhariramani/multi-store-ecommerce-app.git
+cd multi-store-ecommerce-app
+cp tool/ci/firebase_options_stub.dart lib/firebase_options.dart   # placeholder config
+flutter pub get
+
+# terminal 1: start the emulators
+npx firebase-tools emulators:start --only auth,firestore --project demo-local-bazaar
+
+# terminal 2: seed demo data, then run the app against the emulators
+(cd tool/seed && npm install && npm run seed)
+flutter run -d chrome --dart-define=USE_FIREBASE_EMULATOR=true
+```
+
+Sign in as `customer@example.com` / `demo1234`. On an Android emulator add `--dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2`. The seed points product pictures at `tool/seed/images` on GitHub; set `SEED_IMAGE_BASE` to serve your own copy.
+
+**Connect to your own Firebase project.** Enable Authentication (Email/Password, Phone, Google), Firestore, Storage and Cloud Messaging, deploy the rules from the [admin panel repository](https://github.com/vaibhavhariramani/multi-store-ecommerce-admin), then:
+
+```bash
+dart pub global activate flutterfire_cli
+flutterfire configure --project=<your-project-id> --platforms=android,ios,web
+flutter run
+```
+
+That writes `lib/firebase_options.dart`, `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`. They are git-ignored: never commit them. For Google sign-in on Android, add your SHA-1 fingerprints in Firebase; Facebook sign-in also needs a Facebook App ID in the platform files.
+
+**Release builds.**
+
+```bash
+flutter build apk --release        # Android APK
+flutter build appbundle --release  # Play Store bundle
+flutter build web --release        # static site in build/web
+firebase deploy --only hosting:client-app
+```
+
+Release builds currently use the debug signing key and the old `com.vaibhav.vdsecom.vds_ecom` id; release signing and the `com.vaibhav.localbazaar.shop` id are in [an open pull request](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/pull/2).
+
+**Checks.** On Flutter 3.50.2, `flutter test` passes (4 tests), `flutter analyze` reports no errors (24 warnings, mostly unused fields and imports, still to clean up) and `flutter build web --release` succeeds. Android and iOS builds were not run for this README.
+
+<details>
+<summary><b>Configuration reference</b></summary>
+
+| Setting | Where | Default |
+| --- | --- | --- |
+| `USE_FIREBASE_EMULATOR` | `--dart-define` | `false` |
+| `FIREBASE_EMULATOR_HOST` | `--dart-define` | `localhost` |
+| Firebase client config | `lib/firebase_options.dart` (generated) | none |
+| Firebase project and Hosting site | `.firebaserc` | `local-bazaar-shop` |
+| Brand colour | `lib/themes/` | `#0F9D6C` |
+| App icon and splash | `assets/icons/appicon.png`, `logo.png`, then `dart run flutter_launcher_icons` | |
+
+</details>
+
+## 🧭 How it works
 
 ```mermaid
 flowchart LR
     U(("Shopper")) --> App
 
     subgraph App["Customer app (this repo)"]
-        V["GetX views<br/>dashboard, storefront,<br/>search, cart, orders"]
+        V["GetX views<br/>home, storefront,<br/>search, cart, orders"]
         Ctl["Controllers"]
         S["Services<br/>UserService, DataService,<br/>LocationService, NotificationService"]
         V --> Ctl --> S
@@ -101,164 +188,61 @@ flowchart LR
 
 ```
 lib/
-  app/
-    modules/
-      authentication/   sign in, sign up, phone OTP
-      dashboard/        home, favourites, discounts, notifications, profile,
-                        categories, all products, product details
-      storefront/       a single shop's storefront, cart and pages
-      search/  cart/  orders/
-      utils/            splash, location picker, web view, error page
-    routes/  middlewares/  forms/
-  models/  services/  themes/  widgets/  constants/
+├── main.dart              entry point, emulator switch
+├── app/
+│   ├── modules/           authentication, dashboard (home, favourites,
+│   │                      notifications, profile), storefront, search,
+│   │                      cart, orders, utils (splash, location picker)
+│   ├── routes/  middlewares/  forms/
+├── models/                Shop, Product, CartItem, Users, Address …
+├── services/              user, data, location, address, notifications
+├── themes/  widgets/  constants/
+third_party/iconly/        vendored icon package
+tool/
+├── seed/                  seeds the Firebase emulators with demo data
+├── screenshots/           Playwright capture for this README
+└── ci/                    placeholder Firebase options for CI and Docker
 ```
 
-## 🧰 Tech stack
-
-| Layer | Technology |
-|---|---|
-| App | Flutter, Dart 3, GetX, get_storage |
-| Auth | Firebase Authentication, `google_sign_in`, `flutter_facebook_auth`, `sign_in_with_apple` |
-| Data | Cloud Firestore, Cloud Storage, Firebase Cloud Messaging |
-| Maps and location | `flutter_map`, `latlong2`, `geolocator`, `geocoding`, `location` |
-| UI | `cached_network_image`, `carousel_slider`, `shimmer`, `google_fonts`, `iconly` (vendored in `third_party/`) |
-| Hosting | Firebase Hosting (site `local-bazaar-shop`) |
-
-## ✅ Prerequisites
-
-- Flutter 3.50 (checked) or a recent 3.x release with Dart 3.
-- Android Studio with an Android SDK, or Xcode for iOS.
-- Node.js and the Firebase CLI (`npm install -g firebase-tools`) for deploys.
-- A Firebase project. To use the real marketplace data, it must be the same project as the admin panel.
-
-## 🎯 Flutter and Dart compatibility
-
-| | Version |
-|---|---|
-| Dart SDK constraint (`pubspec.yaml`) | `>=3.0.6 <4.0.0` |
-| Flutter | 3.50.2 checked (see below); release-prep work targets 3.29+ |
-
-**Checked on 2026-12-10:**
-
-- ✅ `flutter pub get` and `flutter build web --release` succeed with Flutter 3.50.2 (Dart 3.12).
-- ✅ `flutter analyze lib` reports no errors. The unused `plugins/` folder does not compile; it is not part of the build.
-- Android and iOS builds were not run for this check.
-
-## 🔥 Firebase setup
-
-The app uses the Firebase project that the [admin panel](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture) owns. The Firestore rules and Cloud Functions for the whole platform are deployed from that repository, not this one.
-
-To run against your own project:
-
-1. Create a Firebase project and enable **Authentication** (Email/Password, Phone, and Google or Facebook if you want them), **Cloud Firestore**, **Storage** and **Cloud Messaging**.
-2. Deploy the rules and functions from the admin panel repository to that project.
-3. Generate the Firebase config for this app:
-   ```bash
-   dart pub global activate flutterfire_cli
-   flutterfire configure --project=<your-project-id> --platforms=android,ios,web
-   ```
-   This writes `lib/firebase_options.dart`, `android/app/google-services.json` and `ios/Runner/GoogleService-Info.plist`.
-4. For Google sign-in on Android, add your debug and release SHA-1 fingerprints to the Android app in Firebase.
-5. Update `.firebaserc` with your project id and Hosting site.
-
-> Firebase client config values are public identifiers, not secrets. Data is protected by the Firestore rules. Never commit service-account JSON files.
-
-## ⚙️ Environment configuration
-
-This branch has no `.env` file and reads no `--dart-define` values. All configuration comes from:
-
-| File | What it holds | Commit it? |
-|---|---|---|
-| `lib/firebase_options.dart` | Firebase client config (generated) | Generate your own with `flutterfire configure` |
-| `android/app/google-services.json` | Firebase Android config | Same |
-| `ios/Runner/GoogleService-Info.plist` | Firebase iOS config | Same |
-| `.firebaserc` | Firebase project and Hosting site | Yes |
-
-Facebook sign-in also needs a Facebook App ID and client token in the Android and iOS platform files; see the [`flutter_facebook_auth` docs](https://facebook.meedu.app/).
-
-## 💻 Run locally
-
-```bash
-git clone https://github.com/vaibhavhariramani/Ecommerce-App-using-Flutter-and-Firebase.git
-cd Ecommerce-App-using-Flutter-and-Firebase
-git checkout getx_Architecture
-flutter pub get
-flutter run                # a connected device or emulator
-flutter run -d chrome      # in the browser
-```
-
-## 🤖 Build for Android
-
-```bash
-flutter build apk --release
-flutter build appbundle --release   # for Google Play
-```
-
-The Android package is currently `com.vaibhav.vdsecom.vds_ecom`. Moving to `com.vaibhav.localbazaar.shop`, with release signing from a git-ignored `key.properties`, is in an open pull request. Until that is merged, release builds use the debug key and must not be uploaded to Google Play.
-
-## 🌐 Run on the web
-
-```bash
-flutter build web --release
-firebase deploy --only hosting:client-app
-```
-
-`firebase.json` serves `build/web` with a single-page-app rewrite and sets the `Cross-Origin-Opener-Policy` header that Google sign-in pop-ups need.
-
-## 🎨 Branding
-
-- **Name:** `name`/`description` in `pubspec.yaml`, the `MaterialApp` title in `lib/main.dart`, `web/index.html`, `web/manifest.json`, `android/app/src/main/AndroidManifest.xml` (`android:label`) and `ios/Runner/Info.plist`.
-- **Colours:** `lib/themes/light_theme.dart`, `dark_theme.dart` and `app_theme.dart`. The brand green is `#0F9D6C`.
-- **App icon:** replace `assets/icons/appicon.png`, then run `dart run flutter_launcher_icons`.
-- **Splash screen:** replace `assets/icons/logo.png` and change the colour under `flutter_native_splash` in `pubspec.yaml`, then run `dart run flutter_native_splash:create`.
-
-## 🤝 Contributing
-
-1. Fork the repo and branch from `getx_Architecture`.
-2. Keep changes focused. Run `flutter analyze lib` and `flutter test`.
-3. Never commit service-account files, keystores, `key.properties` or `.env` files.
-4. Open a pull request that says what changed and how you tested it.
+**The clever part:** the cart is a local, JSON-serialised snapshot (`CartItem`) rather than live product documents, so it survives restarts and works offline, yet it can hold items from any number of shops. At checkout the cart is split by `shopId` and written as one `OnlineOrders` document per shop, with its lines in `Items` linked by order id. That single step is what lets each merchant, and later each rider, see and fulfil only their own part of a shopper's basket, while the shopper follows all of them from one "My orders" list.
 
 ## 🗺️ Roadmap
 
 - [x] Multi-store cart with one order per shop
 - [x] Per-shop storefronts designed in the admin panel
-- [ ] Online payments with Razorpay (in review)
-- [ ] In-app account deletion
+- [x] 50 km delivery radius for nearby shops
+- [x] Emulator demo, Docker image and CI
+- [ ] Release signing and the `com.vaibhav.localbazaar.shop` id ([#2](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/pull/2))
+- [ ] Online payments with Razorpay ([#1](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/pull/1))
+- [ ] In-app account deletion (required by Google Play and the App Store)
 - [ ] Order cancellation
-- [ ] Automated tests for cart, checkout and search (in review)
-- [ ] Store release with the `com.vaibhav.localbazaar.shop` id (in review)
+- [ ] Clear the remaining analyzer warnings and grow the test suite
 
-## ⚠️ Known limitations
+## 🤝 Contributing
 
-- Cash on delivery only. Razorpay online payments are in review in a separate pull request.
-- No in-app account deletion yet, which Google Play and the App Store require.
-- No order cancellation flow yet.
-- Only a placeholder widget test on this branch. More tests are in review in a separate pull request.
-- `plugins/` holds an old, unused copy of a Google Maps place picker. It does not compile and is not part of the app.
+Bug reports, fixes and features are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md), then open a pull request against `main`. The emulator setup above means you can work on the app without access to any real Firebase project.
 
-## 🔗 Related projects
+Related repositories: [local-bazaar](https://github.com/vaibhavhariramani/local-bazaar) (platform overview), [multi-store-ecommerce-admin](https://github.com/vaibhavhariramani/multi-store-ecommerce-admin) (merchant admin panel, Firestore rules, Cloud Functions) and [delivery-app-using-flutter](https://github.com/vaibhavhariramani/delivery-app-using-flutter) (rider app).
 
-- [local-bazaar](https://github.com/vaibhavhariramani/local-bazaar): platform overview and docs.
-- [VDS-Admin-Panel-Ecommerce-App](https://github.com/vaibhavhariramani/VDS-Admin-Panel-Ecommerce-App/tree/getx-architecture) (`getx-architecture`): merchant admin panel and the shared backend.
-- [delivery-app-using-flutter](https://github.com/vaibhavhariramani/delivery-app-using-flutter): rider app.
+## 🔐 Privacy & security
 
-## 🌿 Branches
+- Location is used to find nearby shops and fill in your delivery address. It is saved with your addresses and sent with an order, so that shop and its rider can deliver it.
+- No API key, Firebase config file or keystore is committed. CI and Docker use a `demo-` placeholder project that only works against local emulators.
+- Access control lives in the shared Firestore security rules.
+- Found a vulnerability? Please report it privately; see [SECURITY.md](SECURITY.md).
 
-| Branch | What it is |
-|---|---|
-| `getx_Architecture` | Local Bazaar multi-store customer app (this README). |
-| `location_picker` | Most complete single-store version (the partner store). |
-| `new_changes`, `old_changes` | Earlier single-store snapshots. |
-| `main` | The original 2021 app. Kept for history. |
+## 📄 License
 
-## 📄 Licence and security
-
-- **Licence:** this repository has no licence file yet, so all rights are reserved by the author.
-- **Security:** please do not open public issues for vulnerabilities. Contact the maintainer privately through [LinkedIn](https://www.linkedin.com/in/vaibhav-hariramani/).
+[MIT](LICENSE) © 2026 Vaibhav Hariramani. See [CHANGELOG.md](CHANGELOG.md) for what's new.
 
 ---
 
 <div align="center">
-  Made with ❤️ in 🇮🇳 by <a href="https://github.com/vaibhavhariramani">Vaibhav Hariramani</a>
+
+**If this project helps you, please give it a ⭐. It helps others find it.**
+
+<a href="https://github.com/vaibhavhariramani/multi-store-ecommerce-app/stargazers"><img src="https://img.shields.io/github/stars/vaibhavhariramani/multi-store-ecommerce-app?style=for-the-badge&color=0F9D6C&logo=github" alt="Star on GitHub"></a>
+
+Made with ❤️ in 🇮🇳 by [Vaibhav Hariramani](https://github.com/vaibhavhariramani)
+
 </div>
