@@ -26,6 +26,9 @@ class NotificationService extends GetxService {
     try {
       final QuerySnapshot<Map<String, dynamic>> snapshot = await FirebaseFirestore.instance
           .collection('Notifications')
+          // Only customer-facing announcements are readable by customers
+          // (firestore.rules); the filter has to be in the query itself.
+          .where('targetType', whereIn: ['all', 'shop'])
           .orderBy('createdOn', descending: true)
           .limit(30)
           .get();
