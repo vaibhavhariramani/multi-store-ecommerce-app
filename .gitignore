@@ -99,3 +99,12 @@ key.properties
 *-firebase-adminsdk-*.json
 service-account*.json
 .firebase/
+
+# Node tooling (seed + screenshots)
+node_modules
+tool/screenshots/package-lock.json
+.agents/
+skills-lock.json
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
