@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "vaibhav-s-ecommerce-app"
+  },
+  "targets": {
+    "vaibhav-s-ecommerce-app": {
+      "hosting": {
+        "client-app": [
+          "local-bazaar-shop"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
