@@ -1,5 +1,6 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -11,8 +12,17 @@ import '../../../../models/Product.dart';
 import '../../../../models/Shop.dart';
 import '../../../../services/address_service.dart';
 import '../../../../services/data_service.dart';
+import '../../../../services/payment/razorpay_checkout.dart';
 import '../../../../services/user_service.dart';
 import '../../../routes/app_pages.dart';
+
+/// How the customer pays for an order. Stored on `OnlineOrders.paymentMethod`
+/// as these exact strings.
+class PaymentMethods {
+  PaymentMethods._();
+  static const String cod = 'COD';
+  static const String online = 'ONLINE';
+}
 
 class CartController extends GetxController {
   static CartController get to => Get.find<CartController>();
@@ -31,6 +41,19 @@ class CartController extends GetxController {
   final RxString selectedAddressId = ''.obs;
   final Rx<double?> deliveryLatitude = Rx<double?>(null);
   final Rx<double?> deliveryLongitude = Rx<double?>(null);
+  final RxString paymentMethod = PaymentMethods.cod.obs;
+
+  bool get isOnlinePayment => paymentMethod.value == PaymentMethods.online;
+
+  /// Online payment needs Razorpay support on this platform, and Razorpay
+  /// only takes INR. GUESS: an empty currencyType means INR (India-first).
+  bool canPayOnlineFor(Iterable<CartItem> cartItems) =>
+      isOnlinePaymentSupported &&
+      cartItems.isNotEmpty &&
+      cartItems.every((CartItem i) {
+        final String c = i.currencyType.trim().toUpperCase();
+        return c.isEmpty || c == 'INR' || c == '₹' || c == 'RS';
+      });
 
   bool get hasDeliveryDetails =>
       deliveryAddress.value.trim().isNotEmpty && deliveryPhone.value.trim().isNotEmpty;
@@ -135,9 +158,9 @@ class CartController extends GetxController {
   /// Looks shops up (and lets DataService cache them) rather than trusting
   /// whatever region the item happened to be in when it was added, since
   /// the customer may have switched location since then.
-  Future<String?> _firstOutOfRegionShopName() async {
+  Future<String?> _firstOutOfRegionShopName(List<CartItem> orderItems) async {
     final Set<String> shopIds =
-        items.map((CartItem i) => i.shopId ?? '').where((String id) => id.isNotEmpty).toSet();
+        orderItems.map((CartItem i) => i.shopId ?? '').where((String id) => id.isNotEmpty).toSet();
     for (final String shopId in shopIds) {
       final Shop? shop = await _dataService.getShopById(shopId);
       if (shop != null && !_dataService.isShopInCurrentRegion(shop)) {
@@ -147,19 +170,15 @@ class CartController extends GetxController {
     return null;
   }
 
-  /// Places a cash-on-delivery / manual-fulfillment order. There's no
-  /// payment gateway wired up yet, so this is the entire "checkout" flow.
-  ///
-  /// Writes into `OnlineOrders` + `Items` - the collections and field
-  /// shapes the shop-admin panel actually reads (see
-  /// lib/models/Orders.dart and lib/app/modules/orders/views/items_details.dart
-  /// in the admin panel repo) - rather than a bespoke shape only this app
-  /// understands, so orders placed here actually show up for the shop
-  /// admin. Since the admin's order screens are scoped to one shop at a
-  /// time (`where('shopId', isEqualTo: shopId)`), a cart spanning multiple
-  /// shops is split into one order per shop.
-  Future<bool> placeOrder() async {
-    if (items.isEmpty) return false;
+  /// Checks out the cart - or, when [shopId] is given (a storefront's own
+  /// cart), only that shop's items, so a storefront never charges for or
+  /// clears another merchant's products. Pays by whichever [paymentMethod]
+  /// is selected: cash on delivery, or online via Razorpay.
+  Future<bool> placeOrder({String? shopId}) async {
+    final List<CartItem> orderItems = shopId == null
+        ? items.toList()
+        : items.where((CartItem i) => i.shopId == shopId).toList();
+    if (orderItems.isEmpty) return false;
     if (!_userService.isLoggedIn) {
       Get.toNamed(Routes.AUTH_THEN(Get.currentRoute));
       return false;
@@ -176,7 +195,7 @@ class CartController extends GetxController {
     // just because the customer picked a different address) - block
     // checkout rather than silently deliver an order to/from a shop the
     // customer can no longer actually reach from where they're ordering.
-    final String? outOfRegionShop = await _firstOutOfRegionShopName();
+    final String? outOfRegionShop = await _firstOutOfRegionShopName(orderItems);
     if (outOfRegionShop != null) {
       BotToast.showText(
         text: '$outOfRegionShop ' +
@@ -186,6 +205,132 @@ class CartController extends GetxController {
       return false;
     }
 
+    if (isOnlinePayment) {
+      if (!canPayOnlineFor(orderItems)) {
+        BotToast.showText(
+          text: 'Online payment is not available for this order. Please choose Cash on Delivery.'.tr,
+          duration: 3.seconds,
+        );
+        return false;
+      }
+      return _payOnlineAndPlaceOrder(orderItems);
+    }
+    return _placeCodOrder(orderItems);
+  }
+
+  /// Removes just the items that were ordered (all of them for the main
+  /// cart, one shop's for a storefront cart).
+  void _removeOrderedItems(List<CartItem> orderItems) {
+    final Set<String> ids = orderItems.map((CartItem i) => i.productId).toSet();
+    items.removeWhere((CartItem i) => ids.contains(i.productId));
+    _persist();
+  }
+
+  /// Online payment: the `createRazorpayOrder` Cloud Function re-prices the
+  /// cart from Firestore and opens a Razorpay order; after the customer
+  /// pays, `verifyRazorpayPayment` checks Razorpay's signature server-side
+  /// and only then writes the OnlineOrders docs (see functions/payments.js
+  /// in the admin panel repo). The app never writes a "paid" order itself.
+  Future<bool> _payOnlineAndPlaceOrder(List<CartItem> orderItems) async {
+    isPlacingOrder(true);
+    final FirebaseFunctions functions = FirebaseFunctions.instance;
+    try {
+      final HttpsCallableResult<dynamic> created =
+          await functions.httpsCallable('createRazorpayOrder').call(<String, dynamic>{
+        'items': orderItems
+            .map((CartItem i) => <String, dynamic>{
+                  'productId': i.productId,
+                  'shopId': i.shopId,
+                  'quantity': i.quantity,
+                })
+            .toList(),
+        'delivery': <String, dynamic>{
+          'name': _userService.amplifyUser.value?.fullName ?? '',
+          'phone': deliveryPhone.value.trim(),
+          'address': deliveryAddress.value.trim(),
+          'latitude': deliveryLatitude.value,
+          'longitude': deliveryLongitude.value,
+        },
+      });
+      final Map<String, dynamic> order = Map<String, dynamic>.from(created.data as Map);
+      final String checkoutId = order['checkoutId'] as String;
+
+      final RazorpayCheckoutResult result = await openRazorpayCheckout(
+        RazorpayCheckoutOptions(
+          keyId: order['keyId'] as String,
+          orderId: order['razorpayOrderId'] as String,
+          amountPaise: (order['amount'] as num).toInt(),
+          currency: (order['currency'] as String?) ?? 'INR',
+          prefillName: _userService.amplifyUser.value?.fullName,
+          prefillContact: deliveryPhone.value.trim(),
+          prefillEmail: _userService.amplifyUser.value?.email,
+        ),
+      );
+
+      switch (result.outcome) {
+        case RazorpayOutcome.cancelled:
+          BotToast.showText(text: 'Payment cancelled. Your cart is saved.'.tr, duration: 2.seconds);
+          return false;
+        case RazorpayOutcome.failed:
+          BotToast.showText(
+            text: '${'Payment failed'.tr}: ${result.errorMessage ?? ''}'.trim(),
+            duration: 3.seconds,
+          );
+          return false;
+        case RazorpayOutcome.success:
+          break;
+      }
+
+      try {
+        await functions.httpsCallable('verifyRazorpayPayment').call(<String, dynamic>{
+          'checkoutId': checkoutId,
+          'razorpayOrderId': result.orderId,
+          'razorpayPaymentId': result.paymentId,
+          'razorpaySignature': result.signature,
+        });
+        _removeOrderedItems(orderItems);
+        HapticFeedback.mediumImpact();
+        BotToast.showText(text: 'Payment successful! Order placed.'.tr, duration: 3.seconds);
+        return true;
+      } catch (e) {
+        // The money has moved, so don't make the customer pay again: the
+        // Razorpay webhook creates the order server-side even if this
+        // verify call never got through.
+        Get.log('verifyRazorpayPayment error: $e');
+        _removeOrderedItems(orderItems);
+        BotToast.showText(
+          text: 'Payment received. Your order will appear in My Orders shortly.'.tr,
+          duration: 4.seconds,
+        );
+        return true;
+      }
+    } on FirebaseFunctionsException catch (e) {
+      Get.log('createRazorpayOrder error: ${e.code} ${e.message}');
+      BotToast.showText(
+        text: e.message ?? 'Could not start payment. Please try again.'.tr,
+        duration: 3.seconds,
+      );
+      return false;
+    } catch (e) {
+      Get.log('online checkout error: $e');
+      BotToast.showText(text: 'Could not start payment. Please try again.'.tr, duration: 3.seconds);
+      return false;
+    } finally {
+      isPlacingOrder(false);
+    }
+  }
+
+  /// Cash on delivery / manual fulfillment.
+  ///
+  /// Writes into `OnlineOrders` + `Items` - the collections and field
+  /// shapes the shop-admin panel actually reads (see
+  /// lib/models/Orders.dart and lib/app/modules/orders/views/items_details.dart
+  /// in the admin panel repo) - rather than a bespoke shape only this app
+  /// understands, so orders placed here actually show up for the shop
+  /// admin. Since the admin's order screens are scoped to one shop at a
+  /// time (`where('shopId', isEqualTo: shopId)`), a cart spanning multiple
+  /// shops is split into one order per shop.
+  Future<bool> _placeCodOrder(List<CartItem> orderItems) async {
     isPlacingOrder(true);
     try {
       final String uid = _userService.amplifyUser.value?.id ?? '';
@@ -195,7 +340,7 @@ class CartController extends GetxController {
       final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
       final Map<String, List<CartItem>> itemsByShop = {};
-      for (final CartItem item in items) {
+      for (final CartItem item in orderItems) {
         final String shopKey = (item.shopId ?? '').isEmpty ? 'unknown' : item.shopId!;
         itemsByShop.putIfAbsent(shopKey, () => []).add(item);
       }
@@ -234,7 +379,7 @@ class CartController extends GetxController {
           'total': shopSubtotal,
           'currencyType': shopItems.value.first.currencyType,
           'status': OrderStatus.placed,
-          'paymentMethod': 'COD',
+          'paymentMethod': PaymentMethods.cod,
           'paymentStatus': 'pending',
           'deliveryMethod': 'delivery',
           'deliveryCharges': '0',
@@ -263,7 +408,7 @@ class CartController extends GetxController {
         await batch.commit();
       }
 
-      clearCart();
+      _removeOrderedItems(orderItems);
       HapticFeedback.mediumImpact();
       BotToast.showText(
         text: 'Order placed! Pay on delivery.'.tr,

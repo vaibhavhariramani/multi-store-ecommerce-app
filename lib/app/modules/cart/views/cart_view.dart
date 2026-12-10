@@ -15,6 +15,7 @@ import '../../../../widgets/custom_appbar.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
 import '../controllers/cart_controller.dart';
 import '../widgets/delivery_details_card.dart';
+import '../widgets/payment_method_card.dart';
 
 class CartView extends GetView<CartController> {
   const CartView({Key? key}) : super(key: key);
@@ -38,6 +39,8 @@ class CartView extends GetView<CartController> {
                         ..._buildGroupedItems(),
                         const SizedBox(height: 4),
                         const _OrderSummaryCard(),
+                        const SizedBox(height: 12),
+                        const PaymentMethodCard(),
                       ]),
                     ),
                   ),
@@ -178,7 +181,7 @@ class CartView extends GetView<CartController> {
                           color: Colors.white,
                         ),
                       )
-                    : Text('Place Order (COD)'.tr),
+                    : Text(PaymentMethodCard.buttonLabel(controller)),
               ),
             ),
           ],
