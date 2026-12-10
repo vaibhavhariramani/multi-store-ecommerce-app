@@ -1,7 +1,5 @@
 import 'package:intl/intl.dart';
 
-const String googleMapApiKey = "YOUR_GOOGLE_API_KEY";
-
 const String emailPattern =
     r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$';
 
@@ -33,11 +31,6 @@ const String noImg =
 
 String countryFlagApi(String countryCode) =>
     "https://img.geonames.org/flags/x/${(countryCode.toLowerCase())}.gif";
-
-const String apiKey = 'YOUR_APPSYNC_API_KEY';
-
-final Uri graph_ql_api = Uri.parse(
-    'https://YOUR_APPSYNC_ID.appsync-api.us-east-2.amazonaws.com/graphql');
 
 extension StringCasingExtension on String {
   String toCapitalized() => length > 0 ?'${this[0].toUpperCase()}${substring(1).toLowerCase()}':'';
