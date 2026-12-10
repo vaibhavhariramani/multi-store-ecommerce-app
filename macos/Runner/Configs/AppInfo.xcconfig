@@ -8,7 +8,7 @@
 PRODUCT_NAME = vds_ecom
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.vaibhav.vdsecom.vdsEcom
+PRODUCT_BUNDLE_IDENTIFIER = com.vaibhav.localbazaar.shop
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2023 com.vaibhav.vdsecom. All rights reserved.
