@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
-import '../../../../constants/order_status.dart';
 import '../../../../models/Address.dart';
 import '../../../../models/CartItem.dart';
 import '../../../../models/Product.dart';
@@ -13,6 +12,7 @@ import '../../../../services/address_service.dart';
 import '../../../../services/data_service.dart';
 import '../../../../services/user_service.dart';
 import '../../../routes/app_pages.dart';
+import '../order_placer.dart';
 
 class CartController extends GetxController {
   static CartController get to => Get.find<CartController>();
@@ -26,6 +26,10 @@ class CartController extends GetxController {
 
   final RxList<CartItem> items = RxList<CartItem>();
   final RxBool isPlacingOrder = false.obs;
+
+  /// Ids of the order(s) created by the last successful checkout - one per
+  /// shop in the cart.
+  final RxList<String> lastPlacedOrderIds = RxList<String>();
   final RxString deliveryAddress = ''.obs;
   final RxString deliveryPhone = ''.obs;
   final RxString selectedAddressId = ''.obs;
@@ -49,6 +53,9 @@ class CartController extends GetxController {
       items.fold(0.0, (double sum, CartItem i) => sum + i.lineTotal);
 
   String get currencyType => items.isEmpty ? '' : items.first.currencyType;
+
+  /// How many separate orders checkout will create (one per shop).
+  int get shopCount => groupCartByShop(items).length;
 
   @override
   void onInit() {
@@ -159,7 +166,9 @@ class CartController extends GetxController {
   /// time (`where('shopId', isEqualTo: shopId)`), a cart spanning multiple
   /// shops is split into one order per shop.
   Future<bool> placeOrder() async {
-    if (items.isEmpty) return false;
+    // A second tap while the region check below is still awaiting would
+    // otherwise place the same cart twice.
+    if (items.isEmpty || isPlacingOrder.value) return false;
     if (!_userService.isLoggedIn) {
       Get.toNamed(Routes.AUTH_THEN(Get.currentRoute));
       return false;
@@ -188,80 +197,18 @@ class CartController extends GetxController {
 
     isPlacingOrder(true);
     try {
-      final String uid = _userService.amplifyUser.value?.id ?? '';
-      final String customerName = _userService.amplifyUser.value?.fullName ?? '';
-      final String customerPhone = deliveryPhone.value.trim();
-      final String customerAddress = deliveryAddress.value.trim();
-      final FirebaseFirestore firestore = FirebaseFirestore.instance;
-
-      final Map<String, List<CartItem>> itemsByShop = {};
-      for (final CartItem item in items) {
-        final String shopKey = (item.shopId ?? '').isEmpty ? 'unknown' : item.shopId!;
-        itemsByShop.putIfAbsent(shopKey, () => []).add(item);
-      }
-
-      for (final MapEntry<String, List<CartItem>> shopItems in itemsByShop.entries) {
-        final DocumentReference orderRef = firestore.collection('OnlineOrders').doc();
-        final double shopSubtotal =
-            shopItems.value.fold(0.0, (double sum, CartItem i) => sum + i.lineTotal);
-
-        // Lets the merchant's own admin panel find this order by owner uid
-        // in addition to shopId - best-effort only, a lookup failure must
-        // never block placing the order itself.
-        String? merchantId;
-        if (shopItems.key != 'unknown') {
-          try {
-            final DocumentSnapshot shopDoc =
-                await firestore.collection('Shops').doc(shopItems.key).get();
-            merchantId = (shopDoc.data() as Map<String, dynamic>?)?['shopAdmin'] as String?;
-          } catch (e) {
-            Get.log('placeOrder: could not resolve merchantId for ${shopItems.key}: $e');
-          }
-        }
-
-        await orderRef.set({
-          'id': orderRef.id,
-          'cartId': orderRef.id,
-          'shopId': shopItems.key,
-          'merchantId': merchantId,
-          'customerUid': uid,
-          'name': customerName,
-          'phone': customerPhone,
-          'address': customerAddress,
-          'latitude': deliveryLatitude.value,
-          'longitude': deliveryLongitude.value,
-          'pincode': '',
-          'total': shopSubtotal,
-          'currencyType': shopItems.value.first.currencyType,
-          'status': OrderStatus.placed,
-          'paymentMethod': 'COD',
-          'paymentStatus': 'pending',
-          'deliveryMethod': 'delivery',
-          'deliveryCharges': '0',
-          'DateOfDelivery': null,
-          'riderId': null,
-          'riderName': null,
-          'riderPhone': null,
-          'dateOfOrder': FieldValue.serverTimestamp(),
-          'booking': FieldValue.serverTimestamp(),
-        });
-
-        final WriteBatch batch = firestore.batch();
-        for (final CartItem item in shopItems.value) {
-          final DocumentReference itemRef = firestore.collection('Items').doc();
-          batch.set(itemRef, {
-            'orderID': orderRef.id,
-            'productId': item.productId,
-            'name': item.name,
-            'image': item.image,
-            'description': item.name,
-            'pieces': item.quantity,
-            'price': item.unitPrice,
-            'total': item.lineTotal,
-          });
-        }
-        await batch.commit();
-      }
+      final List<String> orderIds = await OrderPlacer(FirebaseFirestore.instance).place(
+        items: items.toList(),
+        customer: OrderCustomer(
+          uid: _userService.amplifyUser.value?.id ?? '',
+          name: _userService.amplifyUser.value?.fullName ?? '',
+          phone: deliveryPhone.value.trim(),
+          address: deliveryAddress.value.trim(),
+          latitude: deliveryLatitude.value,
+          longitude: deliveryLongitude.value,
+        ),
+      );
+      lastPlacedOrderIds.assignAll(orderIds);
 
       clearCart();
       HapticFeedback.mediumImpact();
