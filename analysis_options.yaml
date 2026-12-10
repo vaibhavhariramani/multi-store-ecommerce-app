@@ -16,6 +16,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Vendored code: the unused place-picker copy and the iconly example app.
+    - plugins/**
+    - third_party/iconly/example/**
 include: package:flutter_lints/flutter.yaml
 
 linter:
