@@ -5,6 +5,18 @@ import 'package:get/get.dart';
 
 import '../../../../services/user_service.dart';
 
+/// Sort comparator for `OnlineOrders` data: newest `dateOfOrder` first.
+/// An order whose server timestamp hasn't resolved yet (null, right after
+/// checkout) is the newest of all, so it sorts to the top.
+int compareOrdersNewestFirst(Map<String, dynamic> a, Map<String, dynamic> b) {
+  int millis(Map<String, dynamic> o) {
+    final Object? date = o['dateOfOrder'];
+    return date is Timestamp ? date.millisecondsSinceEpoch : 1 << 53;
+  }
+
+  return millis(b).compareTo(millis(a));
+}
+
 /// Every order this customer has placed, across every shop - marketplace
 /// and storefront orders both write to the same `OnlineOrders` collection
 /// (see CartController.placeOrder), so this list is naturally cross-store.
@@ -31,12 +43,7 @@ class OrdersController extends GetxController {
           .listen((QuerySnapshot<Map<String, dynamic>> snapshot) {
         final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs =
             List<QueryDocumentSnapshot<Map<String, dynamic>>>.of(snapshot.docs)
-              ..sort((a, b) {
-                final Timestamp? aDate = a.data()['dateOfOrder'] as Timestamp?;
-                final Timestamp? bDate = b.data()['dateOfOrder'] as Timestamp?;
-                return (bDate?.millisecondsSinceEpoch ?? 0)
-                    .compareTo(aDate?.millisecondsSinceEpoch ?? 0);
-              });
+              ..sort((a, b) => compareOrdersNewestFirst(a.data(), b.data()));
         orders.assignAll(docs);
         isLoading(false);
       });
