@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -18,6 +19,18 @@ import 'services/user_service.dart';
 import 'themes/app_theme.dart';
 import 'app/modules/utils/locales/messages.dart';
 
+/// `--dart-define=USE_FIREBASE_EMULATOR=true` runs the app against the local
+/// Firebase Emulator Suite (see tool/seed and the README).
+const bool useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
+const String emulatorHost = String.fromEnvironment('FIREBASE_EMULATOR_HOST', defaultValue: 'localhost');
+const FirebaseOptions _demoOptions = FirebaseOptions(
+  apiKey: 'demo-api-key',
+  appId: '1:000000000000:web:0000000000000000',
+  messagingSenderId: '000000000000',
+  projectId: 'demo-local-bazaar',
+  storageBucket: 'demo-local-bazaar.appspot.com',
+);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Independent of each other, so run them concurrently rather than back to
@@ -25,10 +38,19 @@ Future<void> main() async {
   // first Flutter frame can render.
   await Future.wait([
     GetStorage.init(),
-    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+    Firebase.initializeApp(
+      options: useFirebaseEmulator ? _demoOptions : DefaultFirebaseOptions.currentPlatform,
+    ),
   ]);
 
-  if (kIsWeb) {
+  if (useFirebaseEmulator) {
+    // Local demo: everything runs against the Firebase Emulator Suite seeded
+    // by tool/seed. No real project, account or key is involved.
+    await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
+    FirebaseFirestore.instance.useFirestoreEmulator(emulatorHost, 8080);
+  }
+
+  if (kIsWeb && !useFirebaseEmulator) {
     // Mobile/desktop already cache Firestore reads on-disk by default; web
     // needs this turned on explicitly so returning visitors get instant
     // repeat loads instead of waiting on the network every time.
