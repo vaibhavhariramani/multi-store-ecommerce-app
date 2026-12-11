@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
-import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/app/modules/utils/wrapper_files/scroll_wrapper.dart';
-import 'package:vds_ecom/app/routes/app_pages.dart';
-import 'package:vds_ecom/models/ShopCategory.dart';
-import 'package:vds_ecom/models/list_type.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
-import 'package:vds_ecom/widgets/components/gridview/grid_list.dart';
-import 'package:vds_ecom/widgets/components/states/empty_state.dart';
-import 'package:vds_ecom/widgets/custom_appbar.dart';
-import 'package:vds_ecom/widgets/detail_page_bottom_bar.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/shimmer_files/shimmer_helper.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/wrapper_files/scroll_wrapper.dart';
+import 'package:multi_store_ecommerce_app/app/routes/app_pages.dart';
+import 'package:multi_store_ecommerce_app/models/ShopCategory.dart';
+import 'package:multi_store_ecommerce_app/models/list_type.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/gridview/grid_list.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/states/empty_state.dart';
+import 'package:multi_store_ecommerce_app/widgets/custom_appbar.dart';
+import 'package:multi_store_ecommerce_app/widgets/detail_page_bottom_bar.dart';
 
 import '../controllers/all_products_controller.dart';
 

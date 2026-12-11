@@ -48,7 +48,7 @@ class PickLocationView extends GetView<PickLocationController> {
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.vds.ecom',
+                userAgentPackageName: 'com.vaibhav.localbazaar.shop',
               ),
             ],
           ),

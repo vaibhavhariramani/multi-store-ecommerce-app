@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
-import 'package:vds_ecom/app/routes/app_pages.dart';
-import 'package:vds_ecom/models/AdvertisementBanner.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/app/routes/app_pages.dart';
+import 'package:multi_store_ecommerce_app/models/AdvertisementBanner.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
 
 import 'padding_wrapper.dart';
 
