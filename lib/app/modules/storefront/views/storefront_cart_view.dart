@@ -8,6 +8,7 @@ import '../../../../services/user_service.dart';
 import '../../../../themes/app_theme.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/widgets/delivery_details_card.dart';
+import '../../cart/widgets/payment_method_card.dart';
 import '../../utils/responsive.dart';
 import '../bindings/storefront_binding.dart';
 import '../state/store_context.dart';
@@ -105,6 +106,8 @@ class StorefrontCartView extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    PaymentMethodCard(items: storeItems),
                   ],
                 ),
               ),
@@ -142,11 +145,11 @@ class StorefrontCartView extends StatelessWidget {
                                     final bool confirmed =
                                         await confirmDeliveryAddressForOrder(context);
                                     if (!confirmed) return;
-                                    cart.placeOrder();
+                                    cart.placeOrder(shopId: shopId);
                                   },
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                              child: Text('Place Order (COD)'.tr),
+                              child: Text(PaymentMethodCard.buttonLabel(cart)),
                             ),
                           ),
                         ],
