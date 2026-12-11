@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:vds_ecom/services/location_service.dart';
+import 'package:multi_store_ecommerce_app/services/location_service.dart';
 
 import 'app/modules/cart/controllers/cart_controller.dart';
 import 'app/routes/app_pages.dart';
