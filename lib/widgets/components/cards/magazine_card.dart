@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/constants/constants.dart';
-import 'package:vds_ecom/models/Magazines.dart';
-import 'package:vds_ecom/widgets/components/cards/common_card.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/shimmer_files/shimmer_helper.dart';
+import 'package:multi_store_ecommerce_app/constants/constants.dart';
+import 'package:multi_store_ecommerce_app/models/Magazines.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/cards/common_card.dart';
 
 class MagazineCard extends StatelessWidget {
   final Magazines magazineItem;

@@ -1,18 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vds_ecom/app/modules/utils/address/address_form_dialog.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
-import 'package:vds_ecom/app/modules/utils/wrapper_files/scroll_wrapper.dart';
-import 'package:vds_ecom/app/routes/app_pages.dart';
-import 'package:vds_ecom/models/Address.dart';
-import 'package:vds_ecom/services/address_service.dart';
-import 'package:vds_ecom/services/user_service.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
-import 'package:vds_ecom/widgets/components/cards/order_card.dart';
-import 'package:vds_ecom/widgets/custom_appbar.dart';
-import 'package:vds_ecom/widgets/detail_page_bottom_bar.dart';
-import 'package:vds_ecom/widgets/profile_image.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/address/address_form_dialog.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/wrapper_files/scroll_wrapper.dart';
+import 'package:multi_store_ecommerce_app/app/routes/app_pages.dart';
+import 'package:multi_store_ecommerce_app/models/Address.dart';
+import 'package:multi_store_ecommerce_app/services/address_service.dart';
+import 'package:multi_store_ecommerce_app/services/user_service.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/cards/order_card.dart';
+import 'package:multi_store_ecommerce_app/widgets/custom_appbar.dart';
+import 'package:multi_store_ecommerce_app/widgets/detail_page_bottom_bar.dart';
+import 'package:multi_store_ecommerce_app/widgets/profile_image.dart';
 
 import '../controllers/my_profile_controller.dart';
 

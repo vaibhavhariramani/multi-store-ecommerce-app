@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vds_ecom/models/Magazines.dart';
-import 'package:vds_ecom/models/Product.dart';
-import 'package:vds_ecom/models/Shop.dart';
-import 'package:vds_ecom/models/ShopCategory.dart';
-import 'package:vds_ecom/models/list_type.dart';
-import 'package:vds_ecom/services/data_service.dart';
-import 'package:vds_ecom/widgets/components/buttons/circle_button.dart';
-import 'package:vds_ecom/widgets/components/cards/magazine_card.dart';
-import 'package:vds_ecom/widgets/components/cards/product_card.dart';
-import 'package:vds_ecom/widgets/components/cards/shop_card.dart';
+import 'package:multi_store_ecommerce_app/models/Magazines.dart';
+import 'package:multi_store_ecommerce_app/models/Product.dart';
+import 'package:multi_store_ecommerce_app/models/Shop.dart';
+import 'package:multi_store_ecommerce_app/models/ShopCategory.dart';
+import 'package:multi_store_ecommerce_app/models/list_type.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/buttons/circle_button.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/cards/magazine_card.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/cards/product_card.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/cards/shop_card.dart';
 
 import 'wrapper_files/padding_wrapper.dart';
 
