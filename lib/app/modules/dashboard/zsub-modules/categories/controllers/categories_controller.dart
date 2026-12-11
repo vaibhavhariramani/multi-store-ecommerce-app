@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
-import 'package:vds_ecom/app/modules/search/search_matcher.dart';
-import 'package:vds_ecom/models/ShopCategory.dart';
-import 'package:vds_ecom/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/app/modules/search/search_matcher.dart';
+import 'package:multi_store_ecommerce_app/models/ShopCategory.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
 
 /// Categories sorted A-Z, with blank names dropped, then narrowed by
 /// [query] (word-by-word, best match first). Pure so it can be unit tested.

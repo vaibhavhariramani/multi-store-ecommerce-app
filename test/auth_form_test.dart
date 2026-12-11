@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reactive_forms/reactive_forms.dart';
-import 'package:vds_ecom/app/forms/auth_form.dart';
+import 'package:multi_store_ecommerce_app/app/forms/auth_form.dart';
 
 /// Sign-in and sign-up validation. These forms gate every call to
 /// UserService.globalLogin, so they are the first line of defence against

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vds_ecom/app/modules/dashboard/zsub-modules/categories/controllers/categories_controller.dart';
-import 'package:vds_ecom/app/modules/search/search_matcher.dart';
-import 'package:vds_ecom/models/ShopCategory.dart';
+import 'package:multi_store_ecommerce_app/app/modules/dashboard/zsub-modules/categories/controllers/categories_controller.dart';
+import 'package:multi_store_ecommerce_app/app/modules/search/search_matcher.dart';
+import 'package:multi_store_ecommerce_app/models/ShopCategory.dart';
 
 class _P {
   final String name;

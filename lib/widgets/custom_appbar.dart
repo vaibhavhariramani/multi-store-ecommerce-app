@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import 'package:tap_debouncer/tap_debouncer.dart';
-import 'package:vds_ecom/constants/constants.dart';
+import 'package:multi_store_ecommerce_app/constants/constants.dart';
 
 import '../app/modules/dashboard/controllers/dashboard_controller.dart';
 import '../app/modules/dashboard/dashboard_modules/notifications/widgets/notifications_popover.dart';

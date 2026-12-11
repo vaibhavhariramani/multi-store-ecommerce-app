@@ -1,4 +1,4 @@
-name: vds_ecom
+name: multi_store_ecommerce_app
 description: "Local Bazaar - a multi-merchant marketplace: discover local stores near you, shop across merchants, and get orders delivered to your door."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.

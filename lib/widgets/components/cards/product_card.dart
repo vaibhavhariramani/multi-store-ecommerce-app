@@ -1,17 +1,17 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vds_ecom/app/modules/cart/controllers/cart_controller.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
-import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/constants/constants.dart';
-import 'package:vds_ecom/models/Product.dart';
-import 'package:vds_ecom/models/ProductDealType.dart';
-import 'package:vds_ecom/models/Shop.dart';
-import 'package:vds_ecom/services/data_service.dart';
-import 'package:vds_ecom/services/user_service.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
-import 'package:vds_ecom/widgets/components/cards/common_card.dart';
+import 'package:multi_store_ecommerce_app/app/modules/cart/controllers/cart_controller.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/shimmer_files/shimmer_helper.dart';
+import 'package:multi_store_ecommerce_app/constants/constants.dart';
+import 'package:multi_store_ecommerce_app/models/Product.dart';
+import 'package:multi_store_ecommerce_app/models/ProductDealType.dart';
+import 'package:multi_store_ecommerce_app/models/Shop.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/services/user_service.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/cards/common_card.dart';
 
 class ProductCard extends StatelessWidget {
   final Product productItem;
