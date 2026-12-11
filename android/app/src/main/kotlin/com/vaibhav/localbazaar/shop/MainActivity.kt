@@ -1,4 +1,4 @@
-package com.vaibhav.multistore.shop
+package com.vaibhav.localbazaar.shop
 
 import io.flutter.embedding.android.FlutterActivity
 
