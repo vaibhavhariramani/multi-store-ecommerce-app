@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vds_ecom/app/modules/cart/order_placer.dart';
-import 'package:vds_ecom/app/modules/orders/controllers/orders_controller.dart';
-import 'package:vds_ecom/models/CartItem.dart';
+import 'package:multi_store_ecommerce_app/app/modules/cart/order_placer.dart';
+import 'package:multi_store_ecommerce_app/app/modules/orders/controllers/orders_controller.dart';
+import 'package:multi_store_ecommerce_app/models/CartItem.dart';
 
 void main() {
   group('My Orders ordering', () {

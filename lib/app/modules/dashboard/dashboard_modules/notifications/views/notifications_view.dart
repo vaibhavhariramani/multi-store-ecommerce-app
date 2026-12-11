@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vds_ecom/constants/constants.dart';
-import 'package:vds_ecom/models/AppNotification.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/constants/constants.dart';
+import 'package:multi_store_ecommerce_app/models/AppNotification.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
 
 import '../controllers/notifications_controller.dart';
 import '../widgets/notification_style.dart';

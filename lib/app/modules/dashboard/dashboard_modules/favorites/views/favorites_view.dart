@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
-import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/app/modules/utils/wrapper_files/scroll_wrapper.dart';
-import 'package:vds_ecom/app/routes/app_pages.dart';
-import 'package:vds_ecom/models/Shop.dart';
-import 'package:vds_ecom/services/user_service.dart';
-import 'package:vds_ecom/widgets/custom_appbar.dart';
-import 'package:vds_ecom/widgets/components/cards/favorite_card.dart';
-import 'package:vds_ecom/widgets/components/states/empty_state.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/shimmer_files/shimmer_helper.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/wrapper_files/scroll_wrapper.dart';
+import 'package:multi_store_ecommerce_app/app/routes/app_pages.dart';
+import 'package:multi_store_ecommerce_app/models/Shop.dart';
+import 'package:multi_store_ecommerce_app/services/user_service.dart';
+import 'package:multi_store_ecommerce_app/widgets/custom_appbar.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/cards/favorite_card.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/states/empty_state.dart';
 
 import '../controllers/favorites_controller.dart';
 

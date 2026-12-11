@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
 import 'package:tap_debouncer/tap_debouncer.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
-import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/models/Shop.dart';
-import 'package:vds_ecom/services/data_service.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
-import 'package:vds_ecom/widgets/components/cards/common_card.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/shimmer_files/shimmer_helper.dart';
+import 'package:multi_store_ecommerce_app/models/Shop.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/cards/common_card.dart';
 
 class ShopCard extends StatelessWidget {
   final Shop shopItem;

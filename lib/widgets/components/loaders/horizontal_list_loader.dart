@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/models/shimmer_shape_type.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/shimmer_files/shimmer_helper.dart';
+import 'package:multi_store_ecommerce_app/models/shimmer_shape_type.dart';
 
 class HorizontalListLoader extends StatelessWidget {
   final bool sliverItem, showIcon;
