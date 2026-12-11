@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vds_ecom/models/Users.dart';
-import 'package:vds_ecom/services/data_service.dart';
-import 'package:vds_ecom/services/user_service.dart';
+import 'package:multi_store_ecommerce_app/models/Users.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/services/user_service.dart';
 
 class MyProfileController extends GetxController {
   final UserService _userService = UserService.to;

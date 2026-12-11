@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
-import 'package:vds_ecom/models/Shop.dart';
-import 'package:vds_ecom/services/data_service.dart';
-import 'package:vds_ecom/services/user_service.dart';
+import 'package:multi_store_ecommerce_app/models/Shop.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/services/user_service.dart';
 
 class FavoritesController extends GetxController {
   final DataService _dataService = DataService.to;

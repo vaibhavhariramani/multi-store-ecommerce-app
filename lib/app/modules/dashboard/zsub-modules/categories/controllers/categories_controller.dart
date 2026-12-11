@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:vds_ecom/models/ShopCategory.dart';
-import 'package:vds_ecom/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/models/ShopCategory.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
 
 class CategoriesController extends GetxController {
   final DataService _dataService = DataService.to;

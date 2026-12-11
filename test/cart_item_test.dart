@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vds_ecom/models/CartItem.dart';
+import 'package:multi_store_ecommerce_app/models/CartItem.dart';
 
 void main() {
   group('CartItem', () {
