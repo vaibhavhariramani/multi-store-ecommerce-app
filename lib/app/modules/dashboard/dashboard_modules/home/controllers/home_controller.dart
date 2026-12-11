@@ -4,17 +4,17 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:location/location.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:vds_ecom/models/AdvertisementBanner.dart';
-import 'package:vds_ecom/models/Magazines.dart';
-import 'package:vds_ecom/models/Product.dart';
-import 'package:vds_ecom/models/Shop.dart';
-import 'package:vds_ecom/models/ShopCategory.dart';
-import 'package:vds_ecom/models/Address.dart';
-import 'package:vds_ecom/models/Users.dart';
-import 'package:vds_ecom/services/address_service.dart';
-import 'package:vds_ecom/services/data_service.dart';
-import 'package:vds_ecom/services/location_service.dart';
-import 'package:vds_ecom/services/user_service.dart';
+import 'package:multi_store_ecommerce_app/models/AdvertisementBanner.dart';
+import 'package:multi_store_ecommerce_app/models/Magazines.dart';
+import 'package:multi_store_ecommerce_app/models/Product.dart';
+import 'package:multi_store_ecommerce_app/models/Shop.dart';
+import 'package:multi_store_ecommerce_app/models/ShopCategory.dart';
+import 'package:multi_store_ecommerce_app/models/Address.dart';
+import 'package:multi_store_ecommerce_app/models/Users.dart';
+import 'package:multi_store_ecommerce_app/services/address_service.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/services/location_service.dart';
+import 'package:multi_store_ecommerce_app/services/user_service.dart';
 
 class HomeController extends GetxController {
   static HomeController get to => Get.find<HomeController>();

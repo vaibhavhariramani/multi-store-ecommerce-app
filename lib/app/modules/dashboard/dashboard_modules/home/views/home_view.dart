@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
-import 'package:vds_ecom/app/modules/utils/content_title.dart';
-import 'package:vds_ecom/app/modules/utils/horizontal_list.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
-import 'package:vds_ecom/app/modules/utils/sliver_bottom_spacer.dart';
-import 'package:vds_ecom/app/modules/utils/wrapper_files/carousel_wrapper.dart';
-import 'package:vds_ecom/app/modules/utils/wrapper_files/padding_wrapper.dart';
-import 'package:vds_ecom/app/modules/utils/wrapper_files/scroll_wrapper.dart';
-import 'package:vds_ecom/app/routes/app_pages.dart';
-import 'package:vds_ecom/models/ProductDealType.dart';
-import 'package:vds_ecom/models/list_type.dart';
-import 'package:vds_ecom/models/shimmer_shape_type.dart';
-import 'package:vds_ecom/services/data_service.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
-import 'package:vds_ecom/widgets/components/loaders/horizontal_list_loader.dart';
-import 'package:vds_ecom/widgets/custom_appbar.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/content_title.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/horizontal_list.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/sliver_bottom_spacer.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/wrapper_files/carousel_wrapper.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/wrapper_files/padding_wrapper.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/wrapper_files/scroll_wrapper.dart';
+import 'package:multi_store_ecommerce_app/app/routes/app_pages.dart';
+import 'package:multi_store_ecommerce_app/models/ProductDealType.dart';
+import 'package:multi_store_ecommerce_app/models/list_type.dart';
+import 'package:multi_store_ecommerce_app/models/shimmer_shape_type.dart';
+import 'package:multi_store_ecommerce_app/services/data_service.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/widgets/components/loaders/horizontal_list_loader.dart';
+import 'package:multi_store_ecommerce_app/widgets/custom_appbar.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {

@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:vds_ecom/app/modules/utils/shimmer_files/shimmer_helper.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/shimmer_files/shimmer_helper.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
 
 class CircleButton extends StatelessWidget {
   final String title;

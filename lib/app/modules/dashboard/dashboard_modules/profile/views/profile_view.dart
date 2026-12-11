@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
-import 'package:vds_ecom/app/modules/utils/responsive.dart';
-import 'package:vds_ecom/app/modules/utils/wrapper_files/scroll_wrapper.dart';
-import 'package:vds_ecom/app/routes/app_pages.dart';
-import 'package:vds_ecom/services/theme_service.dart';
-import 'package:vds_ecom/themes/app_theme.dart';
-import 'package:vds_ecom/widgets/custom_appbar.dart';
-import 'package:vds_ecom/widgets/profile_image.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/responsive.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/wrapper_files/scroll_wrapper.dart';
+import 'package:multi_store_ecommerce_app/app/routes/app_pages.dart';
+import 'package:multi_store_ecommerce_app/services/theme_service.dart';
+import 'package:multi_store_ecommerce_app/themes/app_theme.dart';
+import 'package:multi_store_ecommerce_app/widgets/custom_appbar.dart';
+import 'package:multi_store_ecommerce_app/widgets/profile_image.dart';
 
 import '../controllers/profile_controller.dart';
 
