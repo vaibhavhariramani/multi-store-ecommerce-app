@@ -140,7 +140,7 @@ flutter build web --release        # static site in build/web
 firebase deploy --only hosting:client-app
 ```
 
-Release builds currently use the debug signing key and the old `com.vaibhav.localbazaar.shop` id; release signing and the `com.vaibhav.localbazaar.shop` id are in [an open pull request](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/pull/2).
+The app id is `com.vaibhav.localbazaar.shop`. Release builds currently use the debug signing key; release signing is in [an open pull request](https://github.com/vaibhavhariramani/multi-store-ecommerce-app/pull/2).
 
 **Checks.** On Flutter 3.50.2, `flutter test` passes (4 tests), `flutter analyze` reports no errors (24 warnings, mostly unused fields and imports, still to clean up) and `flutter build web --release` succeeds. Android and iOS builds were not run for this README.
 
