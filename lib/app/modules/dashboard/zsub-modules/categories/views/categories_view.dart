@@ -48,6 +48,47 @@ class CategoriesView extends GetView<CategoriesController> {
               ),
             ),
           ),
+          // Filter box - only worth the space once there are enough
+          // categories that scanning the grid gets slow.
+          SliverVisibility(
+            visible: !controller.isLoading.value && controller.categories.length > 6,
+            sliver: SliverMaxWidthBox(
+              sliver: SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: TextField(
+                    onChanged: controller.filter.call,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Filter categories'.tr,
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                      isDense: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SliverVisibility(
+            visible: !controller.isLoading.value &&
+                controller.categories.isNotEmpty &&
+                controller.visible.isEmpty,
+            sliver: SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 32),
+                child: AppEmptyState(
+                  icon: Icons.search_off_outlined,
+                  title: 'No matching categories',
+                  message: 'Try a different word, or search all products instead.',
+                  actionLabel: 'Search products',
+                  onAction: () => Get.toNamed(Routes.SEARCH),
+                ),
+              ),
+            ),
+          ),
           SliverVisibility(
             visible: !controller.isLoading.value && controller.categories.isEmpty,
             sliver: const SliverToBoxAdapter(
@@ -62,7 +103,7 @@ class CategoriesView extends GetView<CategoriesController> {
             ),
           ),
           SliverVisibility(
-            visible: !controller.isLoading.value && controller.categories.isNotEmpty,
+            visible: !controller.isLoading.value && controller.visible.isNotEmpty,
             sliver: SliverMaxWidthBox(
               sliver: SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -75,9 +116,9 @@ class CategoriesView extends GetView<CategoriesController> {
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (BuildContext context, int index) {
-                      return _CategoryCard(category: controller.categories[index]);
+                      return _CategoryCard(category: controller.visible[index]);
                     },
-                    childCount: controller.categories.length,
+                    childCount: controller.visible.length,
                   ),
                 ),
               ),

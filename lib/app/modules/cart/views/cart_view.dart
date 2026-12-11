@@ -145,7 +145,8 @@ class CartView extends GetView<CartController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Subtotal'.tr, style: Theme.of(context).textTheme.bodySmall),
+                  Text('Total · Cash on delivery'.tr,
+                    style: Theme.of(context).textTheme.bodySmall),
                   Text(
                     UserService.to.getCurrency(
                       currencytype: controller.currencyType,
@@ -165,7 +166,10 @@ class CartView extends GetView<CartController> {
                   : () async {
                       final bool confirmed = await confirmDeliveryAddressForOrder(context);
                       if (!confirmed) return;
-                      controller.placeOrder();
+                      final bool placed = await controller.placeOrder();
+                      // Land on My Orders so the customer sees the order
+                      // (and its live status) instead of an empty cart.
+                      if (placed) Get.toNamed(Routes.ORDERS);
                     },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
@@ -178,7 +182,12 @@ class CartView extends GetView<CartController> {
                           color: Colors.white,
                         ),
                       )
-                    : Text('Place Order (COD)'.tr),
+                    : Text(
+                        controller.itemCount == 1
+                            ? 'Place Order · 1 item'.tr
+                            : 'Place Order · @count items'
+                                .trParams({'count': '${controller.itemCount}'}),
+                      ),
               ),
             ),
           ],
@@ -284,10 +293,43 @@ class _OrderSummaryCard extends StatelessWidget {
                 Text(subtotal, style: Theme.of(context).textTheme.titleMedium),
               ],
             ),
+            const SizedBox(height: 12),
+            _SummaryNote(
+              icon: Icons.payments_outlined,
+              text: 'Pay in cash when your order arrives.'.tr,
+            ),
+            if (controller.shopCount > 1) ...[
+              const SizedBox(height: 8),
+              _SummaryNote(
+                icon: Icons.storefront_outlined,
+                text: 'Items from @count stores are sent as @count separate orders and may arrive separately.'
+                    .trParams({'count': '${controller.shopCount}'}),
+              ),
+            ],
           ],
         ),
       );
     });
+  }
+}
+
+class _SummaryNote extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _SummaryNote({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle? style = Theme.of(context).textTheme.bodySmall;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: style?.color),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: style)),
+      ],
+    );
   }
 }
 

@@ -35,8 +35,6 @@ class ShopCategory {
   }
 
   static ShopCategory fromJson(Map<String, dynamic> data) {
-    print("Converted snapshot data into Map");
-    print(data);
     return ShopCategory(
       id: data['id'],
       category_name: data['CategoryName'],
