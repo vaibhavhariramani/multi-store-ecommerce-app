@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:vds_ecom/app/modules/utils/input_fields/search_input_field.dart';
+import 'package:multi_store_ecommerce_app/app/modules/utils/input_fields/search_input_field.dart';
 
 import '../../../../../../models/list_type.dart';
 import '../../../../../../widgets/components/gridview/grid_list.dart';

@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:vds_ecom/models/ProductDealType.dart';
+import 'package:multi_store_ecommerce_app/models/ProductDealType.dart';
 
 ProductDealType? _dealTypeFromName(String? name) {
   if (name == null) return null;
