@@ -49,7 +49,7 @@ dependencies:
   flutter_sim_country_code: ^0.1.2
   flutter_facebook_auth: ^6.0.4
   flutter_image_slideshow: ^0.1.2
-  flutter_map: ^7.0.2
+  flutter_map: ^8.4.0
   latlong2: ^0.9.1
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^6.1.4
