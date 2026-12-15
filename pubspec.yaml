@@ -65,7 +65,7 @@ dependencies:
   floating_bottom_nav: ^1.0.0
   rating_dialog: ^2.0.3
   share_plus: ^10.1.4
-  shimmer: ^3.0.0
+  shimmer: ^4.0.0
   smooth_page_indicator: ^1.0.0+2
   tap_debouncer: ^2.0.1
   reactive_forms: 
