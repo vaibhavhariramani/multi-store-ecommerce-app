@@ -47,7 +47,6 @@ dependencies:
   firebase_storage: ^12.3.4
   firebase_messaging:
   flutter_sim_country_code: ^0.1.2
-  flutter_facebook_auth: ^6.0.4
   flutter_image_slideshow: ^0.1.2
   flutter_map: ^8.4.0
   latlong2: ^0.9.1

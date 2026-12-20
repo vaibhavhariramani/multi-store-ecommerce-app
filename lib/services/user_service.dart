@@ -7,7 +7,6 @@ import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -22,7 +21,6 @@ class UserService extends GetxService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-  final FacebookAuth _facebookAuth = FacebookAuth.instance;
   bool _googleSignInInitialized = false;
 
   Rx<Users?> amplifyUser = Rx<Users?>(null);
@@ -226,16 +224,6 @@ class UserService extends GetxService {
         }
         return userCredential;
       }
-
-      if (loginby == "facebook") {
-        final LoginResult loginResult =
-            await _facebookAuth.login(loginBehavior: LoginBehavior.webOnly);
-        if (loginResult.accessToken != null) {
-          final OAuthCredential facebookAuthCredential =
-              FacebookAuthProvider.credential(loginResult.accessToken!.token);
-          return await _auth.signInWithCredential(facebookAuthCredential);
-        }
-      }
     } on FirebaseAuthException catch (e) {
       debugPrint('[GOOGLE_SIGNIN_DEBUG] FirebaseAuthException code=${e.code} message=${e.message}');
       _errorText = _messageForAuthError(e);
@@ -352,9 +340,6 @@ class UserService extends GetxService {
       if (!kIsWeb) {
         await _googleSignIn.signOut();
       }
-    } catch (_) {}
-    try {
-      await _facebookAuth.logOut();
     } catch (_) {}
     await _auth.signOut();
     DataService.to.resetAllData();
