@@ -11,4 +11,5 @@ class ProfileController extends GetxController {
   bool get isLoggedIn => _userService.isLoggedIn;
 
   Future<void> logout() => _userService.logout();
+  Future<String?> deleteAccount() => _userService.deleteAccount();
 }

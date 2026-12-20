@@ -347,6 +347,38 @@ class UserService extends GetxService {
     Get.offAllNamed(redirectTo ?? Routes.AUTHENTICATION);
   }
 
+  /// Permanently deletes the signed-in customer's account and personal data
+  /// (App Store Review Guideline 5.1.1(v)): saved addresses, favorites, the
+  /// profile document and the Firebase Auth user. Past orders stay with the
+  /// shops as transaction records. Returns null on success, or a message to
+  /// show the user.
+  Future<String?> deleteAccount() async {
+    final User? user = _auth.currentUser;
+    if (user == null) return 'You are not signed in.';
+    try {
+      final DocumentReference<Map<String, dynamic>> userDoc =
+          _usersCollection.doc(user.uid);
+      for (final String sub in const ['Favorites', 'Addresses']) {
+        final QuerySnapshot<Map<String, dynamic>> docs =
+            await userDoc.collection(sub).get();
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> d in docs.docs) {
+          await d.reference.delete();
+        }
+      }
+      await userDoc.delete();
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        return 'For your security, please log out, log in again and then delete your account.';
+      }
+      return 'Could not delete your account. Please try again.';
+    } catch (_) {
+      return 'Could not delete your account. Please try again.';
+    }
+    await logout();
+    return null;
+  }
+
   Future<bool> updateData({
     required String id,
     required String fullName,

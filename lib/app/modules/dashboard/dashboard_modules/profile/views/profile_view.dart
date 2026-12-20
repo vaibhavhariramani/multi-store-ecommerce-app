@@ -1,3 +1,4 @@
+import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
@@ -133,8 +134,46 @@ class ProfileView extends GetView<ProfileController> {
           iconColor: Theme.of(context).colorScheme.error,
           onTap: controller.logout,
         ),
+        _MenuTile(
+          icon: IconlyLight.delete,
+          title: 'Delete Account'.tr,
+          iconColor: Theme.of(context).colorScheme.error,
+          onTap: () => _confirmDeleteAccount(context),
+        ),
         const SizedBox(height: 12),
       ],
+    );
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Text('Delete your account?'.tr),
+        content: Text(
+          'This permanently deletes your account, profile, saved addresses and favorites. This cannot be undone.'
+              .tr,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('Cancel'.tr),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(
+              'Delete'.tr,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final String? error = await controller.deleteAccount();
+    BotToast.showText(
+      text: error ?? 'Your account has been deleted.'.tr,
+      duration: const Duration(seconds: 3),
     );
   }
 
