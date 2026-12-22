@@ -122,7 +122,7 @@ class ProfileView extends GetView<ProfileController> {
             Routes.WEBVIEW,
             arguments: {
               'title': 'Privacy Policy',
-              'url': 'https://local-bazaar-shop.web.app/privacy-policy.html',
+              'url': 'https://vaibhavhariramani.github.io/local-bazaar/privacy/',
             },
           ),
         ),
@@ -132,6 +132,14 @@ class ProfileView extends GetView<ProfileController> {
           title: 'Logout'.tr,
           iconColor: Theme.of(context).colorScheme.error,
           onTap: controller.logout,
+        ),
+        _MenuTile(
+          icon: IconlyLight.delete,
+          title: 'Delete Account'.tr,
+          iconColor: Theme.of(context).colorScheme.error,
+          onTap: controller.isDeleting.value
+              ? null
+              : () => controller.confirmDeleteAccount(context),
         ),
         const SizedBox(height: 12),
       ],

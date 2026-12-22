@@ -121,7 +121,7 @@ class RegisterWidget extends GetWidget<AuthenticationController> {
                                 Routes.WEBVIEW,
                                 arguments: {
                                   'title': 'Privacy Policy',
-                                  'url': 'https://local-bazaar-shop.web.app/privacy-policy.html',
+                                  'url': 'https://vaibhavhariramani.github.io/local-bazaar/privacy/',
                                 },
                               ),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
