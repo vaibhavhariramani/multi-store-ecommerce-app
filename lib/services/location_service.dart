@@ -1,11 +1,11 @@
 import 'dart:convert';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:bot_toast/bot_toast.dart';
 import 'package:country_pickers/country.dart';
 import 'package:country_pickers/country_pickers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sim_country_code/flutter_sim_country_code.dart';
 import 'package:geocoding/geocoding.dart' as geo_coding;
 import 'package:geolocator/geolocator.dart' as geo_locator;
 import 'package:get/get.dart';
@@ -81,15 +81,11 @@ class LocationService extends GetxService {
       }
     });
 
-    if (!kIsWeb) {
-      // No SIM to read on web - this plugin only has native implementations,
-      // and would otherwise throw a MissingPluginException that aborts the
-      // rest of this method (skipping getCurrentLocation() etc. below).
-      try {
-        currentCountryCode(await FlutterSimCountryCode.simCountryCode);
-      } catch (e) {
-        Get.log('simCountryCode unavailable: $e');
-      }
+    // Start from the device's region setting. The old SIM-reading plugin
+    // no longer builds with current Android tooling.
+    final String? deviceCountry = PlatformDispatcher.instance.locale.countryCode;
+    if (deviceCountry != null && deviceCountry.isNotEmpty) {
+      currentCountryCode(deviceCountry);
     }
 
     ever(selectedCountry, (Country? _country) {

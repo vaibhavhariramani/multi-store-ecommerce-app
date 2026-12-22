@@ -13,6 +13,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../app/routes/app_pages.dart';
 import '../models/Users.dart';
+import 'account_deletion.dart';
 import 'data_service.dart';
 
 class UserService extends GetxService {
@@ -224,6 +225,16 @@ class UserService extends GetxService {
         }
         return userCredential;
       }
+
+      if (loginby == "facebook") {
+        // Firebase runs the Facebook sign-in itself (browser flow), so the
+        // app ships no Facebook SDK. Needs the Facebook provider enabled in
+        // the Firebase console.
+        final FacebookAuthProvider provider = FacebookAuthProvider();
+        return kIsWeb
+            ? await _auth.signInWithPopup(provider)
+            : await _auth.signInWithProvider(provider);
+      }
     } on FirebaseAuthException catch (e) {
       debugPrint('[GOOGLE_SIGNIN_DEBUG] FirebaseAuthException code=${e.code} message=${e.message}');
       _errorText = _messageForAuthError(e);
@@ -334,6 +345,30 @@ class UserService extends GetxService {
     }
   }
 
+  /// Deletes the signed-in customer's account: their profile, saved
+  /// addresses and favourites, then the sign-in itself.
+  ///
+  /// Returns false, without deleting anything, when the last sign-in is too
+  /// old for Firebase to allow it. The caller then asks the customer to sign
+  /// in again and retry.
+  Future<bool> deleteAccount() async {
+    final User? user = _auth.currentUser;
+    if (user == null) return false;
+    if (!AccountDeletion.signedInRecently(user.metadata.lastSignInTime)) {
+      return false;
+    }
+    await AccountDeletion(_firestore).deleteUserData(user.uid);
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      // The data is already gone; signing out below still leaves the
+      // customer with nothing stored. Log it so a failure is visible.
+      Get.log('Auth user delete failed: ${e.code}');
+    }
+    await logout(redirectTo: Routes.AUTHENTICATION);
+    return true;
+  }
+
   Future<void> logout({String? redirectTo}) async {
     amplifyUser(null);
     try {
@@ -345,38 +380,6 @@ class UserService extends GetxService {
     DataService.to.resetAllData();
     DataService.to.resetFavoritesData();
     Get.offAllNamed(redirectTo ?? Routes.AUTHENTICATION);
-  }
-
-  /// Permanently deletes the signed-in customer's account and personal data
-  /// (App Store Review Guideline 5.1.1(v)): saved addresses, favorites, the
-  /// profile document and the Firebase Auth user. Past orders stay with the
-  /// shops as transaction records. Returns null on success, or a message to
-  /// show the user.
-  Future<String?> deleteAccount() async {
-    final User? user = _auth.currentUser;
-    if (user == null) return 'You are not signed in.';
-    try {
-      final DocumentReference<Map<String, dynamic>> userDoc =
-          _usersCollection.doc(user.uid);
-      for (final String sub in const ['Favorites', 'Addresses']) {
-        final QuerySnapshot<Map<String, dynamic>> docs =
-            await userDoc.collection(sub).get();
-        for (final QueryDocumentSnapshot<Map<String, dynamic>> d in docs.docs) {
-          await d.reference.delete();
-        }
-      }
-      await userDoc.delete();
-      await user.delete();
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
-        return 'For your security, please log out, log in again and then delete your account.';
-      }
-      return 'Could not delete your account. Please try again.';
-    } catch (_) {
-      return 'Could not delete your account. Please try again.';
-    }
-    await logout();
-    return null;
   }
 
   Future<bool> updateData({
