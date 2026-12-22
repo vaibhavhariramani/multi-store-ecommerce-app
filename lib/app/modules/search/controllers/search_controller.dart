@@ -7,6 +7,7 @@ import 'package:get_storage/get_storage.dart';
 import '../../../../models/Product.dart';
 import '../../../../models/Shop.dart';
 import '../../../../services/data_service.dart';
+import '../search_matcher.dart';
 
 /// Combined store + product search - both come from the same lists Home
 /// and All-Products already fetch (via DataService's session cache, see
@@ -51,7 +52,6 @@ class AppSearchController extends GetxController {
   }
 
   Future<void> _runSearch(String term) async {
-    final String lower = term.toLowerCase();
     final List<dynamic> results = await Future.wait([
       _dataService.getAllProducts(),
       _dataService.getAllNerbyShops(),
@@ -61,14 +61,20 @@ class AppSearchController extends GetxController {
     if (query.value.trim() != term) return;
 
     productResults.assignAll(
-      (results[0] as List<Product?>)
-          .whereType<Product>()
-          .where((Product p) => (p.name ?? '').toLowerCase().contains(lower)),
+      SearchMatcher.rank<Product>(
+        (results[0] as List<Product?>).whereType<Product>(),
+        term,
+        name: (Product p) => p.name,
+        extra: (Product p) => <String?>[p.category, p.productDescription],
+      ),
     );
     shopResults.assignAll(
-      (results[1] as List<Shop?>)
-          .whereType<Shop>()
-          .where((Shop s) => (s.name ?? '').toLowerCase().contains(lower)),
+      SearchMatcher.rank<Shop>(
+        (results[1] as List<Shop?>).whereType<Shop>(),
+        term,
+        name: (Shop s) => s.name,
+        extra: (Shop s) => <String?>[s.about, s.city, s.phy_address],
+      ),
     );
     isSearching(false);
     _rememberSearch(term);
