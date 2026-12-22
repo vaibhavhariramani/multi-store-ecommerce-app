@@ -91,7 +91,6 @@ class DataService extends GetxService {
       getAllNearbyAdBanners(),
       getAllShopCategories(),
       getAllNerbyShops(),
-      _getAllOfferMagazines(),
       getAllProducts(),
     ]);
   }
@@ -421,38 +420,6 @@ class DataService extends GetxService {
     }
   }
 
-  Future<void> _getAllOfferMagazines() async {
-    try {
-      await http
-          .get(Uri.parse(
-              'https://YOUR_API_ID.execute-api.us-east-2.amazonaws.com/magzine_test?longitude=${_locationServices.currentLocation.value?.longitude ?? 0}&latitude=${_locationServices.currentLocation.value?.latitude ?? 0}&range=100'))
-          .then(
-        (_response) async {
-          Map _responseData = jsonDecode(_response.body);
-          if (_responseData['Items'] != null) {
-            List<dynamic> data = _responseData["Items"];
-            allOfferMagazines.clear();
-            for (var _magazine in data) {
-              _magazine['lon'] = double.tryParse(_magazine['lon']);
-              _magazine['lat'] = double.tryParse(_magazine['lat']);
-              final Magazines? _magazineItem = Magazines.fromJson(_magazine);
-              isDataLoaded(true);
-              if (!allOfferMagazines.contains(_magazineItem)) {
-                allOfferMagazines.add(_magazineItem!);
-              }
-              allOfferMagazines.sort(
-                (a, b) => b.uploaded_on!.compareTo(a.uploaded_on!),
-              );
-            }
-          }
-        },
-      );
-    } on Exception catch (e) {
-      print('mag Amplify api error : $e');
-    } catch (e) {
-      print(' mag error : $e');
-    }
-  }
 
   /// [shopIds], when given, scopes this to products from just those shops
   /// (Firestore `whereIn`, capped at 30 values) instead of the entire
