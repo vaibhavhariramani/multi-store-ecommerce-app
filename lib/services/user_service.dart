@@ -7,13 +7,13 @@ import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../app/routes/app_pages.dart';
 import '../models/Users.dart';
+import 'account_deletion.dart';
 import 'data_service.dart';
 
 class UserService extends GetxService {
@@ -22,7 +22,6 @@ class UserService extends GetxService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-  final FacebookAuth _facebookAuth = FacebookAuth.instance;
   bool _googleSignInInitialized = false;
 
   Rx<Users?> amplifyUser = Rx<Users?>(null);
@@ -228,13 +227,13 @@ class UserService extends GetxService {
       }
 
       if (loginby == "facebook") {
-        final LoginResult loginResult =
-            await _facebookAuth.login(loginBehavior: LoginBehavior.webOnly);
-        if (loginResult.accessToken != null) {
-          final OAuthCredential facebookAuthCredential =
-              FacebookAuthProvider.credential(loginResult.accessToken!.token);
-          return await _auth.signInWithCredential(facebookAuthCredential);
-        }
+        // Firebase runs the Facebook sign-in itself (browser flow), so the
+        // app ships no Facebook SDK. Needs the Facebook provider enabled in
+        // the Firebase console.
+        final FacebookAuthProvider provider = FacebookAuthProvider();
+        return kIsWeb
+            ? await _auth.signInWithPopup(provider)
+            : await _auth.signInWithProvider(provider);
       }
     } on FirebaseAuthException catch (e) {
       debugPrint('[GOOGLE_SIGNIN_DEBUG] FirebaseAuthException code=${e.code} message=${e.message}');
@@ -346,15 +345,36 @@ class UserService extends GetxService {
     }
   }
 
+  /// Deletes the signed-in customer's account: their profile, saved
+  /// addresses and favourites, then the sign-in itself.
+  ///
+  /// Returns false, without deleting anything, when the last sign-in is too
+  /// old for Firebase to allow it. The caller then asks the customer to sign
+  /// in again and retry.
+  Future<bool> deleteAccount() async {
+    final User? user = _auth.currentUser;
+    if (user == null) return false;
+    if (!AccountDeletion.signedInRecently(user.metadata.lastSignInTime)) {
+      return false;
+    }
+    await AccountDeletion(_firestore).deleteUserData(user.uid);
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      // The data is already gone; signing out below still leaves the
+      // customer with nothing stored. Log it so a failure is visible.
+      Get.log('Auth user delete failed: ${e.code}');
+    }
+    await logout(redirectTo: Routes.AUTHENTICATION);
+    return true;
+  }
+
   Future<void> logout({String? redirectTo}) async {
     amplifyUser(null);
     try {
       if (!kIsWeb) {
         await _googleSignIn.signOut();
       }
-    } catch (_) {}
-    try {
-      await _facebookAuth.logOut();
     } catch (_) {}
     await _auth.signOut();
     DataService.to.resetAllData();

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:connectivity/connectivity.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -27,7 +27,7 @@ class DashboardController extends GetxController {
   final RxBool isLogoutProcessing = false.obs;
 
   final Connectivity _connectivity = Connectivity();
-  StreamSubscription<ConnectivityResult>? _connectivitySubscription;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
 
   final RxBool isOnline = true.obs;
 
@@ -55,8 +55,8 @@ class DashboardController extends GetxController {
     // Guard against a second call stacking a second listener on the same
     // stream, and keep the subscription so onClose can cancel it.
     _connectivitySubscription ??= _connectivity.onConnectivityChanged.listen(
-      (ConnectivityResult result) {
-        final bool connected = result != ConnectivityResult.none;
+      (List<ConnectivityResult> results) {
+        final bool connected = isConnected(results);
         isOnline(connected);
         if (connected) {
           currentNavIndex.value = 0;
@@ -73,8 +73,8 @@ class DashboardController extends GetxController {
 
   Future<void> initConnectivity() async {
     try {
-      final ConnectivityResult status = await _connectivity.checkConnectivity();
-      isOnline(status != ConnectivityResult.none);
+      final List<ConnectivityResult> status = await _connectivity.checkConnectivity();
+      isOnline(isConnected(status));
     } on Exception catch (e) {
       // Fail open rather than stranding the user on the offline screen just
       // because the connectivity check itself errored out.
@@ -214,3 +214,7 @@ class DashboardController extends GetxController {
     return sholdBack;
   }
 }
+
+/// True when at least one network interface is up.
+bool isConnected(List<ConnectivityResult> results) =>
+    results.any((ConnectivityResult r) => r != ConnectivityResult.none);
