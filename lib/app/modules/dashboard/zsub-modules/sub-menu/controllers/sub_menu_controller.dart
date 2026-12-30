@@ -123,7 +123,7 @@ class SubMenuController extends GetxController {
       allShopsByCategory.clear();
     } else {
       await _dataService
-          .getShopsByCategory(categoryId: _parentShopCategory.value!.id!)
+          .getShopsByCategory(categoryName: _parentShopCategory.value!.category_name ?? '')
           .then(
         (List<Shop> _response) async {
           allShopsByCategory.clear();

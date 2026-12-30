@@ -46,7 +46,7 @@ class PaymentMethodCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
               child: Text('Payment method'.tr, style: Theme.of(context).textTheme.labelSmall),
             ),
-            _option(
+            if (onlinePaymentsEnabled) _option(
               context,
               controller,
               value: PaymentMethods.online,

@@ -151,6 +151,7 @@ The app id is `com.vaibhav.localbazaar.shop`. Release builds currently use the d
 | --- | --- | --- |
 | `USE_FIREBASE_EMULATOR` | `--dart-define` | `false` |
 | `FIREBASE_EMULATOR_HOST` | `--dart-define` | `localhost` |
+| `ENABLE_ONLINE_PAYMENTS` | `--dart-define` | `false` (cash on delivery only) |
 | Firebase client config | `lib/firebase_options.dart` (generated) | none |
 | Firebase project and Hosting site | `.firebaserc` | `local-bazaar-shop` |
 | Brand colour | `lib/themes/` | `#0F9D6C` |

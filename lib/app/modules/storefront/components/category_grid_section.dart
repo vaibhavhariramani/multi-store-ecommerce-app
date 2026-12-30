@@ -77,12 +77,13 @@ class CategoryGridSection extends StatelessWidget {
                     return CircleButton(
                       title: category.category_name ?? '',
                       buttonImage: category.image_token ?? '',
+                      // This store's own products in the category, not the
+                      // marketplace's list of shops.
                       onPressed: () => Get.toNamed(
-                        Routes.SUB_MENU,
-                        arguments: {
-                          'title': category.category_name ?? '',
-                          'category': category,
-                        },
+                        Routes.STORE_CATEGORY
+                            .replaceFirst(':storeCode', shopId)
+                            .replaceFirst(':categoryId',
+                                Uri.encodeComponent(category.category_name ?? '')),
                       ),
                     );
                   },

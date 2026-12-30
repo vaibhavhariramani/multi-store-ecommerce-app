@@ -493,7 +493,9 @@ class DataService extends GetxService {
     }
   }
 
-  Future<List<Shop>> getShopsByCategory({required String categoryId}) async {
+  /// Shops hold their category by name (what the admin panel's onboarding
+  /// saves), so they are matched by name, not by the category's id.
+  Future<List<Shop>> getShopsByCategory({required String categoryName}) async {
     // This was a stub left over from the pre-Firebase (Amplify) backend -
     // it always returned an empty list, which is why tapping any category
     // ("Personal care near me" etc.) showed no shops regardless of what was
@@ -501,7 +503,7 @@ class DataService extends GetxService {
     try {
       final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('Shops')
-          .where('ShopCategory', isEqualTo: categoryId)
+          .where('ShopCategory', isEqualTo: categoryName)
           .limit(50)
           .get();
       return querySnapshot.docs

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Checking out in one shop's cart no longer also orders items from other shops.
+- Tapping a category on the home screen lists its shops, and tapping one inside
+  a shop lists that shop's products, instead of an empty or endless page.
+- Checkout no longer offers online payment before its server side exists.
+- Placing an order in a shop's cart opens My Orders.
+
 ### Added
 - Emulator mode (`--dart-define=USE_FIREBASE_EMULATOR=true`) that runs the
   app against the local Firebase Emulator Suite.

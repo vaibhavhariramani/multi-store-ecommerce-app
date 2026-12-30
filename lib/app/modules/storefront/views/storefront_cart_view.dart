@@ -6,6 +6,7 @@ import 'package:iconly/iconly.dart';
 import '../../../../models/CartItem.dart';
 import '../../../../services/user_service.dart';
 import '../../../../themes/app_theme.dart';
+import '../../../routes/app_pages.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/widgets/delivery_details_card.dart';
 import '../../cart/widgets/payment_method_card.dart';
@@ -145,7 +146,11 @@ class StorefrontCartView extends StatelessWidget {
                                     final bool confirmed =
                                         await confirmDeliveryAddressForOrder(context);
                                     if (!confirmed) return;
-                                    cart.placeOrder(shopId: shopId);
+                                    final bool placed =
+                                        await cart.placeOrder(shopId: shopId);
+                                    // Same as the main cart: show the order,
+                                    // not an empty cart.
+                                    if (placed) Get.toNamed(Routes.ORDERS);
                                   },
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
