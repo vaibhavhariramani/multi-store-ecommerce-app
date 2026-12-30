@@ -12,6 +12,8 @@ All notable changes to this project are documented here. The format follows
   a shop lists that shop's products, instead of an empty or endless page.
 - Checkout no longer offers online payment before its server side exists.
 - Placing an order in a shop's cart opens My Orders.
+- Signing in from the Profile or Favorites tab, or to finish deleting an account,
+  returns to that tab instead of an error page.
 
 ### Added
 - Emulator mode (`--dart-define=USE_FIREBASE_EMULATOR=true`) that runs the

@@ -23,6 +23,7 @@ class AuthSocialMediaButtons extends GetWidget<UserService> {
     if (Get.parameters.containsKey('then')) {
       _afterLoginRoute = Get.parameters['then'];
     }
+    if (openDashboardTab(_afterLoginRoute)) return;
     if (_afterLoginRoute != null) {
       // "1"/"2" are DashboardController tab indices (Favorites/Cart) that
       // redirect here when a signed-out user taps a gated tab - not a real

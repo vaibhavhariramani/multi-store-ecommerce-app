@@ -11,6 +11,18 @@ import '../../../../services/user_service.dart';
 import '../../../forms/auth_form.dart';
 import '../../../routes/app_pages.dart';
 import '../../dashboard/controllers/dashboard_controller.dart';
+import '../../utils/navigator/model/nested_nav_model.dart';
+
+/// The dashboard's tabs (/profile, /favorites) aren't pages of their own, so
+/// opening one by name shows the error page. Opens the dashboard on that tab
+/// instead; returns false when [route] isn't one.
+bool openDashboardTab(String? route) {
+  if (route != Routes.PROFILE && route != Routes.FAVORITES) return false;
+  final int tab = NestedNavPages.routes
+      .indexWhere((NestedNavModel tab) => tab.page.name == route);
+  Get.offAllNamed(Routes.DASHBOARD, arguments: {'tab': tab});
+  return true;
+}
 
 class AuthenticationController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -64,6 +76,8 @@ class AuthenticationController extends GetxController
       if (Get.parameters.containsKey('then')) {
         afterLoginRoute = Get.parameters['then']!;
       }
+
+      if (openDashboardTab(afterLoginRoute)) return;
 
       if (afterLoginRoute == "1" || afterLoginRoute == "2") {
         // These come from DashboardController.changeTab() redirecting here
