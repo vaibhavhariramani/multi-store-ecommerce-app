@@ -188,10 +188,14 @@ class CartController extends GetxController {
   /// admin. Since the admin's order screens are scoped to one shop at a
   /// time (`where('shopId', isEqualTo: shopId)`), a cart spanning multiple
   /// shops is split into one order per shop.
-  Future<bool> placeOrder() async {
+  Future<bool> placeOrder({String? shopId}) async {
     // A second tap while the region check below is still awaiting would
     // otherwise place the same cart twice.
-    if (items.isEmpty || isPlacingOrder.value) return false;
+    if (isPlacingOrder.value) return false;
+    final List<CartItem> orderItems = shopId == null
+        ? items.toList()
+        : items.where((CartItem i) => i.shopId == shopId).toList();
+    if (orderItems.isEmpty) return false;
     if (!_userService.isLoggedIn) {
       Get.toNamed(Routes.AUTH_THEN(Get.currentRoute));
       return false;
