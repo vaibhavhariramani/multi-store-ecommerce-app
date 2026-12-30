@@ -16,6 +16,11 @@ import '../../../../services/user_service.dart';
 import '../../../routes/app_pages.dart';
 import '../order_placer.dart';
 
+/// Online payment needs the `createRazorpayOrder` and `verifyRazorpayPayment`
+/// Cloud Functions. Until a project has them, checkout offers cash on delivery
+/// only. Turn it on with `--dart-define=ENABLE_ONLINE_PAYMENTS=true`.
+const bool onlinePaymentsEnabled = bool.fromEnvironment('ENABLE_ONLINE_PAYMENTS');
+
 /// How the customer pays for an order. Stored on `OnlineOrders.paymentMethod`
 /// as these exact strings.
 class PaymentMethods {
@@ -52,6 +57,7 @@ class CartController extends GetxController {
   /// Online payment needs Razorpay support on this platform, and Razorpay
   /// only takes INR. GUESS: an empty currencyType means INR (India-first).
   bool canPayOnlineFor(Iterable<CartItem> cartItems) =>
+      onlinePaymentsEnabled &&
       isOnlinePaymentSupported &&
       cartItems.isNotEmpty &&
       cartItems.every((CartItem i) {
@@ -351,7 +357,9 @@ class CartController extends GetxController {
     isPlacingOrder(true);
     try {
       final List<String> orderIds = await OrderPlacer(FirebaseFirestore.instance).place(
-        items: items.toList(),
+        // Only what this checkout is for: a storefront's cart shows (and
+        // then clears) one shop's items, not the whole cart.
+        items: orderItems,
         customer: OrderCustomer(
           uid: _userService.amplifyUser.value?.id ?? '',
           name: _userService.amplifyUser.value?.fullName ?? '',
