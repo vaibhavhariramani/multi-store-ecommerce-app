@@ -74,7 +74,7 @@ class _OrderDetails extends StatelessWidget {
         Text('Order #$orderId', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
         Text(
-          '${'Amount paid'.tr}: ${total.toStringAsFixed(2)} ${order['currencyType'] ?? ''}',
+          '${'Order total'.tr}: ${total.toStringAsFixed(2)} ${order['currencyType'] ?? ''}',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         Text('${order['paymentMethod'] ?? 'COD'} • ${_titleCase(order['paymentStatus'] ?? 'pending')}'),

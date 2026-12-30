@@ -65,6 +65,7 @@ class AuthSocialMediaButtons extends GetWidget<UserService> {
             },
             icon: 'assets/icons/apple.png',
             label: 'Continue with Apple'.tr,
+            apple: true,
           ),
         ),
         Visibility(
@@ -118,11 +119,20 @@ Widget _buildButton(
   required VoidCallback onPressed,
   required String icon,
   required String label,
+  bool apple = false,
 }) {
   return SizedBox(
     width: double.infinity,
     child: OutlinedButton.icon(
       onPressed: onPressed,
+      // Apple's white button style: black text on white, black outline.
+      style: apple
+          ? OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.black,
+              side: const BorderSide(color: Colors.black),
+            )
+          : null,
       icon: Image.asset(icon, scale: 1, width: 20, height: 20),
       label: Text(label),
     ),

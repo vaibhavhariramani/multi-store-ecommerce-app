@@ -39,7 +39,11 @@ Future<void> main() async {
   await Future.wait([
     GetStorage.init(),
     Firebase.initializeApp(
-      options: useFirebaseEmulator ? _demoOptions : DefaultFirebaseOptions.currentPlatform,
+      // The demo options carry a web app id, which the iOS SDK rejects at
+      // launch, so iOS keeps its real config and only the hosts change.
+      options: useFirebaseEmulator && defaultTargetPlatform != TargetPlatform.iOS
+          ? _demoOptions
+          : DefaultFirebaseOptions.currentPlatform,
     ),
   ]);
 
