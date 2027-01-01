@@ -32,7 +32,7 @@ RUN cp tool/ci/firebase_options_stub.dart lib/firebase_options.dart \
 
 # ---- 2. Emulators + seed + the built app ------------------------------------
 # The Firestore emulator needs Java 21; the Firebase CLI needs Node.js.
-FROM node:25-trixie-slim AS node
+FROM node:26-trixie-slim AS node
 FROM eclipse-temurin:25-jre-noble
 # Node 25 links against libatomic, which the slim JRE image lacks.
 RUN apt-get update \
